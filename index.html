@@ -436,6 +436,7 @@ function supported(x,y){for(let dx=-9;dx<=9;dx+=3)if(G.terrain.isSolid(x+dx,y))r
 function groundRow(x,y){for(let yy=y-12;yy<=y+12;yy++)if(G.terrain.isSolid(x,yy))return yy;return y;}
 function updateTank(t,dt){
   if(!t.alive)return;
+  if(NET.on&&G.state==='aim'&&t===current()&&!isLocal(t)){const tg=clamp(Math.atan2(groundRow(Math.round(t.x)+9,Math.round(t.y))-groundRow(Math.round(t.x)-9,Math.round(t.y)),18),-.6,.6);t.tilt+=(tg-t.tilt)*Math.min(1,dt*10);return;}
   if(supported(t.x,t.y)){
     if(t.falling){const fall=t.y-t.fallFrom;if(fall>80){const dm=Math.round((fall-80)*.15);if(dm>0){applyDamage(t,dm,t.lastHitBy,true);addText(t.x,t.y-40,'落下 -'+dm,'#ffb0a0');}}}
     t.falling=false;t.vy=0;t.fallAcc=0;t.fallFrom=t.y;
@@ -528,7 +529,7 @@ function isLocal(t){return !NET.on||t.ownerPeer===myPeer();}
 function canControl(){const t=current();return G.state==='aim'&&t&&t.alive&&!t.isCPU&&!t.falling&&isLocal(t);}
 function fire(t,power,remote){
   power=+clamp(power,1,100).toFixed(3);t.angle=+t.angle.toFixed(3);
-  if(NET.on){if(NET.firedN===NET.turnN&&!remote)return;NET.firedN=NET.turnN;if(!remote)netSend({fire:{n:NET.turnN,x:t.x,y:t.y,a:t.angle,p:power,w:t.weapon}});}t.lastPower=power;t.charging=false;t.chargePower=power;
+  if(NET.on){if(NET.firedN===NET.turnN&&!remote)return;NET.firedN=NET.turnN;if(!remote)netSend({fire:{n:NET.turnN,x:t.x,y:t.y,a:t.angle,p:power,w:t.weapon,ts:Math.round(performance.now())}});}t.lastPower=power;t.charging=false;t.chargePower=power;
   let w=WEAPONS[t.weapon];if(t.ammo[t.weapon]<=0){t.weapon=0;w=WEAPONS[0];}
   if(w.ammo!==Infinity)t.ammo[t.weapon]--;
   const offs=w.id==='spread'?[-4,0,4]:[0];
@@ -844,7 +845,7 @@ function update(dt){
   for(const t of G.tanks)updateTank(t,dt);
   const t=current();
   if(NET.on&&!NET.host&&NET.pending&&(G.state==='waiting'||G.state==='aim'||G.turnCount===0&&G.state!=='flying'||performance.now()-NET.pendingAt>6000))applyTurn(NET.pending);
-  if(NET.on&&G.state==='aim')scanActions();
+  if(NET.on&&G.state==='aim'){scanActions();const ct=current();if(ct&&ct.alive&&!isLocal(ct))updateRemoteActor(ct,dt);}
   if(G.state==='aim'&&t){
     if(!t.alive){G.state='settling';G.settle=0;}
     else if(t.isCPU){if(!NET.on||NET.host)updateCPU(t,dt);else G.timer-=dt;}
@@ -859,7 +860,7 @@ function update(dt){
   if(G.state==='flying'){const e=env();G.acc+=dt;let n=0;while(G.acc>=DT&&n<40){G.acc-=DT;n++;for(const p of G.projectiles)stepProjectile(p,e);}
     G.projectiles=G.projectiles.filter(p=>!p.dead);if(!G.projectiles.length){G.state='settling';G.settle=0;G.acc=0;}}
   if(G.state==='settling'){G.settle+=dt;if(G.tanks.some(o=>o.alive&&o.falling))G.settle=Math.min(G.settle,.4);if(G.settle>.75){if(NET.on){if(NET.host)hostNextTurn();else G.state='waiting';}else if(G.turnCount===0)beginTurn();else endTurn();}}
-  if(NET.on&&G.state==='aim'&&t&&t.alive&&isLocal(t)){NET.aimT-=dt;if(NET.aimT<=0){NET.aimT=.1;const a={n:NET.turnN,x:t.x,y:t.y,a:Math.round(t.angle*10)/10,w:t.weapon,ch:t.charging?1:0,cp:Math.round(t.chargePower)};const js=JSON.stringify(a);if(js!==NET.lastAim){NET.lastAim=js;netSend({aim:a});}}}
+  if(NET.on&&G.state==='aim'&&t&&t.alive&&isLocal(t)){NET.aimT-=dt;if(NET.aimT<=0){NET.aimT=1/15;const a={n:NET.turnN,x:t.x,y:t.y,a:Math.round(t.angle*10)/10,w:t.weapon,ch:t.charging?1:0,cp:Math.round(t.chargePower*10)/10};const js=JSON.stringify(a);if(js!==NET.lastAim){NET.lastAim=js;NET.aimRepeat=1;a.ts=Math.round(performance.now());netSend({aim:a});}else if(NET.aimRepeat>0){NET.aimRepeat--;a.ts=Math.round(performance.now());netSend({aim:a});}}}
   for(const p of G.particles){p.life+=dt;p.x+=(p.vx||0)*dt;p.y+=(p.vy||0)*dt;if(p.g)p.vy+=p.g*dt;if(p.type==='fire'){p.vx*=.93;p.vy*=.93;p.vy-=60*dt;}if(p.type==='smoke')p.vx+=G.wind*2*dt;if(p.type==='spark')p.vy+=600*dt;}
   G.particles=G.particles.filter(p=>p.life<p.max);
   for(const tx of G.texts)tx.life+=dt;G.texts=G.texts.filter(t=>t.life<t.max);
@@ -1088,7 +1089,7 @@ function applyTurn(s){
     t.falling=false;t.vy=0;t.fallAcc=0;t.fallFrom=t.y;t.charging=false;if(t.ammo[t.weapon]<=0)t.weapon=0;});
   if(Array.isArray(s.d))G.deathOrder=s.d.map(i=>G.tanks[i]).filter(Boolean);
   G.projectiles=[];G.cpu=null;
-  NET.turnN=num(s.n);G.turnCount=NET.turnN;
+  NET.turnN=num(s.n);G.turnCount=NET.turnN;NET.rb=null;
   let wChanged=false;const w=WEATHERS[s.w]?s.w:G.weather;
   if(w!==G.weather){G.prevWeather=G.weather;G.weather=w;G.blend=0;initWeatherParticles();wChanged=true;sfx.weather();showBanner(`${WEATHERS[w].ic} 天候変化：${WEATHERS[w].name}`,'#9fd6ff',WEATHERS[w].desc,2);}
   G.wind=clamp(num(s.wind),-16,16);G.current=clamp(num(s.cur)|0,0,G.tanks.length-1);
@@ -1099,14 +1100,38 @@ function applyTurn(s){
 function scanActions(){
   if(!NET.on||!NET.r||G.state!=='aim')return;const t=current();if(!t||isLocal(t))return;
   const p=NET.r.peers().find(q=>q.peer===t.ownerPeer);if(!p||!p.presence)return;const pr=p.presence;
+  const a=pr.aim;
+  if(a&&a.n===NET.turnN&&a!==NET.lastRemoteAim){NET.lastRemoteAim=a;pushRemoteSample(t,a);}
   const f=pr.fire;
   if(f&&f.n===NET.turnN&&NET.firedN!==NET.turnN){
     if(f.skip){skipLocal(t);return;}
+    if(f!==NET.fireSeen){NET.fireSeen=f;NET.fireSeenAt=performance.now();}
+    if(typeof f.ts==='number'&&NET.rb&&NET.rb.length&&remoteClock()<f.ts&&performance.now()-NET.fireSeenAt<400)return; // let playback catch up
     t.x=clamp(Math.round(num(f.x,t.x)),14,W-14);t.y=Math.round(num(f.y,t.y));t.angle=clamp(num(f.a,t.angle),0,180);
     const w=num(f.w,0)|0;t.weapon=(w>=0&&w<5&&t.ammo[w]>0)?w:0;fire(t,clamp(num(f.p,50),1,100),true);return;}
-  const a=pr.aim;
-  if(a&&a.n===NET.turnN&&a!==NET.lastRemoteAim){NET.lastRemoteAim=a;t.x=clamp(Math.round(num(a.x,t.x)),14,W-14);t.y=Math.round(num(a.y,t.y));t.angle=clamp(num(a.a,t.angle),0,180);
-    const w=num(a.w,0)|0;if(w>=0&&w<5&&t.ammo[w]>0&&t.weapon!==w){t.weapon=w;updateWeapons();}t.charging=!!a.ch;t.chargePower=clamp(num(a.cp,0),0,100);}
+}
+// ---- smooth playback of another player's tank: render ~110ms in the past and interpolate between received samples ----
+const INTERP_DELAY=140;
+function remoteClock(){return performance.now()-(NET.rbOff||0)-INTERP_DELAY;}
+function pushRemoteSample(t,a){
+  const now=performance.now(),ts=num(a.ts,now);
+  if(!NET.rb||NET.rbTurn!==NET.turnN||NET.rbPeer!==t.ownerPeer){NET.rb=[];NET.rbTurn=NET.turnN;NET.rbPeer=t.ownerPeer;NET.rbOff=null;}
+  const off=now-ts;NET.rbOff=NET.rbOff===null?off:Math.min(off,NET.rbOff+1); // fastest observed delay, slowly relaxing
+  const last=NET.rb[NET.rb.length-1];if(last&&ts<=last.ts)return;
+  NET.rb.push({ts,x:clamp(num(a.x,t.x),14,W-14),y:num(a.y,t.y),a:clamp(num(a.a,t.angle),0,180),cp:clamp(num(a.cp,0),0,100),ch:!!a.ch});
+  if(NET.rb.length>40)NET.rb.shift();
+  const w=num(a.w,0)|0;if(w>=0&&w<5&&t.ammo[w]>0&&t.weapon!==w){t.weapon=w;updateWeapons();}
+}
+function updateRemoteActor(t,dt){
+  const rb=NET.rb;if(!rb||!rb.length||NET.rbTurn!==NET.turnN||NET.rbPeer!==t.ownerPeer)return;
+  const rt=remoteClock();let x,y,a,cp,ch;
+  if(rt<=rb[0].ts){({x,y,a,cp,ch}=rb[0]);}
+  else if(rt>=rb[rb.length-1].ts){const l=rb[rb.length-1],p=rb[rb.length-2],ex=rt-l.ts;x=l.x;y=l.y;a=l.a;ch=l.ch;cp=ch?Math.min(100,l.cp+CHARGE_RATE*ex/1000):l.cp;
+    if(p&&l.ts-p.ts<200&&ex<100){const k=ex/(l.ts-p.ts);x+=(l.x-p.x)*k;y+=(l.y-p.y)*k;a=clamp(a+(l.a-p.a)*k,0,180);}} // brief extrapolation while a packet is late
+  else{let i=rb.length-2;while(i>0&&rb[i].ts>rt)i--;const s0=rb[i],s1=rb[i+1],k=(rt-s0.ts)/Math.max(1,s1.ts-s0.ts);
+    x=lerp(s0.x,s1.x,k);y=lerp(s0.y,s1.y,k);a=lerp(s0.a,s1.a,k);ch=s0.ch;cp=s0.ch&&s1.ch?lerp(s0.cp,s1.cp,k):s0.cp;}
+  const q=Math.min(1,dt*20); // tiny extra smoothing for uneven frames / big corrections
+  t.x+=(x-t.x)*q;t.y+=(y-t.y)*q;t.angle+=(a-t.angle)*q;t.charging=ch;t.chargePower=ch?cp:0;
 }
 
 // =====================================================================
