@@ -331,7 +331,7 @@ function rrect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.lineTo(x+w-r,y);c.qu
 const W=3200,H=1200,DT=1/120,VMAX=1050,TANK_R=21,TS=1.5,HC=13.5,PIV=21,MZ=33,TURN_TIME=30,CHARGE_RATE=62,BASE_G=300,WIND_K=9;
 const COLORS=['#ff4d4d','#3d8bff','#3ddc6b','#ffc93c','#b55cff','#ff8a3d','#29d6d6','#ff6fb5'];
 const CPU_NAMES=['ジャック','ミント','ゴルド','ルナ','ボルト','サクラ','ガロ','ノヴァ','レオ','ピコ'];
-const MAPS={canyon:{name:'大渓谷',icon:'🏜️'},islands:{name:'天空浮島',icon:'☁️'},volcano:{name:'火山連峰',icon:'🌋'},fortress:{name:'古代要塞',icon:'🏰'},factory:{name:'工場',icon:'🏭'},downtown:{name:'ダウンタウン',icon:'🏙️'},candy:{name:'おかしの国',icon:'🍰',easy:1}};
+const MAPS={candy:{name:'おかしの国',icon:'🍰'},canyon:{name:'大渓谷',icon:'🏜️'},islands:{name:'天空浮島',icon:'☁️'},volcano:{name:'火山連峰',icon:'🌋'},fortress:{name:'古代要塞',icon:'🏰'},factory:{name:'工場',icon:'🏭'},downtown:{name:'ダウンタウン',icon:'🏙️'}};
 const DIFFS={easy:{name:'かんたん',angErr:6,powErr:6,smart:false,think:.7,aStep:4,pStep:3,cand:[60,140],safety:5},normal:{name:'ふつう',angErr:2.2,powErr:2.2,smart:true,think:.6,aStep:2.5,pStep:1.5,cand:[40,80,130,180],safety:12},hard:{name:'つよい',angErr:.7,powErr:.7,smart:true,think:.5,aStep:2,pStep:1,cand:[30,60,100,140,190,240],safety:18}};
 // ---- Characters: 1 = 基本弾 (∞)  2 = 特殊弾 (ammo)  SS = 必殺弾 (SSゲージ100で使用) ----
 //  shot fields: r 爆風半径, dmg 最大ダメージ, shape circle|wide|deep|crack, gMul 重力倍率, windMul 風の影響, speed 弾速倍率,
@@ -1057,7 +1057,7 @@ function setupMatch(seed,type,pl,diff,weather){
 //  Camera
 // =====================================================================
 let SW=innerWidth,SH=innerHeight,DPR=1;
-function minZoom(){return Math.max(.3,Math.min(SW/(W+160),SH/(H+260)));}
+function minZoom(){return Math.max(.3,SW/W,Math.min(SW/(W+160),SH/(H+260)));}
 function focusTank(t,manual){cam.mode='follow';cam.obj=t;if(manual)cam.tz=Math.max(cam.tz,.75);}
 function updateCamera(dt){
   cam.z+=(cam.tz-cam.z)*Math.min(1,dt*5);const vw=SW/cam.z,vh=SH/cam.z;
@@ -1075,7 +1075,7 @@ function updateCamera(dt){
   clampCam();
 }
 function clampCam(){const vw=SW/cam.z,vh=SH/cam.z;
-  if(vw>=W+200)cam.x=(W-vw)/2;else cam.x=clamp(cam.x,-100,W+100-vw);
+  if(vw>=W)cam.x=(W-vw)/2;else cam.x=clamp(cam.x,0,W-vw);
   const pad=G.state==='title'?0:(SW<900?270:200)/cam.z; // let the view scroll below the map so the bottom panel never hides a tank
   if(vh>=H+560+pad)cam.y=(H+60+pad-vh)/2-250;else cam.y=clamp(cam.y,-500,H+60+pad-vh);}
 function zoomAt(f,mx,my){const wx=cam.x+mx/cam.z,wy=cam.y+my/cam.z;const nz=clamp(cam.z*f,minZoom(),1.6);cam.z=cam.tz=nz;if(cam.mode!=='follow'){cam.x=wx-mx/nz;cam.y=wy-my/nz;cam.mode='free';}clampCam();}
@@ -1862,7 +1862,7 @@ function refreshTitle(){const s=G.settings;s.humans=Math.min(s.humans,s.players)
 seg('optPlayers',[2,3,4,5,6,7,8].map(n=>[n,n+'人']),null,v=>G.settings.players=+v);
 seg('optHumans',[0,1,2,3,4,5,6,7,8].map(n=>[n,n===0?'観戦':n+'人']),null,v=>G.settings.humans=+v);
 seg('optDiff',Object.entries(DIFFS).map(([k,d])=>[k,d.name]),null,v=>G.settings.diff=v);
-seg('optMap',[['random','🎲 ランダム'],...Object.entries(MAPS).map(([k,m])=>[k,m.icon+' '+m.name+(m.easy?'（初心者向け）':'')])],null,v=>G.settings.map=v);
+seg('optMap',[['random','🎲 ランダム'],...Object.entries(MAPS).map(([k,m])=>[k,m.icon+' '+m.name])],null,v=>G.settings.map=v);
 try{const hd=window.claude?.hot;if(hd){if(hd.data&&hd.data.settings)Object.assign(G.settings,hd.data.settings);hd.snapshot(()=>({settings:G.settings}));}}catch(e){}
 refreshTitle();
 // =====================================================================
