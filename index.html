@@ -30,6 +30,8 @@ button:active{transform:scale(.96)}
 .card .hp b{display:block;height:100%;border-radius:3px;transition:width .4s}
 .card.cur{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc),0 0 14px rgba(255,204,51,.35)}
 .card.dead{opacity:.38;filter:grayscale(1)}
+.card.lock{background:rgba(255,90,60,.2);border-color:#ff6a4d}
+.card.lock .nm::after{content:' 🎯';}
 #topCenter{position:absolute;left:50%;top:10px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 16px;background:var(--panel);border:1px solid var(--line);border-radius:12px;min-width:220px;backdrop-filter:blur(6px)}
 #turnName{font-size:17px;font-weight:900;letter-spacing:.04em;display:flex;align-items:center;gap:8px}
 #turnName i{width:12px;height:12px;border-radius:50%;display:inline-block}
@@ -569,7 +571,7 @@ class Terrain{
 //  Game state
 // =====================================================================
 const G={state:'title',tanks:[],terrain:null,current:-1,turnCount:0,weather:'clear',prevWeather:'clear',blend:1,wind:0,projectiles:[],particles:[],texts:[],timer:0,
-  settings:{players:4,humans:1,diff:'normal',map:'random'},cpu:null,settle:0,shake:0,flash:0,lightT:6,bolt:null,deathOrder:[],time:0,acc:0,mmVer:-1,clouds:[],wp:[],stars:[],crates:[],crateId:0,lastPicks:[]};
+  settings:{players:4,humans:1,diff:'normal',map:'random'},cpu:null,settle:0,shake:0,flash:0,lightT:6,bolt:null,deathOrder:[],time:0,acc:0,mmVer:-1,clouds:[],wp:[],stars:[],crates:[],crateId:0,lastPicks:[],locks:{}};
 const cam={x:0,y:0,z:1,tz:1,mode:'point',obj:null,px:W/2,py:H/2};
 const keys={left:false,right:false,up:false,down:false,fine:false};
 const RAD=Math.PI/180,MOVE_SPEED=46,FUEL_PER_PX=.55;
@@ -641,7 +643,7 @@ function applyDamage(t,dmg,src,silent){
   updateCards();
 }
 function killTank(t,src,reason){
-  if(!t.alive)return;t.alive=false;t.hp=0;G.deathOrder.push(t);if(src&&src!==t)src.kills++;
+  if(!t.alive)return;t.alive=false;t.hp=0;G.deathOrder.push(t);if(src&&src!==t)src.kills++;for(const k in G.locks)if(G.locks[k]===t)delete G.locks[k];
   burst(t.x,t.y-9,46);addText(t.x,t.y-60,reason,'#ffffff',24);sfx.ko();G.shake=Math.max(G.shake,10);
   showBanner(`${t.name} ${reason}`,t.color,src&&src!==t?`by ${src.name}`:'',1.4);updateCards();
 }
@@ -784,7 +786,7 @@ function beginTurn(){
 function enterTurn(wChanged){
   const t=current();t.fuel=100;t.charging=false;t.chargePower=0;t.shield=0;t.picked=[];t.ss=Math.min(100,t.ss+15);if(!canUse(t,t.weapon))t.weapon=0;
   G.timer=TURN_TIME;G.state='aim';
-  focusTank(t);cam.tz=clamp(Math.max(cam.tz,.8),minZoom(),1.6);
+  focusTank(t);cam.tz=clamp(Math.max(cam.tz,.8),minZoom(),1.6);if(!t.isCPU&&isLocal(t)&&lockOf(t))framePair(t,lockOf(t));
   const sub=t.isCPU?`${t.ch.icon} ${t.ch.name}　CPU（${DIFFS[G.settings.diff].name}）思考中…`:NET.on?(isLocal(t)?`${t.ch.icon} ${t.ch.name}　あなたの番です！`:'相手の操作を待っています'):(G.settings.humans>1?`${t.ch.icon} ${t.ch.name}　端末を交代してください`:`${t.ch.icon} ${t.ch.name}　角度とパワーを決めて発射！`);
   if(!wChanged)showBanner(`${t.name} のターン`,t.color,sub,1.3);
   G.cpu=t.isCPU&&(!NET.on||NET.host)?{phase:'think',timer:DIFFS[G.settings.diff].think+(wChanged?1.2:0),allowMove:true}:null;
@@ -906,7 +908,7 @@ function startMatch(picks){
 function setupMatch(seed,type,pl,diff,weather){
   G.settings.diff=diff;
   G.terrain=new Terrain(seed,type);
-  G.tanks=[];G.deathOrder=[];G.projectiles=[];G.particles=[];G.texts=[];G.turnCount=0;G.wind=0;G.cpu=null;G.crates=[];G.crateId=0;
+  G.tanks=[];G.deathOrder=[];G.projectiles=[];G.particles=[];G.texts=[];G.turnCount=0;G.wind=0;G.cpu=null;G.crates=[];G.crateId=0;G.locks={};
   const rng=mulberry32(seed^0x5bd1e995),n=pl.length,slots=[...Array(n).keys()],placed=[];
   for(let i=n-1;i>0;i--){const j=Math.floor(rng()*(i+1));[slots[i],slots[j]]=[slots[j],slots[i]];}
   pl.forEach((p,i)=>{const sp=G.terrain.findSpawn((slots[i]+.5)*W/n+(rng()-.5)*W/n*.3,placed);placed.push(sp.x);
@@ -933,12 +935,20 @@ function updateCamera(dt){
   let cx=null,cy=null;
   if(cam.mode==='follow'&&cam.obj){cx=cam.obj.x;cy=cam.obj.y-(cam.obj instanceof Tank?70:0);if(cam.obj instanceof Tank&&!cam.obj.alive&&G.state!=='over'){cam.mode='point';cam.px=cx;cam.py=cy;}}
   else if(cam.mode==='point'){cx=cam.px;cy=cam.py;}
+  else if(cam.mode==='pair'){const a=cam.pa,b=cam.pb;
+    if(!a||!b||!a.alive||!b.alive||G.state!=='aim'){cam.mode='follow';cam.obj=a&&a.alive?a:b;}
+    else{const top=80,bot=SH-(SW<900?270:200),visH=Math.max(160,bot-top);
+      const needW=Math.abs(a.x-b.x)+300,needH=Math.abs(a.y-b.y)+220;
+      cam.tz=clamp(Math.min(SW/needW,visH/needH),minZoom(),1.1);
+      const mx=(a.x+b.x)/2,my=(Math.min(a.y,b.y)-40+Math.max(a.y,b.y))/2,k=Math.min(1,dt*3.5);
+      cam.x+=(mx-SW/cam.z/2-cam.x)*k;cam.y+=(my-(top+visH/2)/cam.z-cam.y)*k;clampCam();return;}}
   if(cx!==null){const k=Math.min(1,dt*(cam.obj&&!(cam.obj instanceof Tank)?6:3.5));cam.x+=(cx-vw/2-cam.x)*k;cam.y+=(cy-vh/2-cam.y)*k;}
   clampCam();
 }
 function clampCam(){const vw=SW/cam.z,vh=SH/cam.z;
   if(vw>=W+200)cam.x=(W-vw)/2;else cam.x=clamp(cam.x,-100,W+100-vw);
-  if(vh>=H+560)cam.y=(H+60-vh)/2-250;else cam.y=clamp(cam.y,-500,H+60-vh);}
+  const pad=G.state==='title'?0:(SW<900?270:200)/cam.z; // let the view scroll below the map so the bottom panel never hides a tank
+  if(vh>=H+560+pad)cam.y=(H+60+pad-vh)/2-250;else cam.y=clamp(cam.y,-500,H+60+pad-vh);}
 function zoomAt(f,mx,my){const wx=cam.x+mx/cam.z,wy=cam.y+my/cam.z;const nz=clamp(cam.z*f,minZoom(),1.6);cam.z=cam.tz=nz;if(cam.mode!=='follow'){cam.x=wx-mx/nz;cam.y=wy-my/nz;cam.mode='free';}clampCam();}
 
 // =====================================================================
@@ -1246,8 +1256,18 @@ function drawMinimap(){
   mmc.fillStyle='#fff';for(const p of G.projectiles)if(!p.dead){mmc.beginPath();mmc.arc(p.x*sx,clamp(p.y,0,H)*sy,3,0,Math.PI*2);mmc.fill();}
   mmc.strokeStyle='rgba(255,255,255,.85)';mmc.lineWidth=2;mmc.strokeRect(cam.x*sx,cam.y*sy,SW/cam.z*sx,SH/cam.z*sy);
 }
-function buildCards(){const el=$('cards');el.innerHTML='';G.tanks.forEach(t=>{const c=document.createElement('div');c.className='card';c.innerHTML=`<i style="background:${t.color}"></i><span class="nm">${t.ch.icon} ${esc(t.name)}${t.isCPU?'<em>CPU</em>':''}</span><span class="hpn"></span><div class="hp"><b style="background:${t.color}"></b></div>`;c.title=`${t.ch.name}（${t.ch.role}）`;c.onclick=()=>focusTank(t,true);el.appendChild(c);t.card=c;});updateCards();}
-function updateCards(){G.tanks.forEach((t,i)=>{const c=t.card;if(!c)return;c.classList.toggle('cur',i===G.current&&(G.state==='aim'||G.state==='flying'));c.classList.toggle('dead',!t.alive);c.querySelector('.hp b').style.width=Math.max(0,t.hp/t.maxHp*100)+'%';c.querySelector('.hpn').textContent=t.alive?Math.max(0,Math.ceil(t.hp)):'KO';});}
+function buildCards(){const el=$('cards');el.innerHTML='';G.tanks.forEach(t=>{const c=document.createElement('div');c.className='card';c.innerHTML=`<i style="background:${t.color}"></i><span class="nm">${t.ch.icon} ${esc(t.name)}${t.isCPU?'<em>CPU</em>':''}</span><span class="hpn"></span><div class="hp"><b style="background:${t.color}"></b></div>`;c.title=`${t.ch.name}（${t.ch.role}）　タップで狙う相手に指定`;c.onclick=()=>toggleLock(t);el.appendChild(c);t.card=c;});updateCards();}
+// ---- lock-on: a tapped enemy stays framed together with your own tank during your turns ----
+function myTank(){const t=current();if(t&&!t.isCPU&&isLocal(t))return t;return G.tanks.find(o=>o.alive&&!o.isCPU&&isLocal(o))||null;}
+function lockOf(me){const l=me&&G.locks[me.i];return l&&l.alive&&l!==me?l:null;}
+function isMyTurn(){const t=current();return G.state==='aim'&&t&&t.alive&&!t.isCPU&&isLocal(t);}
+function toggleLock(t){sfx.init();sfx.tick();const me=myTank();
+  if(!me||t===me){focusTank(t,true);return;}
+  if(G.locks[me.i]===t){delete G.locks[me.i];if(isMyTurn())focusTank(me);}
+  else{G.locks[me.i]=t;if(isMyTurn())framePair(me,t);else focusTank(t,true);}
+  updateCards();}
+function framePair(a,b){cam.mode='pair';cam.pa=a;cam.pb=b;cam.obj=null;}
+function updateCards(){const lk=lockOf(myTank());G.tanks.forEach((t,i)=>{const c=t.card;if(!c)return;c.classList.toggle('lock',t===lk);c.classList.toggle('cur',i===G.current&&(G.state==='aim'||G.state==='flying'));c.classList.toggle('dead',!t.alive);c.querySelector('.hp b').style.width=Math.max(0,t.hp/t.maxHp*100)+'%';c.querySelector('.hpn').textContent=t.alive?Math.max(0,Math.ceil(t.hp)):'KO';});}
 function buildWeapons(){
   const el=$('weapons'),t=current();if(!t)return;
   if(el.dataset.ci===String(t.ci)&&el.children.length){updateWeapons();return;}
@@ -1326,7 +1346,7 @@ function update(dt){
     else if(t.isCPU){if(!NET.on||NET.host)updateCPU(t,dt);else G.timer-=dt;}
     else if(!isLocal(t)){G.timer-=dt;if(NET.host&&G.timer<-8){showBanner('応答なし','#ff8a6a',`${t.name} のターンをスキップ`,1.2);hostNextTurn();}}
     else if(!t.falling){
-      if(!t.charging){const dir=(keys.right?1:0)-(keys.left?1:0);if(dir){t.facing=dir;if(moveTank(t,dir,dt)){cam.mode='follow';cam.obj=t;checkPickup(t);}}
+      if(!t.charging){const dir=(keys.right?1:0)-(keys.left?1:0);if(dir){t.facing=dir;if(moveTank(t,dir,dt)){if(cam.mode!=='pair'){cam.mode='follow';cam.obj=t;}checkPickup(t);}}
         const ad=(keys.up?1:0)-(keys.down?1:0);if(ad)t.rel=clamp(t.rel+ad*(keys.fine?8:42)*dt,t.ch.aMin,t.ch.aMax);}
       else{const prev=t.chargePower;t.chargePower=Math.min(100,t.chargePower+CHARGE_RATE*dt);if(Math.floor(prev/10)!==Math.floor(t.chargePower/10))sfx.tick();}
       checkPickup(t);
