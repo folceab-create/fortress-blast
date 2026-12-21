@@ -891,7 +891,9 @@ function stepProjectile(p,e){
   if(p.st){if(p.tc++%2===0)G.particles.push({type:'glow',x:p.x,y:p.y,vx:0,vy:0,life:0,max:.35,col:'#9fe8ff'});}
   else if(lk==='rifle'||lk==='ap'){if(p.tc++%2===0)G.particles.push({type:'glow',x:p.x,y:p.y,vx:0,vy:0,life:0,max:.22,col:'#ffd98a'});}
   else if(lk==='wind'||lk==='antiwind'||lk==='tornado'){if(Math.random()<.6)G.particles.push({type:'glow',x:p.x+rand(-4,4),y:p.y+rand(-4,4),vx:rand(-30,30),vy:rand(-30,30),life:0,max:.5,col:lk==='antiwind'?'#c9a0ff':'#cdeeff'});}
-  else if(lk==='meteor'){G.particles.push({type:'glow',x:p.x+rand(-3,3),y:p.y-6,vx:rand(-20,20),vy:-40,life:0,max:.5,col:Math.random()<.5?'#ffb13c':'#ff5a20'});if(Math.random()<.4)G.particles.push({type:'smoke',x:p.x,y:p.y-10,vx:0,vy:-20,life:0,max:.8,size:5,trail:true});}
+  else if(lk==='meteor'){G.particles.push({type:'glow',x:p.x+rand(-4,4),y:p.y-8,vx:rand(-25,25),vy:-30,life:0,max:.45,col:Math.random()<.5?'#ffb13c':'#ff5a20'});
+    if(Math.random()<.22)G.particles.push({type:'smoke',x:p.x+rand(-5,5),y:p.y-26,vx:rand(-14,14),vy:-10,life:0,max:.9,size:5+Math.random()*4,trail:true});
+    if(Math.random()<.35)G.particles.push({type:'spark',x:p.x,y:p.y,vx:rand(-90,90),vy:rand(-160,-40),life:0,max:.4});}
   else if(lk==='dirt'){if(Math.random()<.3)G.particles.push({type:'debris',x:p.x,y:p.y,vx:rand(-30,30),vy:rand(0,60),g:600,life:0,max:.7,size:2,color:'#7a5532'});}
   else if(Math.random()<.5)G.particles.push({type:'smoke',x:p.x,y:p.y,vx:0,vy:-10,life:0,max:.6,size:3+Math.random()*2,trail:true});
 }
@@ -941,8 +943,12 @@ function meteorStep(idx,nn){let fall=null;const w=G.meteorWarn;
       G.meteorWarn={xs,tgt:tg.i,armed:idx===tg.i,fresh:1};}}
   return fall;}
 function announceMeteor(){const w=G.meteorWarn;if(!w||!w.fresh)return;w.fresh=0;const tg=G.tanks[w.tgt];
-  addText(tg.x,tg.y-96,'☄ 隕石接近！','#ff5a3c',22);setTimeout(()=>{if(G.meteorWarn===w)showBanner('☄️ 隕石接近！','#ff6a4a',`${tg.name} の付近・赤い地点に落下します（${tg.name}の番が終わると着弾）`,2);},1400);
+  addText(tg.x,tg.y-96,'☄ 隕石接近！','#ff5a3c',22);showBanner('☄️ 隕石接近！','#ff6a4a',`${tg.name} の付近・赤い地点に落下します（${tg.name}の番が終わると着弾）`,2.4);
   sfx.tone({f:880,f2:620,type:'square',dur:.18,vol:.05});sfx.tone({f:880,f2:620,type:'square',dur:.18,vol:.05,delay:.25});}
+function startTurnPhase(wChanged){const w=G.meteorWarn;
+  if(w&&w.fresh){announceMeteor();G.state='preview';G.previewT=2.6;G.afterPreview={w:wChanged};
+    const xs=w.xs,x0=Math.min(...xs),x1=Math.max(...xs),ys=xs.map(x=>warnSurface(x).cy);cam.mode='point';cam.obj=null;cam.px=(x0+x1)/2;cam.py=ys.reduce((a,b)=>a+b,0)/ys.length-70;cam.tz=clamp(Math.min(SW/(x1-x0+520),SH/560),minZoom(),1.05);return;}
+  enterTurn(wChanged);if(NET.on)scanActions();}
 function startMeteors(xs,wChanged){
   G.meteorWarn=null;G.projectiles=[];
   xs.forEach((x,k)=>G.projectiles.push(newShell({x,y:-160-k*150,vx:0,vy:300,gm:1,wm:0,st:0,shot:METEOR,owner:null,mult:1})));
@@ -964,7 +970,7 @@ function beginTurn(){
   rollWind();
   if(G.turnCount>1&&G.turnCount%2===0&&G.crates.length<4)announceCrate(spawnCrate(Math.random));
   if(mfall){startMeteors(mfall,wChanged);return;}
-  enterTurn(wChanged);
+  startTurnPhase(wChanged);
 }
 function enterTurn(wChanged){
   const t=current();t.fuel=100;t.charging=false;t.chargePower=0;t.shield=0;t.picked=[];t.ss=Math.min(100,t.ss+15);if(!canUse(t,t.weapon))t.weapon=0;
@@ -973,7 +979,7 @@ function enterTurn(wChanged){
   const sub=t.isCPU?`${t.ch.icon} ${t.ch.name}　CPU（${DIFFS[G.settings.diff].name}）思考中…`:NET.on?(isLocal(t)?`${t.ch.icon} ${t.ch.name}　あなたの番です！`:'相手の操作を待っています'):(G.settings.humans>1?`${t.ch.icon} ${t.ch.name}　端末を交代してください`:`${t.ch.icon} ${t.ch.name}　角度とパワーを決めて発射！`);
   if(!wChanged)showBanner(`${t.name} のターン`,t.color,sub,1.3);
   G.cpu=t.isCPU&&(!NET.on||NET.host)?{phase:'think',timer:DIFFS[G.settings.diff].think+(wChanged?1.2:0),allowMove:true}:null;
-  announceMeteor();sfx.turn(!t.isCPU&&isLocal(t));if(t.ss>=100&&!t.isCPU&&isLocal(t)){setTimeout(()=>sfx.ssReady(),350);addText(t.x,t.y-78,'SS 使用可能！','#ffd23c',20);}buildWeapons();updateHUD();
+  sfx.turn(!t.isCPU&&isLocal(t));if(t.ss>=100&&!t.isCPU&&isLocal(t)){setTimeout(()=>sfx.ssReady(),350);addText(t.x,t.y-78,'SS 使用可能！','#ffd23c',20);}buildWeapons();updateHUD();
 }
 function skipLocal(t){showBanner('時間切れ！','#ff8a6a',`${t.name} はパス`,1.2);G.state='settling';G.settle=0;t.charging=false;if(NET.on)NET.firedN=NET.turnN;}
 function endTurn(){
@@ -1102,7 +1108,7 @@ function setupMatch(seed,type,pl,diff,weather){
   G.terrain=new Terrain(seed,type);
   G.team=pl.length>=2&&pl.every(p=>p.tm===0||p.tm===1)&&new Set(pl.map(p=>p.tm)).size===2;G.teamLast=[-1,-1];
   const tcols=G.team?teamColors(pl.map(p=>p.tm)):null;
-  G.tanks=[];G.deathOrder=[];G.projectiles=[];G.particles=[];G.texts=[];G.turnCount=0;G.round=0;G.roundSeen=new Set();G.roundFull=false;G.meteorWarn=null;G.afterMeteor=null;G.wind=0;G.cpu=null;G.crates=[];G.crateId=0;G.locks={};
+  G.tanks=[];G.deathOrder=[];G.projectiles=[];G.particles=[];G.texts=[];G.turnCount=0;G.round=0;G.roundSeen=new Set();G.roundFull=false;G.meteorWarn=null;G.afterMeteor=null;G.afterPreview=null;G.wind=0;G.cpu=null;G.crates=[];G.crateId=0;G.locks={};
   const rng=mulberry32(seed^0x5bd1e995),n=pl.length,slots=[...Array(n).keys()],placed=[];
   for(let i=n-1;i>0;i--){const j=Math.floor(rng()*(i+1));[slots[i],slots[j]]=[slots[j],slots[i]];}
   pl.forEach((p,i)=>{const sp=G.terrain.findSpawn((slots[i]+.5)*W/n+(rng()-.5)*W/n*.3,placed);placed.push(sp.x);
@@ -1433,8 +1439,18 @@ function drawShell(c,p){
     c.save();c.rotate(-(a-Math.PI/2));c.fillStyle='#ffffff55';c.beginPath();c.ellipse(-2.6*k,-3*k,2.2*k,1.2*k,-.6,0,Math.PI*2);c.fill();c.restore();
     c.fillStyle='#3a3f47';c.fillRect(-2.6*k,-9*k,5.2*k,2.4*k);c.strokeStyle='#7a5a30';c.lineWidth=1.4;c.beginPath();c.moveTo(0,-8.5*k);c.quadraticCurveTo(2,-11*k,4.5,-11*k);c.stroke();
     const fl=.7+.3*Math.sin(T*30);c.fillStyle=rgrad(c,4.5,-11*k,0,4.5,-11*k,3.5*fl,[[0,'#fff6b0'],[.5,'#ffb13c'],[1,'rgba(255,80,20,0)']]);c.beginPath();c.arc(4.5,-11*k,3.5*fl,0,Math.PI*2);c.fill();break;}
-  case'meteor':{c.rotate(a);c.globalCompositeOperation='lighter';c.fillStyle=lgrad(c,-26,0,0,0,[[0,'rgba(255,90,20,0)'],[1,'rgba(255,170,60,.85)']]);c.beginPath();c.moveTo(-28,0);c.lineTo(0,-6);c.lineTo(0,6);c.closePath();c.fill();c.globalCompositeOperation='source-over';
-    c.fillStyle=rgrad(c,-1.5,-1.5,.5,0,0,6,[[0,'#ffcf8a'],[.45,'#8a4a2a'],[1,'#3a1e10']]);c.beginPath();c.arc(0,0,5.5,0,Math.PI*2);c.fill();c.stroke();c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.arc(1.5,1.2,1.4,0,Math.PI*2);c.arc(-1.8,1.6,.9,0,Math.PI*2);c.fill();break;}
+  case'meteor':{c.rotate(a);const fl=.85+.15*Math.sin(T*40+p.x);
+    c.globalCompositeOperation='lighter';
+    const plume=(len,w,c0,c1)=>{const g=lgrad(c,-len,0,4,0,[[0,c0],[1,c1]]);c.fillStyle=g;c.beginPath();c.moveTo(-len*fl,0);c.quadraticCurveTo(-len*.4,-w,2,-w*.75);c.arc(2,0,w*.75,-Math.PI/2,Math.PI/2);c.quadraticCurveTo(-len*.4,w,-len*fl,0);c.fill();};
+    plume(58,10,'rgba(255,60,10,0)','rgba(255,110,30,.75)');plume(40,7,'rgba(255,150,40,0)','rgba(255,200,80,.9)');plume(20,4.5,'rgba(255,255,220,0)','rgba(255,255,235,.95)');
+    c.fillStyle=rgrad(c,0,0,2,0,0,14,[[0,'rgba(255,200,120,.55)'],[1,'rgba(255,90,20,0)']]);c.beginPath();c.arc(0,0,14,0,Math.PI*2);c.fill();
+    c.globalCompositeOperation='source-over';
+    c.save();c.rotate(p.t*5);const RK=[1,.82,.95,.74,1.05,.86,.97,.78,.92];c.beginPath();RK.forEach((k,n)=>{const q=n/RK.length*Math.PI*2,rr=6.2*k;n?c.lineTo(Math.cos(q)*rr,Math.sin(q)*rr):c.moveTo(Math.cos(q)*rr,Math.sin(q)*rr);});c.closePath();
+    c.fillStyle=rgrad(c,-1.5,-1.5,.5,0,0,7,[[0,'#7a5a4a'],[.6,'#3e2a22'],[1,'#1a110d']]);c.fill();c.strokeStyle='#120a07';c.lineWidth=.8;c.stroke();
+    c.fillStyle='rgba(0,0,0,.45)';c.beginPath();c.arc(1.8,1.2,1.5,0,Math.PI*2);c.arc(-2.2,-1.4,1,0,Math.PI*2);c.arc(-.5,2.8,.8,0,Math.PI*2);c.fill();
+    c.fillStyle=`rgba(255,${130+Math.round(70*fl)},50,.85)`;c.beginPath();c.arc(-2.8,1.8,.7,0,Math.PI*2);c.arc(2.6,-2.2,.6,0,Math.PI*2);c.arc(.4,-.6,.5,0,Math.PI*2);c.fill();c.restore();
+    c.globalCompositeOperation='lighter';c.strokeStyle=`rgba(255,170,60,${.7*fl})`;c.lineWidth=2.2;c.beginPath();c.arc(0,0,6,-Math.PI*.55,Math.PI*.55);c.stroke();
+    c.strokeStyle='rgba(255,245,200,.8)';c.lineWidth=1;c.beginPath();c.arc(0,0,6,-Math.PI*.35,Math.PI*.35);c.stroke();c.globalCompositeOperation='source-over';break;}
   case'bomblet':{c.fillStyle=rgrad(c,-1,-1,.3,0,0,4,[[0,'#7d8794'],[1,'#1d2027']]);c.beginPath();c.arc(0,0,3.6,0,Math.PI*2);c.fill();c.stroke();c.fillStyle='#e5331d';c.fillRect(-3.6,-.8,7.2,1.6);break;}
   case'airbomb':{c.rotate(a);c.fillStyle='#3b414c';c.beginPath();c.moveTo(-7,0);c.lineTo(-11,-5);c.lineTo(-9,0);c.lineTo(-11,5);c.closePath();c.fill();c.stroke();
     c.fillStyle=metal(-4,4);c.beginPath();c.ellipse(0,0,8,4,0,0,Math.PI*2);c.fill();c.stroke();c.fillStyle='#e5331d';c.beginPath();c.ellipse(6,0,2.5,3,0,-Math.PI/2,Math.PI/2);c.fill();break;}
@@ -1470,12 +1486,20 @@ function drawTank(c,t,isCur){
   if(t.boost){c.font='12px system-ui';c.fillText('💥',t.x+26,ty+4);}
   if(isCur&&G.state==='aim'){const by=ty-26+Math.sin(G.time*6)*4;c.fillStyle=t.color;c.strokeStyle='#000';c.lineWidth=2;c.beginPath();c.moveTo(t.x-8,by);c.lineTo(t.x+8,by);c.lineTo(t.x,by+10);c.closePath();c.stroke();c.fill();}
 }
+function warnSurface(mx){const T=G.terrain;let cy=T.surfaceY(Math.round(mx));if(cy<0)return{cy:T.liquidY,pts:[]};const R=METEOR.r+12,pts=[];
+  for(let x=mx-R;x<=mx+R;x+=3){let y=null;for(let yy=cy-70;yy<cy+90;yy++)if(T.isSolid(Math.round(x),yy)){y=yy;break;}if(y!==null)pts.push([x,y,1-Math.abs(x-mx)/R]);}
+  return{cy,pts};}
 function drawMeteorWarn(c){const T=G.time,pu=.55+.45*Math.sin(T*7);
-  for(const x of G.meteorWarn.xs){let y=G.terrain.surfaceY(Math.round(x));if(y<0)y=G.terrain.liquidY;const R=METEOR.r+6;
-    c.save();const g=c.createLinearGradient(0,y-520,0,y);g.addColorStop(0,'rgba(255,40,30,0)');g.addColorStop(1,`rgba(255,50,40,${.22*pu+.08})`);c.fillStyle=g;c.fillRect(x-R*.55,y-520,R*1.1,520);
-    c.fillStyle=`rgba(255,40,30,${.25+.25*pu})`;c.beginPath();c.ellipse(x,y,R,R*.32,0,0,Math.PI*2);c.fill();
-    c.strokeStyle=`rgba(255,90,70,${.6+.4*pu})`;c.lineWidth=2.5;c.setLineDash([6,5]);c.lineDashOffset=-T*20;c.beginPath();c.ellipse(x,y,R+4,(R+4)*.32,0,0,Math.PI*2);c.stroke();c.setLineDash([]);
-    c.fillStyle='#fff';c.strokeStyle='rgba(160,0,0,.9)';c.lineWidth=3;c.font='900 20px system-ui';c.textAlign='center';c.textBaseline='middle';const by=y-44-Math.sin(T*5)*4;c.strokeText('!',x,by);c.fillStyle='#ff4a3a';c.fillText('!',x,by);
+  for(const x of G.meteorWarn.xs){const{cy,pts}=warnSurface(x);const R=METEOR.r+12;
+    c.save();const g=c.createLinearGradient(0,cy-560,0,cy);g.addColorStop(0,'rgba(255,40,30,0)');g.addColorStop(1,`rgba(255,50,40,${.2*pu+.08})`);c.fillStyle=g;c.fillRect(x-R*.45,cy-560,R*.9,560);
+    if(pts.length>1){c.lineJoin='round';c.lineCap='round';
+      // glowing band hugging the ground, fading toward its ends
+      for(let k=1;k<pts.length;k++){const[a0,b0,w0]=pts[k-1],[a1,b1,w1]=pts[k];if(Math.abs(b1-b0)>14)continue;const w=Math.min(w0,w1);
+        c.strokeStyle=`rgba(255,40,30,${(.2+.3*pu)*Math.min(1,w*2.2)})`;c.lineWidth=12;c.beginPath();c.moveTo(a0,b0+3);c.lineTo(a1,b1+3);c.stroke();}
+      c.strokeStyle=`rgba(255,110,90,${.65+.35*pu})`;c.lineWidth=2.6;c.setLineDash([7,5]);c.lineDashOffset=-T*24;c.beginPath();let pen=false;
+      for(let k=0;k<pts.length;k++){const[a,b]=pts[k];if(k&&Math.abs(b-pts[k-1][1])>14)pen=false;if(!pen){c.moveTo(a,b-1);pen=true;}else c.lineTo(a,b-1);}c.stroke();c.setLineDash([]);
+      const e0=pts[0],e1=pts[pts.length-1];c.strokeStyle=`rgba(255,90,70,${.8})`;c.lineWidth=2.4;for(const[a,b]of[e0,e1]){c.beginPath();c.moveTo(a,b-9);c.lineTo(a,b+3);c.stroke();}}
+    const by=cy-46-Math.sin(T*5)*4;c.font='900 20px system-ui';c.textAlign='center';c.textBaseline='middle';c.lineWidth=3;c.strokeStyle='rgba(120,0,0,.9)';c.strokeText('!',x,by);c.fillStyle='#ff4a3a';c.fillText('!',x,by);
     c.restore();}}
 function drawCrate(c,cr){
   const ty=CRATE_TYPES[cr.type]||CRATE_TYPES[0];c.save();c.translate(cr.x,cr.y);
@@ -1631,9 +1655,10 @@ function update(dt){
       if(G.timer<=0){if(t.charging)fire(t,t.chargePower);else{skipLocal(t);if(NET.on)netSend({fire:{n:NET.turnN,skip:1}});}}
     }
   }
+  if(G.state==='preview'){G.previewT-=dt;if(G.previewT<=0){const ap=G.afterPreview||{w:false};G.afterPreview=null;enterTurn(ap.w);if(NET.on)scanActions();}}
   if(G.state==='flying'){const e=env();G.acc+=dt;let n=0;while(G.acc>=DT&&n<40){G.acc-=DT;n++;for(const p of G.projectiles)stepProjectile(p,e);}
     G.projectiles=G.projectiles.filter(p=>!p.dead);if(!G.projectiles.length){G.state='settling';G.settle=0;G.acc=0;}}
-  if(G.state==='settling'){G.settle+=dt;if(G.tanks.some(o=>o.alive&&o.falling))G.settle=Math.min(G.settle,.4);if(G.settle>.75&&G.afterMeteor){const am=G.afterMeteor;G.afterMeteor=null;const ct=current();if(ct&&ct.alive){enterTurn(am.w);if(NET.on)scanActions();}else G.settle=0;}
+  if(G.state==='settling'){G.settle+=dt;if(G.tanks.some(o=>o.alive&&o.falling))G.settle=Math.min(G.settle,.4);if(G.settle>.75&&G.afterMeteor){const am=G.afterMeteor;G.afterMeteor=null;const ct=current();if(ct&&ct.alive)startTurnPhase(am.w);else G.settle=0;}
     else if(G.settle>.75){if(NET.on){if(NET.host)hostNextTurn();else G.state='waiting';}else if(G.turnCount===0)beginTurn();else endTurn();}}
   if(NET.on&&G.state==='aim'&&t&&t.alive&&isLocal(t)){NET.aimT-=dt;if(NET.aimT<=0){NET.aimT=1/30;
     const a={n:NET.turnN,x:t.x,y:t.y,r:Math.round(t.rel*10)/10,f:t.facing,w:t.weapon,ch:t.charging?1:0,cp:Math.round(t.chargePower*10)/10,pk:t.picked.slice()};
@@ -1889,8 +1914,8 @@ function applyTurn(s){
   G.round=Math.max(1,num(s.rd,G.round)|0);
   if(!NET.host){const mw=s.mw;G.meteorWarn=mw&&Array.isArray(mw.xs)?{xs:mw.xs.slice(0,6).map(v=>clamp(num(v)|0,0,W)),tgt:clamp(num(mw.tgt)|0,0,G.tanks.length-1),armed:false,fresh:mw.fr?1:0}:null;}
   const mf=Array.isArray(s.mf)?s.mf.slice(0,6).map(v=>clamp(num(v)|0,0,W)):null;
-  if(mf){const keep=NET.host?G.meteorWarn:G.meteorWarn;startMeteors(mf,wChanged);G.meteorWarn=keep;return;}
-  enterTurn(wChanged);scanActions();
+  if(mf){const keep=G.meteorWarn;startMeteors(mf,wChanged);G.meteorWarn=keep;return;}
+  startTurnPhase(wChanged);
 }
 function applyRemotePicks(t,pk){if(!Array.isArray(pk))return;for(const id of pk){if(typeof id!=='number'||t.picked.includes(id))continue;const c=G.crates.find(o=>o.id===id);if(c)pickCrate(t,c);else t.picked.push(id);}}
 function scanActions(){
