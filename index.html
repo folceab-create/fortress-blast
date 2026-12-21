@@ -19,6 +19,9 @@
 .rs.lock{cursor:default;opacity:.85}
 .rs.lock:hover{transform:none}
 .rs .badge{position:absolute;right:4px;top:4px;font-size:9px;font-weight:800;background:var(--acc);color:#2a1d00;border-radius:4px;padding:0 4px}
+.rs .tm{margin-top:2px;font-size:10.5px;font-weight:800;padding:1px 7px;border-radius:999px;border:1px solid rgba(255,255,255,.25)}
+.rs .tm.t0{background:rgba(255,77,77,.25);color:#ffb3a8}.rs .tm.t1{background:rgba(61,139,255,.25);color:#a8ccff}
+.rs .tm:not(.ro):hover{filter:brightness(1.3)}
 .rs .edit{position:absolute;right:5px;bottom:24px;font-size:10px;opacity:.75}
 :root{--panel:rgba(10,14,26,.80);--line:rgba(255,255,255,.13);--txt:#eef3ff;--sub:#9fb0d0;--acc:#ffcc33;--hot:#ff5a3c}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -257,6 +260,7 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
       <div class="note" id="netDiag" style="opacity:.75"></div>
     </div>
     <div id="setBox">
+    <div class="opt"><label>対戦形式</label><div class="seg" id="optMode2"></div></div>
     <div class="opt"><label>参加人数</label><div class="seg" id="optPlayers"></div></div>
     <div class="opt" id="humansOpt"><label>人間の人数（足りない枠はCPUが参加）</label><div class="seg" id="optHumans"></div><div class="note" id="humanNote"></div></div>
     <div class="opt"><label>CPUの強さ</label><div class="seg" id="optDiff"></div></div>
@@ -343,6 +347,11 @@ function rrect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.lineTo(x+w-r,y);c.qu
 // =====================================================================
 const W=3200,H=1200,DT=1/120,VMAX=1050,TANK_R=21,TS=1.5,HC=13.5,PIV=21,MZ=33,TURN_TIME=30,CHARGE_RATE=62,BASE_G=300,WIND_K=9;
 const COLORS=['#ff4d4d','#3d8bff','#3ddc6b','#ffc93c','#b55cff','#ff8a3d','#29d6d6','#ff6fb5'];
+const TEAMS=[{name:'赤チーム',ic:'🔴',col:'#ff4d4d',pal:['#ff4d4d','#ff8a6b','#d92b3a','#ffb199']},{name:'青チーム',ic:'🔵',col:'#3d8bff',pal:['#3d8bff','#6fc0ff','#2a5fd6','#9ad4ff']}];
+function teamColors(tms){const c=[0,0];return tms.map(t=>TEAMS[t].pal[(c[t]++)%4]);}
+function fixTeams(tms){tms=tms.map(v=>v===1?1:0);if(tms.length>=2&&tms.every(v=>v===tms[0]))tms[tms.length-1]=1-tms[0];return tms;}
+function foe(t,o){return o.alive&&o!==t&&!(G.team&&o.team===t.team);}
+function ally(t,o){return G.team&&o.alive&&o!==t&&o.team===t.team;}
 const CPU_NAMES=['ジャック','ミント','ゴルド','ルナ','ボルト','サクラ','ガロ','ノヴァ','レオ','ピコ'];
 const MAPS={candy:{name:'おかしの国',icon:'🍰'},canyon:{name:'大渓谷',icon:'🏜️'},islands:{name:'天空浮島',icon:'☁️'},volcano:{name:'火山連峰',icon:'🌋'},fortress:{name:'古代要塞',icon:'🏰'},factory:{name:'工場',icon:'🏭'},downtown:{name:'ダウンタウン',icon:'🏙️'}};
 const DIFFS={easy:{name:'かんたん',angErr:6,powErr:6,smart:false,think:.7,aStep:4,pStep:3,cand:[60,140],safety:5},normal:{name:'ふつう',angErr:2.2,powErr:2.2,smart:true,think:.6,aStep:2.5,pStep:1.5,cand:[40,80,130,180],safety:12},hard:{name:'つよい',angErr:.7,powErr:.7,smart:true,think:.5,aStep:2,pStep:1,cand:[30,60,100,140,190,240],safety:18}};
@@ -688,7 +697,7 @@ class Terrain{
 //  Game state
 // =====================================================================
 const G={state:'title',tanks:[],terrain:null,current:-1,turnCount:0,weather:'clear',prevWeather:'clear',blend:1,wind:0,projectiles:[],particles:[],texts:[],timer:0,
-  settings:{players:4,humans:1,diff:'normal',map:'random'},cpu:null,settle:0,shake:0,flash:0,lightT:6,bolt:null,deathOrder:[],time:0,acc:0,mmVer:-1,clouds:[],wp:[],stars:[],crates:[],crateId:0,lastPicks:[],locks:{}};
+  settings:{players:4,humans:1,diff:'normal',map:'random',mode:'br'},cpu:null,settle:0,shake:0,flash:0,lightT:6,bolt:null,deathOrder:[],time:0,acc:0,mmVer:-1,clouds:[],wp:[],stars:[],crates:[],crateId:0,lastPicks:[],locks:{}};
 const cam={x:0,y:0,z:1,tz:1,mode:'point',obj:null,px:W/2,py:H/2};
 const keys={left:false,right:false,up:false,down:false,fine:false};
 const RAD=Math.PI/180,MOVE_SPEED=46,FUEL_PER_PX=.55;
@@ -918,8 +927,15 @@ function changeWeather(first){
   if(!first){sfx.weather();showBanner(`${WEATHERS[nw].ic} 天候変化：${WEATHERS[nw].name}`,'#9fd6ff',WEATHERS[nw].desc,2);}
 }
 function announceCrate(c){if(c)addText(c.x,c.y-20,'補給物資！','#ffe28a',20);}
+function nextTurnIdx(){
+  const n=G.tanks.length;let idx=G.current;
+  if(G.team&&G.tanks.length){const cur=G.tanks[G.current],want=cur?1-cur.team:G.tanks[(G.current+1+n)%n].team;
+    G.teamLast=G.teamLast||[-1,-1];for(const tm of[want,1-want]){let j=G.teamLast[tm];for(let k=0;k<n;k++){j=(j+1+n)%n;const o=G.tanks[j];if(o.alive&&o.team===tm){G.teamLast[tm]=j;return j;}}}}
+  for(let k=0;k<n;k++){idx=(idx+1)%n;if(G.tanks[idx].alive)break;}return idx;}
+function matchDone(){const alive=G.tanks.filter(t=>t.alive);if(!G.team)return alive.length<=1?{w:alive[0]||null}:null;
+  const ts=new Set(alive.map(t=>t.team));return ts.size<=1?{w:alive[0]||null}:null;}
 function beginTurn(){
-  const n=G.tanks.length;let idx=G.current;for(let k=0;k<n;k++){idx=(idx+1)%n;if(G.tanks[idx].alive)break;}
+  const idx=nextTurnIdx();
   G.current=idx;G.turnCount++;
   let wChanged=false;if(G.turnCount>1&&(G.turnCount-1)%3===0){changeWeather(false);wChanged=true;}
   rollWind();
@@ -937,22 +953,25 @@ function enterTurn(wChanged){
 }
 function skipLocal(t){showBanner('時間切れ！','#ff8a6a',`${t.name} はパス`,1.2);G.state='settling';G.settle=0;t.charging=false;if(NET.on)NET.firedN=NET.turnN;}
 function endTurn(){
-  const alive=G.tanks.filter(t=>t.alive);
-  if(alive.length<=1){gameOver(alive[0]||null);return;}
+  const d=matchDone();
+  if(d){gameOver(d.w);return;}
   beginTurn();
 }
 function gameOver(winner){
   G.state='over';sfx.win();
-  if(winner){focusTank(winner);showBanner(`🏆 ${winner.name} の勝利！`,winner.color,'',2.4);}else showBanner('引き分け','#fff','',2.4);
+  const WT=G.team&&winner?TEAMS[winner.team]:null;
+  if(WT){focusTank(winner);showBanner(`🏆 ${WT.ic} ${WT.name}の勝利！`,WT.col,'',2.4);}
+  else if(winner){focusTank(winner);showBanner(`🏆 ${winner.name} の勝利！`,winner.color,'',2.4);}else showBanner('引き分け','#fff','',2.4);
   const gid=NET.gameId;
   setTimeout(()=>{
     if(G.state!=='over'||NET.gameId!==gid)return;
     const online=NET.on||!!NET.r&&NET.mode==='online';
     $('againBtn').classList.toggle('hidden',online&&!NET.host);$('toTitleBtn').textContent=online?'ロビーへ':'タイトルへ';
-    const order=[...G.tanks.filter(t=>t.alive),...G.deathOrder.slice().reverse()];
-    $('resTitle').innerHTML=winner?`🏆 <span style="color:${winner.color}">${esc(winner.name)}</span> の勝利！`:'引き分け';
+    let order=[...G.tanks.filter(t=>t.alive),...G.deathOrder.slice().reverse()];
+    if(WT)order=[...order.filter(t=>t.team===winner.team),...order.filter(t=>t.team!==winner.team)];
+    $('resTitle').innerHTML=WT?`🏆 <span style="color:${WT.col}">${WT.ic} ${WT.name}</span> の勝利！`:winner?`🏆 <span style="color:${winner.color}">${esc(winner.name)}</span> の勝利！`:'引き分け';
     $('resSub').textContent=`${MAPS[G.terrain.type].icon} ${MAPS[G.terrain.type].name}　・　${G.turnCount} ターン`+(online&&!NET.host?'　（ホストが再戦を始めると自動で開始します）':'');
-    $('resBody').innerHTML=order.map((t,i)=>`<tr><td>${i+1}位</td><td><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${t.color};margin-right:6px"></span>${t.ch.icon} ${esc(t.name)}${t.isCPU?' <small style="color:#9fb0d0">CPU</small>':''}</td><td class="n">${t.dmgDealt}</td><td class="n">${t.kills}</td></tr>`).join('');
+    $('resBody').innerHTML=order.map((t,i)=>`<tr><td>${G.team?TEAMS[t.team].ic:(i+1)+'位'}</td><td><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${t.color};margin-right:6px"></span>${t.ch.icon} ${esc(t.name)}${t.isCPU?' <small style="color:#9fb0d0">CPU</small>':''}</td><td class="n">${t.dmgDealt}</td><td class="n">${t.kills}</td></tr>`).join('');
     $('result').classList.remove('hidden');
   },2600);
   updateCards();
@@ -981,13 +1000,14 @@ function spotRisk(t,x,y,enemies,D){let r=exposureAt(x,y,enemies)*D.safety;
 function crateValue(t,c){const ty=CRATE_TYPES[c.type].id;return ty==='heal'?Math.min(30,t.maxHp-t.hp)*.9+4:ty==='ss'?(t.ss>=100?3:22):(t.boost?3:18);}
 function scoreImpact(t,sx,sy,r,sh,wi,enemies){
   let s=0;const mult=t.boost?1.5:1,k=sh.count?2.2:sh.cluster?1.7:sh.air?2:1;
+  if(G.team)for(const o of G.tanks)if(ally(t,o)){let dm=calcDamage(o.x-r.x,(o.y-HC)-r.y,sh)*mult*k;if(o.shield)dm*=.5;s-=dm*2.2;if(dm>=o.hp)s-=60;}
   for(const o of enemies){let dm=calcDamage(o.x-r.x,(o.y-HC)-r.y,sh)*mult*k;if(o.shield)dm*=.5;s+=dm;if(dm>=o.hp)s+=40;
     if(sh.push&&Math.hypot(o.x-r.x,o.y-9-r.y)<sh.r*2.4)s+=12;if((sh.shape==='crack'||sh.shape==='deep')&&Math.abs(o.x-r.x)<22)s+=14;}
   s-=calcDamage(sx-r.x,(sy-9)-r.y,sh)*mult*2.5;if(sh.push&&Math.hypot(sx-r.x,sy-HC-r.y)<sh.r*2.4)s-=15;
   if(wi===1)s-=5;return s;
 }
 function* cpuEval(t,sx,sy,e,D,coarse){
-  const tilt=tiltAt(sx,sy),enemies=G.tanks.filter(o=>o.alive&&o!==t),s1=t.ch.shots[1],s2=t.ch.shots[2];
+  const tilt=tiltAt(sx,sy),enemies=G.tanks.filter(o=>foe(t,o)),s1=t.ch.shots[1],s2=t.ch.shots[2];
   const wl=[0];if(!coarse){if(canUse(t,1)&&!s1.shield&&!s1.build)wl.push(1);if(D.smart&&canUse(t,2)&&!s2.heal)wl.push(2);}
   const groups={};for(const wi of wl){const sh=t.ch.shots[wi];const key=[sh.gMul||1,sh.windMul===undefined?1:sh.windMul,sh.speed||1,sh.straight?1:0].join();(groups[key]=groups[key]||[]).push(wi);}
   const aS=coarse?Math.max(5,D.aStep*2):D.aStep,pS=coarse?4:D.pStep;
@@ -1007,7 +1027,7 @@ function* planGen(t,allowMove){
     for(const dir of[1,-1]){const path=walkPath(t,dir,reach);
       for(const st of D.cand)if(path.length>=st)cands.push({x:path[st-1][0],y:path[st-1][1],dist:st,dir});
       for(const c of G.crates){if(c.falling)continue;const i=path.findIndex(([x,y])=>Math.abs(x-c.x)<16&&Math.abs(y-c.y)<26);if(i>=0)cands.push({x:path[i][0],y:path[i][1],dist:i+1,dir,crate:c});}}
-    let bestC=null;const enemies=G.tanks.filter(o=>o.alive&&o!==t);
+    let bestC=null;const enemies=G.tanks.filter(o=>foe(t,o));
     for(const cd of cands){const ev=yield* cpuEval(t,cd.x,cd.y,e,D,true);let s=ev.best.s>-1e9&&ev.best.s>0?ev.best.s:-ev.close.d/40;s-=spotRisk(t,cd.x,cd.y,enemies,D);
       if(cd.crate)s+=crateValue(t,cd.crate);s-=cd.dist*.02;cd.score=s;if(!bestC||s>bestC.score)bestC=cd;}
     if(bestC&&bestC.dist>0&&bestC.score>cands[0].score+3)return{move:bestC.dir,toX:bestC.x};
@@ -1044,17 +1064,20 @@ function startMatch(picks){
   const names=shuffle(CPU_NAMES.slice()),pl=[],used=new Set(picks.filter(v=>v>=0));
   for(let i=0;i<s.players;i++){const isCPU=i>=s.humans,v=picks[i]??-1;const ci=v>=0&&v<CHARS.length?v:pickCpuChar(used);used.add(ci);
     pl.push({name:isCPU?'CPU '+names[i]:(s.humans===1?'あなた':'プレイヤー'+(i+1)),cpu:isCPU,ci});}
+  if(s.mode==='team'){const tm=fixTeams(teamsArr().slice(0,pl.length));pl.forEach((p,i)=>p.tm=tm[i]);}
   setupMatch((Math.random()*2**31)|0,type,pl,s.diff,null);
   G.current=Math.floor(Math.random()*pl.length)-1;
 }
 function setupMatch(seed,type,pl,diff,weather){
   G.settings.diff=diff;
   G.terrain=new Terrain(seed,type);
+  G.team=pl.length>=2&&pl.every(p=>p.tm===0||p.tm===1)&&new Set(pl.map(p=>p.tm)).size===2;G.teamLast=[-1,-1];
+  const tcols=G.team?teamColors(pl.map(p=>p.tm)):null;
   G.tanks=[];G.deathOrder=[];G.projectiles=[];G.particles=[];G.texts=[];G.turnCount=0;G.wind=0;G.cpu=null;G.crates=[];G.crateId=0;G.locks={};
   const rng=mulberry32(seed^0x5bd1e995),n=pl.length,slots=[...Array(n).keys()],placed=[];
   for(let i=n-1;i>0;i--){const j=Math.floor(rng()*(i+1));[slots[i],slots[j]]=[slots[j],slots[i]];}
   pl.forEach((p,i)=>{const sp=G.terrain.findSpawn((slots[i]+.5)*W/n+(rng()-.5)*W/n*.3,placed);placed.push(sp.x);
-    const t=new Tank(i,p.name,COLORS[i],p.cpu,sp.x,sp.y,p.ci);t.ownerPeer=p.owner||null;G.tanks.push(t);});
+    const t=new Tank(i,p.name,G.team?tcols[i]:COLORS[i],p.cpu,sp.x,sp.y,p.ci);t.team=G.team?p.tm:i;t.ownerPeer=p.owner||null;G.tanks.push(t);});
   spawnCrate(rng);spawnCrate(rng);
   if(weather){G.weather=weather;G.prevWeather=weather;G.blend=1;initWeatherParticles();}
   else{G.weather=Object.keys(WEATHERS)[Math.floor(Math.random()*5)];changeWeather(true);}
@@ -1062,7 +1085,7 @@ function setupMatch(seed,type,pl,diff,weather){
   G.state='settling';G.settle=-.6;
   $('title').classList.add('hidden');$('result').classList.add('hidden');$('charSel').classList.add('hidden');$('hud').classList.remove('hidden');
   $('weapons').dataset.ci='';buildCards();cam.mode='point';cam.px=W/2;cam.py=H/2;cam.tz=minZoom();cam.z=cam.tz;
-  showBanner(`${MAPS[type].icon} ${MAPS[type].name}`,'#ffcc33',`${n}人バトルロイヤル　開始！`,1.6);
+  showBanner(`${MAPS[type].icon} ${MAPS[type].name}`,'#ffcc33',G.team?`🔴 ${pl.filter(p=>p.tm===0).length} vs ${pl.filter(p=>p.tm===1).length} 🔵　チームバトル開始！`:`${n}人バトルロイヤル　開始！`,1.6);
   updateHUD();
 }
 
@@ -1715,7 +1738,7 @@ async function joinRoomByCode(){
   catch(e){setNetStatus('接続できませんでした（'+((e&&e.code)||'error')+'）');await leaveRoom();}
   finally{NET.busy=false;refreshOnline();}
 }
-function hostLobbyPresence(){if(NET.r&&NET.host)netSend({lobby:{pl:G.settings.players,diff:G.settings.diff,map:G.settings.map,cs:slotsArr().slice(0,8)}});}
+function hostLobbyPresence(){if(NET.r&&NET.host)netSend({lobby:{pl:G.settings.players,diff:G.settings.diff,map:G.settings.map,cs:slotsArr().slice(0,8),md:G.settings.mode,tm:teamsArr().slice(0,8)}});}
 function lobbyMembers(){
   if(!NET.r)return[];
   const ps=NET.r.peers().filter(p=>p.kind==='viewer'&&p.presence&&typeof p.presence.nm==='string');
@@ -1738,7 +1761,7 @@ function renderLobby(){
   if(NET.host){const hum=Math.min(8,ms.length),cpu=Math.max(G.settings.players,hum)-hum;
     $('lobbyInfo').textContent=`参加者 ${ms.length}人`+(cpu?` ＋ CPU ${cpu}台`:'')+(ms.length>8?'（9人目以降は観戦）':'')+'。ルームIDを相手に伝えて、そろったら「出撃！」を押してください。';}
   else{const hp=NET.r.peers().find(p=>p.peer===NET.hostPeer),l=hp&&hp.presence&&hp.presence.lobby;
-    $('lobbyInfo').textContent=(l?`ホストの設定：${num(l.pl,2)}人戦・CPU ${DIFFS[l.diff]?DIFFS[l.diff].name:'ふつう'}・${l.map==='random'?'ランダム':(MAPS[l.map]?MAPS[l.map].name:'')}。`:'')+'ホストが開始するのを待っています…';}
+    $('lobbyInfo').textContent=(l?`ホストの設定：${l.md==='team'?'チームバトル':'バトルロイヤル'}・${num(l.pl,2)}人戦・CPU ${DIFFS[l.diff]?DIFFS[l.diff].name:'ふつう'}・${l.map==='random'?'ランダム':(MAPS[l.map]?MAPS[l.map].name:'')}。`:'')+'ホストが開始するのを待っています…';}
 }
 function onPeersChange(ch){
   if(!NET.r)return;
@@ -1776,6 +1799,7 @@ function hostStart(){
   const me=myPeer();if(!me){setNetStatus('接続を確認中です。少し待ってからもう一度押してください');return;}
   const ms=lobbyMembers().slice(0,8),n=Math.max(G.settings.players,ms.length,2),names=shuffle(CPU_NAMES.slice()),used=new Set(ms.map(m=>m.ci));
   const pl=ms.map(m=>({n:m.nm,p:m.peer,ci:m.ci}));let k=0;while(pl.length<n){const v=slotPick(pl.length);const ci=v>=0?v:pickCpuChar(used);used.add(ci);pl.push({n:'CPU '+names[k++],c:1,ci});}
+  if(G.settings.mode==='team'){const tm=fixTeams(teamsArr().slice(0,pl.length));pl.forEach((p,i)=>p.t=tm[i]);}
   const types=Object.keys(MAPS),type=G.settings.map==='random'?types[Math.floor(Math.random()*types.length)]:G.settings.map;
   const g={id:Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36),seed:(Math.random()*2**31)|0,type,pl,diff:G.settings.diff,w:Object.keys(WEATHERS)[Math.floor(Math.random()*5)],host:me};
   netSend({game:g,turn:null,aim:null,fire:null});startOnlineMatch(g);
@@ -1784,7 +1808,7 @@ function startOnlineMatch(g){
   if(!g||!MAPS[g.type]||!Array.isArray(g.pl)||g.pl.length<2||g.pl.length>8)return;
   NET.on=true;NET.gameId=g.id;NET.turnN=0;NET.firedN=-1;NET.pending=null;NET.lastAim='';NET.aimT=0;NET.rb=null;
   const host=str(g.host,64);
-  setupMatch(num(g.seed)|0,g.type,g.pl.map(p=>({name:str(p&&p.n,12).trim()||'プレイヤー',cpu:!!(p&&p.c),ci:clamp(num(p&&p.ci,0)|0,0,CHARS.length-1),owner:p&&p.c?host:str(p&&p.p,64)})),DIFFS[g.diff]?g.diff:'normal',WEATHERS[g.w]?g.w:'clear');
+  setupMatch(num(g.seed)|0,g.type,g.pl.map(p=>({name:str(p&&p.n,12).trim()||'プレイヤー',cpu:!!(p&&p.c),ci:clamp(num(p&&p.ci,0)|0,0,CHARS.length-1),owner:p&&p.c?host:str(p&&p.p,64),tm:p&&(p.t===0||p.t===1)?p.t:undefined})),DIFFS[g.diff]?g.diff:'normal',WEATHERS[g.w]?g.w:'clear');
   const mine=G.tanks.find(t=>!t.isCPU&&t.ownerPeer===myPeer());
   if(mine)setTimeout(()=>{if(NET.on&&G.turnCount===0)showBanner(`あなたは ${mine.ch.icon} ${mine.name}`,mine.color,'この色の戦車を操作します',1.6);},1700);
 }
@@ -1792,14 +1816,14 @@ function startOnlineMatch(g){
 function packTank(t){return[t.x,t.y,Math.max(0,Math.round(t.hp)),t.alive?1:0,+t.rel.toFixed(2),t.facing,t.ammo2,Math.round(t.ss),t.boost?1:0,t.shield?1:0,t.dmgDealt,t.kills,t.isCPU?1:0,t.ownerPeer||''];}
 function hostNextTurn(){
   const n=G.tanks.length,alive=G.tanks.filter(t=>t.alive);let idx=G.current;
-  if(G.turnCount===0){idx=Math.floor(Math.random()*n);if(!G.tanks[idx].alive)idx=Math.max(0,G.tanks.indexOf(alive[0]));}
-  else for(let k=0;k<n;k++){idx=(idx+1)%n;if(G.tanks[idx].alive)break;}
+  if(G.turnCount===0){idx=Math.floor(Math.random()*n);if(!G.tanks[idx].alive)idx=Math.max(0,G.tanks.indexOf(alive[0]));if(G.team)G.teamLast[G.tanks[idx].team]=idx;}
+  else idx=nextTurnIdx();
   const nn=G.turnCount+1;let w=G.weather;
   if(nn>1&&(nn-1)%3===0){const ks=Object.keys(WEATHERS).filter(k=>k!==w);w=ks[Math.floor(Math.random()*ks.length)];}
   const mx=WEATHERS[w].maxWind,wind=mx?Math.round(clamp(G.wind*.35+(Math.random()*2-1)*mx*.95,-mx,mx)):0;
   if(nn>1&&nn%2===0&&G.crates.length<4)announceCrate(spawnCrate(Math.random));
   const s={g:NET.gameId,n:nn,cur:idx,w,wind,t:G.tanks.map(packTank),d:G.deathOrder.map(t=>t.i),cr:G.crates.map(c=>[c.id,c.x,Math.round(c.y),c.type,c.falling?1:0]),cid:G.crateId};
-  if(G.turnCount>0&&alive.length<=1)s.over=alive[0]?alive[0].i:-1;
+  const dn=G.turnCount>0&&matchDone();if(dn)s.over=dn.w?dn.w.i:-1;
   netSend({turn:s,aim:null,fire:null});applyTurn(s);
 }
 function applyTurn(s){
@@ -1868,11 +1892,12 @@ function updateRemoteActor(t,dt){
 function seg(id,items,get,set){const el=$(id);el.innerHTML='';items.forEach(([v,label])=>{const b=document.createElement('button');b.textContent=label;b.dataset.v=v;b.onclick=()=>{sfx.init();sfx.tick();set(v);refreshTitle();};el.appendChild(b);});}
 function refreshTitle(){const s=G.settings;s.humans=Math.min(s.humans,s.players);
   const mark=(id,v)=>[...$(id).children].forEach(b=>b.classList.toggle('on',b.dataset.v==String(v)));
-  mark('optPlayers',s.players);mark('optHumans',s.humans);mark('optDiff',s.diff);mark('optMap',s.map);
+  mark('optPlayers',s.players);mark('optMode2',s.mode||'br');mark('optHumans',s.humans);mark('optDiff',s.diff);mark('optMap',s.map);
   [...$('optHumans').children].forEach(b=>b.disabled=+b.dataset.v>s.players);
   if(NET.r&&NET.host&&NET.mode==='online'){hostLobbyPresence();renderLobby();}
   const cpu=s.players-s.humans;$('humanNote').textContent=s.humans===0?`全員CPU（${cpu}台）の観戦モード`:`人間 ${s.humans}人 ＋ CPU ${cpu}台`+(s.humans>1?'（1台の端末を交代で操作）':'');
   $('optDiff').style.opacity=cpu?1:.4;renderRoster();}
+seg('optMode2',[['br','👑 バトルロイヤル'],['team','🔴 チームバトル 🔵']],null,v=>G.settings.mode=v);
 seg('optPlayers',[2,3,4,5,6,7,8].map(n=>[n,n+'人']),null,v=>G.settings.players=+v);
 seg('optHumans',[0,1,2,3,4,5,6,7,8].map(n=>[n,n===0?'観戦':n+'人']),null,v=>G.settings.humans=+v);
 seg('optDiff',Object.entries(DIFFS).map(([k,d])=>[k,d.name]),null,v=>G.settings.diff=v);
@@ -1894,14 +1919,14 @@ function drawPreview(cv,i,color){const c=cv.getContext('2d');c.setTransform(2,0,
   c.fillStyle='#7a5532';c.fillRect(0,54,120,12);c.fillStyle='#5aa83a';c.fillRect(0,52,120,3);
   const ch=CHARS[i];c.save();c.translate(60,54);c.scale(1.7,1.7);drawTankShape(c,i,color,1,0,(ch.aMin+ch.aMax)/2,{blinkPh:i});c.restore();
   c.strokeStyle='rgba(255,210,80,.6)';c.lineWidth=1.5;c.beginPath();c.arc(60,54-14*1.7,34,-ch.aMax*RAD,-ch.aMin*RAD);c.stroke();}
-function animateCharSel(){if($('charSel').classList.contains('hidden'))return;const color=COLORS[CS.opts&&CS.opts.color!==undefined?CS.opts.color:CS.k]||COLORS[0];$('csGrid').querySelectorAll('canvas').forEach(cv=>drawPreview(cv,+cv.dataset.ci,color));requestAnimationFrame(animateCharSel);}
+function animateCharSel(){if($('charSel').classList.contains('hidden'))return;const color=CS.opts&&typeof CS.opts.color==='string'?CS.opts.color:COLORS[CS.opts&&CS.opts.color!==undefined?CS.opts.color:CS.k]||COLORS[0];$('csGrid').querySelectorAll('canvas').forEach(cv=>drawPreview(cv,+cv.dataset.ci,color));requestAnimationFrame(animateCharSel);}
 const CS={opts:null,k:0,picks:[]};
 function openCharSelect(opts){CS.opts=opts;CS.k=0;CS.picks=[];renderCharSelect();$('charSel').classList.remove('hidden');requestAnimationFrame(animateCharSel);}
 function renderCharSelect(){
   const o=CS.opts,k=CS.k;
   $('csTitle').textContent=o.title||(o.count>1?`プレイヤー${k+1} のキャラクター`:'キャラクターを選択');$('csRandom').textContent=o.allowRandom?'🎲 ランダム':'🎲 おまかせ';
   $('csSub').textContent=(o.count>1?`${k+1}人目 / ${o.count}人　`:'')+'体力・有効射角・移動力・弾の性能がキャラごとに違います。SSはゲージが満タンのときだけ撃てる必殺弾です。';
-  const color=COLORS[o.color!==undefined?o.color:k]||COLORS[0];
+  const color=typeof o.color==='string'?o.color:COLORS[o.color!==undefined?o.color:k]||COLORS[0];
   const grid=$('csGrid');grid.innerHTML=CHARS.map((_,i)=>`<button class="cc${CS.picks.includes(i)?' taken':''}${o.current===i?' cur':''}" data-i="${i}">${charCardHTML(i)}</button>`).join('');
   grid.querySelectorAll('canvas').forEach(cv=>drawPreview(cv,+cv.dataset.ci,color));
   grid.querySelectorAll('.cc').forEach(b=>b.onclick=()=>chooseChar(+b.dataset.i));
@@ -1912,16 +1937,17 @@ $('csBack').onclick=()=>{$('charSel').classList.add('hidden');if(G.paused&&G.sta
 
 // ---- roster (lineup on the main menu) ----
 function slotsArr(){const s=G.settings;if(!Array.isArray(s.slots)||s.slots.length!==8)s.slots=[0,1,2,3,4,5,6,7].map(i=>i===0?(NET.myChar|0):-1);return s.slots;}
+function teamsArr(){const s=G.settings;if(!Array.isArray(s.teams)||s.teams.length!==8)s.teams=[0,1,0,1,0,1,0,1];return s.teams;}
 function slotPick(i){const v=slotsArr()[i];return typeof v==='number'&&v>=0&&v<CHARS.length?v:-1;}
 function rosterSlots(){
   const s=G.settings;
-  if(NET.mode!=='online'){const out=[];for(let i=0;i<s.players;i++){const hum=i<s.humans;
+  if(NET.mode!=='online'){RS_TEAM=s.mode==='team'?fixTeams(teamsArr().slice(0,s.players)):null;RS_CANT=false;const out=[];for(let i=0;i<s.players;i++){const hum=i<s.humans;
       out.push({i,hum,me:hum,who:hum?(s.humans===1?'あなた':'P'+(i+1)):'CPU',ci:hum&&slotPick(i)<0&&i===0?-1:slotPick(i),edit:true,badge:hum&&s.humans===1?'YOU':''});}return out;}
   if(!NET.r)return[];
   const ms=lobbyMembers().slice(0,8),me=myPeer();let n,cs;
   if(NET.host){n=Math.max(s.players,ms.length,2);cs=slotsArr();}
   else{const hp=NET.r.peers().find(p=>p.peer===NET.hostPeer),l=hp&&hp.presence&&hp.presence.lobby;n=Math.max(clamp(num(l&&l.pl,2)|0,2,8),ms.length,2);cs=Array.isArray(l&&l.cs)?l.cs:[];}
-  n=Math.min(8,n);const out=[];
+  n=Math.min(8,n);const out=[];RS_TEAM=NET.host?(G.settings.mode==='team'?fixTeams(teamsArr().slice(0,n)):null):(()=>{const hp=NET.r.peers().find(p=>p.peer===NET.hostPeer),l=hp&&hp.presence&&hp.presence.lobby;return l&&l.md==='team'&&Array.isArray(l.tm)?fixTeams(l.tm.slice(0,n).map(v=>num(v)|0)):null;})();RS_CANT=!NET.host;
   ms.forEach((m,i)=>out.push({i,hum:true,me:m.peer===me,who:(m.peer===NET.hostPeer?'👑':'')+m.nm,ci:m.ci,edit:m.peer===me,badge:m.peer===me?'YOU':'',member:true}));
   for(let i=out.length;i<n;i++){const v=num(cs[i],-1)|0;out.push({i,hum:false,me:false,who:'CPU',ci:v>=0&&v<CHARS.length?v:-1,edit:NET.host});}
   return out;
@@ -1931,23 +1957,26 @@ function drawRandomPreview(cv,color){const c=cv.getContext('2d');c.setTransform(
   c.fillStyle='#7a5532';c.fillRect(0,54,120,12);c.fillStyle='#5aa83a';c.fillRect(0,52,120,3);
   c.save();c.translate(60,54);c.scale(1.7,1.7);c.globalAlpha=.35;drawTankShape(c,0,'#111827',1,0,45,{blinkPh:0});c.restore();
   c.fillStyle=color;c.font='900 30px system-ui';c.textAlign='center';c.textBaseline='middle';c.lineWidth=4;c.strokeStyle='rgba(0,0,0,.6)';c.strokeText('?',60,30);c.fillText('?',60,30);}
-var rosterRAF=0;
+var rosterRAF=0,RS_TEAM=null,RS_CANT=false;
 function renderRoster(){
   const el=$('roster');if(!el)return;const online=NET.mode==='online',sl=rosterSlots();
   $('rosterOpt').classList.toggle('hidden',online&&!NET.r);
   $('rosterLbl').textContent=online?(NET.host?'出撃メンバー（自分とCPUのキャラをタップで変更）':'出撃メンバー（自分のキャラをタップで変更）'):'出撃メンバー（タップでキャラ選択）';
   if(!rosterRAF){const tick=()=>{if(G.state!=='title'||$('title').classList.contains('hidden')){rosterRAF=0;return;}drawRoster();rosterRAF=requestAnimationFrame(tick);};rosterRAF=requestAnimationFrame(tick);}
-  const sig=JSON.stringify(sl)+$('rosterLbl').textContent;if(sig===el.dataset.sig&&el.children.length){return;}el.dataset.sig=sig;
-  el.innerHTML=sl.map(o=>`<button class="rs${o.me?' me':''}${o.edit?'':' lock'}" data-i="${o.i}"><span class="dot" style="background:${COLORS[o.i]}"></span>${o.badge?`<span class="badge">${o.badge}</span>`:''}<canvas width="240" height="132" data-ci="${o.ci}" data-col="${o.i}"></canvas><span class="who">${esc(o.who)}</span><span class="cn">${o.ci>=0?CHARS[o.ci].icon+' '+esc(CHARS[o.ci].name):'🎲 ランダム'}</span></button>`).join('');
+  const tms=RS_TEAM,col=tms?teamColors(tms):null;
+  const sig=JSON.stringify(sl)+$('rosterLbl').textContent+JSON.stringify(tms)+RS_CANT;if(sig===el.dataset.sig&&el.children.length){return;}el.dataset.sig=sig;
+  el.innerHTML=sl.map(o=>`<button class="rs${o.me?' me':''}${o.edit?'':' lock'}" data-i="${o.i}"><span class="dot" style="background:${col?col[o.i]:COLORS[o.i]}"></span>${o.badge?`<span class="badge">${o.badge}</span>`:''}<canvas width="240" height="132" data-ci="${o.ci}" data-col="${col?col[o.i]:COLORS[o.i]}"></canvas><span class="who">${esc(o.who)}</span><span class="cn">${o.ci>=0?CHARS[o.ci].icon+' '+esc(CHARS[o.ci].name):'🎲 ランダム'}</span>${tms?`<span class="tm t${tms[o.i]}${RS_CANT?' ro':''}" data-i="${o.i}">${TEAMS[tms[o.i]].ic} ${tms[o.i]?'青':'赤'}${RS_CANT?'':' ⇄'}</span>`:''}</button>`).join('');
+  el.querySelectorAll('.tm').forEach(b=>b.onclick=e=>{e.stopPropagation();if(RS_CANT)return;sfx.init();sfx.tick();const i=+b.dataset.i,T=teamsArr();
+    const n=sl.length,cur=fixTeams(T.slice(0,n));cur[i]=1-cur[i];if(cur.every(v=>v===cur[0]))return;for(let k=0;k<n;k++)T[k]=cur[k];if(NET.host)hostLobbyPresence();renderRoster();});
   drawRoster();
   el.querySelectorAll('.rs').forEach(b=>b.onclick=()=>{const o=sl.find(q=>q.i===+b.dataset.i);if(!o||!o.edit)return;sfx.init();sfx.tick();
     const title=o.member?'あなたのキャラクター':o.hum?(o.who==='あなた'?'あなたのキャラクター':`${o.who} のキャラクター`):`CPU（${o.i+1}番機）のキャラクター`;
-    openCharSelect({count:1,current:o.ci,color:o.i,title,allowRandom:!o.member,onDone:p=>{
+    openCharSelect({count:1,current:o.ci,color:col?col[o.i]:o.i,title,allowRandom:!o.member,onDone:p=>{
       if(o.member){setMyChar(p[0]<0?Math.floor(Math.random()*CHARS.length):p[0]);}
       else{slotsArr()[o.i]=p[0];if(o.i===0&&p[0]>=0&&!online){NET.myChar=p[0];try{localStorage.setItem('fb_char',String(p[0]));}catch(e){}}if(NET.host)hostLobbyPresence();}
       renderRoster();}});});
 }
-function drawRoster(){$('roster').querySelectorAll('canvas').forEach(cv=>{const ci=+cv.dataset.ci,col=COLORS[+cv.dataset.col]||COLORS[0];if(ci>=0)drawPreview(cv,ci,col);else drawRandomPreview(cv,col);});}
+function drawRoster(){$('roster').querySelectorAll('canvas').forEach(cv=>{const ci=+cv.dataset.ci,col=cv.dataset.col||COLORS[0];if(ci>=0)drawPreview(cv,ci,col);else drawRandomPreview(cv,col);});}
 function localStart(){startMatch(slotsArr().slice(0,G.settings.players));}
 $('startBtn').onclick=()=>{sfx.init();if(NET.mode==='online'){if(NET.r&&NET.host)hostStart();}else localStart();};
 $('againBtn').onclick=()=>{sfx.init();if(NET.on||NET.r&&NET.mode==='online'){if(NET.host)hostStart();}else startMatch(G.lastPicks);};
