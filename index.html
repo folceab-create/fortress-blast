@@ -8,6 +8,18 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <style>
+#roster{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.rs{position:relative;width:92px;padding:4px 4px 5px;display:flex;flex-direction:column;align-items:center;gap:2px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.05);font-size:11px;line-height:1.25}
+.rs canvas{width:84px;height:46px;border-radius:6px;display:block}
+.rs .who{font-weight:800;font-size:11px;max-width:86px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rs .cn{color:var(--sub);font-size:10.5px;max-width:86px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rs .dot{position:absolute;left:6px;top:6px;width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 1.5px rgba(0,0,0,.5)}
+.rs.me{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc),0 0 14px rgba(255,204,51,.35);background:rgba(255,204,51,.1)}
+.rs.me .who{color:var(--acc)}
+.rs.lock{cursor:default;opacity:.85}
+.rs.lock:hover{transform:none}
+.rs .badge{position:absolute;right:4px;top:4px;font-size:9px;font-weight:800;background:var(--acc);color:#2a1d00;border-radius:4px;padding:0 4px}
+.rs .edit{position:absolute;right:5px;bottom:24px;font-size:10px;opacity:.75}
 :root{--panel:rgba(10,14,26,.80);--line:rgba(255,255,255,.13);--txt:#eef3ff;--sub:#9fb0d0;--acc:#ffcc33;--hot:#ff5a3c}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;overflow:hidden;background:#000;color:var(--txt);font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
@@ -237,8 +249,8 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
         <div class="netRow"><button id="createBtn">ルームを作成</button><span class="or">または</span><input id="codeInput" inputmode="numeric" maxlength="4" placeholder="4桁のID" autocomplete="off"><button id="joinBtn">参加</button></div>
       </div>
       <div id="lobby" class="hidden">
-        <div class="lobbyHead"><span>ルームID</span><b id="lobbyCode"></b><button id="copyBtn">コピー</button><button id="leaveBtn">退出</button><button id="lobbyCharBtn"></button></div>
-        <ul id="members"></ul>
+        <div class="lobbyHead"><span>ルームID</span><b id="lobbyCode"></b><button id="copyBtn">コピー</button><button id="leaveBtn">退出</button><button id="lobbyCharBtn" class="hidden"></button></div>
+        <ul id="members" class="hidden"></ul>
         <div class="note" id="lobbyInfo"></div>
       </div>
       <div class="note" id="netStatus"></div>
@@ -250,6 +262,7 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
     <div class="opt"><label>CPUの強さ</label><div class="seg" id="optDiff"></div></div>
     <div class="opt"><label>ステージ</label><div class="seg" id="optMap"></div></div>
     </div>
+    <div class="opt" id="rosterOpt"><label id="rosterLbl">出撃メンバー（タップでキャラ選択）</label><div id="roster"></div></div>
     <button class="start" id="startBtn">出 撃 ！</button>
     <div class="how">
       <b>遊び方</b>　キャラクターを選び、角度とパワーを決めて砲弾を撃ち、最後の1台まで生き残ったら勝ち。弾は<b>重力・風・空気抵抗</b>の影響を受け、風はターンごと、天候は3ターンごとに変わります。<br>
@@ -276,7 +289,7 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
     <div class="mlist">
       <button class="primary" id="pmResume">▶ 再開する<small>Esc</small></button>
       <button id="pmRestart">↻ 最初からやり直す</button>
-      <button id="pmChar">🎭 キャラを変えてやり直す</button>
+      <button id="pmChar">🎭 キャラを選び直す（メインメニューへ）</button>
       <button id="pmMute"></button>
       <button id="pmMain">⌂ メインメニューへ戻る</button>
     </div>
@@ -347,7 +360,7 @@ const CHARS=[
           {name:'鉄壁シールド',shield:1,ammo:2,desc:'次の自分の番まで被ダメージ半減（使うとターン終了）'},
           {name:'大地震',look:'quake',r:120,dmg:42,shape:'wide',size:8,desc:'横に広く地面を削り取る'}]},
   {id:'mole',climb:62,icon:'⛏️',name:'モグラ',role:'掘削',hp:90,aMin:10,aMax:80,move:1.3,desc:'足場を掘り崩して落とす。',
-   shots:[{name:'ドリル弾',look:'drill',r:30,dmg:30,drill:420,desc:'地中を掘り進んでから爆発'},
+   shots:[{name:'ドリル弾',look:'drill',r:30,dmg:30,drill:290,desc:'地中を掘り進んでから爆発'},
           {name:'縦穴弾',look:'spike',r:90,dmg:26,shape:'deep',ammo:4,desc:'細く深い縦穴をあける'},
           {name:'地割れ',look:'wedge',r:40,dmg:34,shape:'crack',size:7,desc:'着弾点から真下へ深い地割れ'}]},
   {id:'sniper',climb:42,icon:'🎯',name:'スナイパー',role:'精密射撃',hp:80,aMin:0,aMax:45,move:1,desc:'低い射角専門。弾が速く風に強い。',
@@ -1028,8 +1041,8 @@ function pickCpuChar(used){const all=CHARS.map((_,i)=>i),free=all.filter(i=>!use
 function startMatch(picks){
   NET.on=false;picks=picks||[];G.lastPicks=picks.slice();
   const s=G.settings;const types=Object.keys(MAPS);const type=s.map==='random'?types[Math.floor(Math.random()*types.length)]:s.map;
-  const names=shuffle(CPU_NAMES.slice()),pl=[],used=new Set(picks);
-  for(let i=0;i<s.players;i++){const isCPU=i>=s.humans;const ci=isCPU?pickCpuChar(used):(picks[i]??0);used.add(ci);
+  const names=shuffle(CPU_NAMES.slice()),pl=[],used=new Set(picks.filter(v=>v>=0));
+  for(let i=0;i<s.players;i++){const isCPU=i>=s.humans,v=picks[i]??-1;const ci=v>=0&&v<CHARS.length?v:pickCpuChar(used);used.add(ci);
     pl.push({name:isCPU?'CPU '+names[i]:(s.humans===1?'あなた':'プレイヤー'+(i+1)),cpu:isCPU,ci});}
   setupMatch((Math.random()*2**31)|0,type,pl,s.diff,null);
   G.current=Math.floor(Math.random()*pl.length)-1;
@@ -1363,10 +1376,10 @@ function drawShell(c,p){
     c.strokeStyle='rgba(255,255,255,.8)';c.lineWidth=1.2;c.beginPath();c.arc(0,0,3,-.6,.9);c.stroke();break;}
   case'spikeball':{c.rotate(p.t*9);c.fillStyle='#5d6570';c.beginPath();for(let i=0;i<8;i++){const q=i*Math.PI/4;c.moveTo(Math.cos(q-.25)*5.5,Math.sin(q-.25)*5.5);c.lineTo(Math.cos(q)*10,Math.sin(q)*10);c.lineTo(Math.cos(q+.25)*5.5,Math.sin(q+.25)*5.5);}c.fill();c.stroke();
     c.fillStyle=rgrad(c,-2,-2,.5,0,0,6.5,[[0,'#ffb0a0'],[.5,'#e5331d'],[1,'#7a0e04']]);c.beginPath();c.arc(0,0,6.2,0,Math.PI*2);c.fill();c.stroke();break;}
-  case'bomb':case'cluster':{c.fillStyle=rgrad(c,-2.5,-2.5,.5,0,0,8*k,[[0,L==='cluster'?'#9aa86a':'#6b7280'],[.5,L==='cluster'?'#4d5a2c':'#25292f'],[1,'#0c0e12']]);c.beginPath();c.arc(0,0,7.5*k,0,Math.PI*2);c.fill();c.stroke();
+  case'bomb':case'cluster':{c.rotate(a-Math.PI/2);c.fillStyle=rgrad(c,-2.5,-2.5,.5,0,0,8*k,[[0,L==='cluster'?'#9aa86a':'#6b7280'],[.5,L==='cluster'?'#4d5a2c':'#25292f'],[1,'#0c0e12']]);c.beginPath();c.arc(0,0,7.5*k,0,Math.PI*2);c.fill();c.stroke();
     if(L==='cluster'){c.strokeStyle='rgba(0,0,0,.6)';c.beginPath();c.moveTo(-7.5*k,0);c.lineTo(7.5*k,0);c.moveTo(0,-7.5*k);c.lineTo(0,7.5*k);c.stroke();}
-    c.fillStyle='#ffffff55';c.beginPath();c.ellipse(-2.6*k,-3*k,2.2*k,1.2*k,-.6,0,Math.PI*2);c.fill();
-    c.strokeStyle='#7a5a30';c.lineWidth=1.4;c.beginPath();c.moveTo(0,-7.5*k);c.quadraticCurveTo(2,-11*k,4.5,-11*k);c.stroke();
+    c.save();c.rotate(-(a-Math.PI/2));c.fillStyle='#ffffff55';c.beginPath();c.ellipse(-2.6*k,-3*k,2.2*k,1.2*k,-.6,0,Math.PI*2);c.fill();c.restore();
+    c.fillStyle='#3a3f47';c.fillRect(-2.6*k,-9*k,5.2*k,2.4*k);c.strokeStyle='#7a5a30';c.lineWidth=1.4;c.beginPath();c.moveTo(0,-8.5*k);c.quadraticCurveTo(2,-11*k,4.5,-11*k);c.stroke();
     const fl=.7+.3*Math.sin(T*30);c.fillStyle=rgrad(c,4.5,-11*k,0,4.5,-11*k,3.5*fl,[[0,'#fff6b0'],[.5,'#ffb13c'],[1,'rgba(255,80,20,0)']]);c.beginPath();c.arc(4.5,-11*k,3.5*fl,0,Math.PI*2);c.fill();break;}
   case'bomblet':{c.fillStyle=rgrad(c,-1,-1,.3,0,0,4,[[0,'#7d8794'],[1,'#1d2027']]);c.beginPath();c.arc(0,0,3.6,0,Math.PI*2);c.fill();c.stroke();c.fillStyle='#e5331d';c.fillRect(-3.6,-.8,7.2,1.6);break;}
   case'airbomb':{c.rotate(a);c.fillStyle='#3b414c';c.beginPath();c.moveTo(-7,0);c.lineTo(-11,-5);c.lineTo(-9,0);c.lineTo(-11,5);c.closePath();c.fill();c.stroke();
@@ -1702,7 +1715,7 @@ async function joinRoomByCode(){
   catch(e){setNetStatus('接続できませんでした（'+((e&&e.code)||'error')+'）');await leaveRoom();}
   finally{NET.busy=false;refreshOnline();}
 }
-function hostLobbyPresence(){if(NET.r&&NET.host)netSend({lobby:{pl:G.settings.players,diff:G.settings.diff,map:G.settings.map}});}
+function hostLobbyPresence(){if(NET.r&&NET.host)netSend({lobby:{pl:G.settings.players,diff:G.settings.diff,map:G.settings.map,cs:slotsArr().slice(0,8)}});}
 function lobbyMembers(){
   if(!NET.r)return[];
   const ps=NET.r.peers().filter(p=>p.kind==='viewer'&&p.presence&&typeof p.presence.nm==='string');
@@ -1717,6 +1730,7 @@ function renderLobby(){
   $('setBox').classList.toggle('hidden',online&&!(inRoom&&NET.host));
   $('startBtn').classList.toggle('hidden',online&&!(inRoom&&NET.host));
   if(online&&NET.room){try{const all=NET.room.peers();$('netDiag').textContent=`接続：${NET.room.connected()?'OK':'未接続'}`+(NET.r?`　／　このルームにいる人：${all.length}人`:'');}catch(e){}}
+  renderRoster();
   if(!online||!inRoom)return;
   $('lobbyCode').textContent=NET.code;$('lobbyCharBtn').textContent=`${CHARS[NET.myChar].icon} ${CHARS[NET.myChar].name}（変更）`;
   const ms=lobbyMembers(),me=myPeer();
@@ -1761,7 +1775,7 @@ function playerLeft(peer){
 function hostStart(){
   const me=myPeer();if(!me){setNetStatus('接続を確認中です。少し待ってからもう一度押してください');return;}
   const ms=lobbyMembers().slice(0,8),n=Math.max(G.settings.players,ms.length,2),names=shuffle(CPU_NAMES.slice()),used=new Set(ms.map(m=>m.ci));
-  const pl=ms.map(m=>({n:m.nm,p:m.peer,ci:m.ci}));let k=0;while(pl.length<n){const ci=pickCpuChar(used);used.add(ci);pl.push({n:'CPU '+names[k++],c:1,ci});}
+  const pl=ms.map(m=>({n:m.nm,p:m.peer,ci:m.ci}));let k=0;while(pl.length<n){const v=slotPick(pl.length);const ci=v>=0?v:pickCpuChar(used);used.add(ci);pl.push({n:'CPU '+names[k++],c:1,ci});}
   const types=Object.keys(MAPS),type=G.settings.map==='random'?types[Math.floor(Math.random()*types.length)]:G.settings.map;
   const g={id:Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36),seed:(Math.random()*2**31)|0,type,pl,diff:G.settings.diff,w:Object.keys(WEATHERS)[Math.floor(Math.random()*5)],host:me};
   netSend({game:g,turn:null,aim:null,fire:null});startOnlineMatch(g);
@@ -1858,7 +1872,7 @@ function refreshTitle(){const s=G.settings;s.humans=Math.min(s.humans,s.players)
   [...$('optHumans').children].forEach(b=>b.disabled=+b.dataset.v>s.players);
   if(NET.r&&NET.host&&NET.mode==='online'){hostLobbyPresence();renderLobby();}
   const cpu=s.players-s.humans;$('humanNote').textContent=s.humans===0?`全員CPU（${cpu}台）の観戦モード`:`人間 ${s.humans}人 ＋ CPU ${cpu}台`+(s.humans>1?'（1台の端末を交代で操作）':'');
-  $('optDiff').style.opacity=cpu?1:.4;}
+  $('optDiff').style.opacity=cpu?1:.4;renderRoster();}
 seg('optPlayers',[2,3,4,5,6,7,8].map(n=>[n,n+'人']),null,v=>G.settings.players=+v);
 seg('optHumans',[0,1,2,3,4,5,6,7,8].map(n=>[n,n===0?'観戦':n+'人']),null,v=>G.settings.humans=+v);
 seg('optDiff',Object.entries(DIFFS).map(([k,d])=>[k,d.name]),null,v=>G.settings.diff=v);
@@ -1885,21 +1899,59 @@ const CS={opts:null,k:0,picks:[]};
 function openCharSelect(opts){CS.opts=opts;CS.k=0;CS.picks=[];renderCharSelect();$('charSel').classList.remove('hidden');requestAnimationFrame(animateCharSel);}
 function renderCharSelect(){
   const o=CS.opts,k=CS.k;
-  $('csTitle').textContent=o.count>1?`プレイヤー${k+1} のキャラクター`:'キャラクターを選択';
+  $('csTitle').textContent=o.title||(o.count>1?`プレイヤー${k+1} のキャラクター`:'キャラクターを選択');$('csRandom').textContent=o.allowRandom?'🎲 ランダム':'🎲 おまかせ';
   $('csSub').textContent=(o.count>1?`${k+1}人目 / ${o.count}人　`:'')+'体力・有効射角・移動力・弾の性能がキャラごとに違います。SSはゲージが満タンのときだけ撃てる必殺弾です。';
   const color=COLORS[o.color!==undefined?o.color:k]||COLORS[0];
   const grid=$('csGrid');grid.innerHTML=CHARS.map((_,i)=>`<button class="cc${CS.picks.includes(i)?' taken':''}${o.current===i?' cur':''}" data-i="${i}">${charCardHTML(i)}</button>`).join('');
   grid.querySelectorAll('canvas').forEach(cv=>drawPreview(cv,+cv.dataset.ci,color));
   grid.querySelectorAll('.cc').forEach(b=>b.onclick=()=>chooseChar(+b.dataset.i));
 }
-function chooseChar(i){sfx.init();sfx.tick();CS.picks.push(i);CS.k++;if(CS.k>=CS.opts.count){$('charSel').classList.add('hidden');CS.opts.onDone(CS.picks.slice());}else renderCharSelect();}
-$('csRandom').onclick=()=>chooseChar(Math.floor(Math.random()*CHARS.length));
+function chooseChar(i){sfx.init();sfx.tick();CS.picks.push(i);if(i<0){CS.k=CS.opts.count;$('charSel').classList.add('hidden');CS.opts.onDone([-1]);return;}CS.k++;if(CS.k>=CS.opts.count){$('charSel').classList.add('hidden');CS.opts.onDone(CS.picks.slice());}else renderCharSelect();}
+$('csRandom').onclick=()=>chooseChar(CS.opts&&CS.opts.allowRandom?-1:Math.floor(Math.random()*CHARS.length));
 $('csBack').onclick=()=>{$('charSel').classList.add('hidden');if(G.paused&&G.state!=='title')openMenu();};
 
-function localStart(){const h=G.settings.humans;if(h<=0)startMatch([]);else openCharSelect({count:h,onDone:p=>startMatch(p)});}
+// ---- roster (lineup on the main menu) ----
+function slotsArr(){const s=G.settings;if(!Array.isArray(s.slots)||s.slots.length!==8)s.slots=[0,1,2,3,4,5,6,7].map(i=>i===0?(NET.myChar|0):-1);return s.slots;}
+function slotPick(i){const v=slotsArr()[i];return typeof v==='number'&&v>=0&&v<CHARS.length?v:-1;}
+function rosterSlots(){
+  const s=G.settings;
+  if(NET.mode!=='online'){const out=[];for(let i=0;i<s.players;i++){const hum=i<s.humans;
+      out.push({i,hum,me:hum,who:hum?(s.humans===1?'あなた':'P'+(i+1)):'CPU',ci:hum&&slotPick(i)<0&&i===0?-1:slotPick(i),edit:true,badge:hum&&s.humans===1?'YOU':''});}return out;}
+  if(!NET.r)return[];
+  const ms=lobbyMembers().slice(0,8),me=myPeer();let n,cs;
+  if(NET.host){n=Math.max(s.players,ms.length,2);cs=slotsArr();}
+  else{const hp=NET.r.peers().find(p=>p.peer===NET.hostPeer),l=hp&&hp.presence&&hp.presence.lobby;n=Math.max(clamp(num(l&&l.pl,2)|0,2,8),ms.length,2);cs=Array.isArray(l&&l.cs)?l.cs:[];}
+  n=Math.min(8,n);const out=[];
+  ms.forEach((m,i)=>out.push({i,hum:true,me:m.peer===me,who:(m.peer===NET.hostPeer?'👑':'')+m.nm,ci:m.ci,edit:m.peer===me,badge:m.peer===me?'YOU':'',member:true}));
+  for(let i=out.length;i<n;i++){const v=num(cs[i],-1)|0;out.push({i,hum:false,me:false,who:'CPU',ci:v>=0&&v<CHARS.length?v:-1,edit:NET.host});}
+  return out;
+}
+function drawRandomPreview(cv,color){const c=cv.getContext('2d');c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,120,66);
+  const g=c.createLinearGradient(0,0,0,66);g.addColorStop(0,'#2c4068');g.addColorStop(1,'#16203a');c.fillStyle=g;c.fillRect(0,0,120,66);
+  c.fillStyle='#7a5532';c.fillRect(0,54,120,12);c.fillStyle='#5aa83a';c.fillRect(0,52,120,3);
+  c.save();c.translate(60,54);c.scale(1.7,1.7);c.globalAlpha=.35;drawTankShape(c,0,'#111827',1,0,45,{blinkPh:0});c.restore();
+  c.fillStyle=color;c.font='900 30px system-ui';c.textAlign='center';c.textBaseline='middle';c.lineWidth=4;c.strokeStyle='rgba(0,0,0,.6)';c.strokeText('?',60,30);c.fillText('?',60,30);}
+var rosterRAF=0;
+function renderRoster(){
+  const el=$('roster');if(!el)return;const online=NET.mode==='online',sl=rosterSlots();
+  $('rosterOpt').classList.toggle('hidden',online&&!NET.r);
+  $('rosterLbl').textContent=online?(NET.host?'出撃メンバー（自分とCPUのキャラをタップで変更）':'出撃メンバー（自分のキャラをタップで変更）'):'出撃メンバー（タップでキャラ選択）';
+  if(!rosterRAF){const tick=()=>{if(G.state!=='title'||$('title').classList.contains('hidden')){rosterRAF=0;return;}drawRoster();rosterRAF=requestAnimationFrame(tick);};rosterRAF=requestAnimationFrame(tick);}
+  const sig=JSON.stringify(sl)+$('rosterLbl').textContent;if(sig===el.dataset.sig&&el.children.length){return;}el.dataset.sig=sig;
+  el.innerHTML=sl.map(o=>`<button class="rs${o.me?' me':''}${o.edit?'':' lock'}" data-i="${o.i}"><span class="dot" style="background:${COLORS[o.i]}"></span>${o.badge?`<span class="badge">${o.badge}</span>`:''}<canvas width="240" height="132" data-ci="${o.ci}" data-col="${o.i}"></canvas><span class="who">${esc(o.who)}</span><span class="cn">${o.ci>=0?CHARS[o.ci].icon+' '+esc(CHARS[o.ci].name):'🎲 ランダム'}</span></button>`).join('');
+  drawRoster();
+  el.querySelectorAll('.rs').forEach(b=>b.onclick=()=>{const o=sl.find(q=>q.i===+b.dataset.i);if(!o||!o.edit)return;sfx.init();sfx.tick();
+    const title=o.member?'あなたのキャラクター':o.hum?(o.who==='あなた'?'あなたのキャラクター':`${o.who} のキャラクター`):`CPU（${o.i+1}番機）のキャラクター`;
+    openCharSelect({count:1,current:o.ci,color:o.i,title,allowRandom:!o.member,onDone:p=>{
+      if(o.member){setMyChar(p[0]<0?Math.floor(Math.random()*CHARS.length):p[0]);}
+      else{slotsArr()[o.i]=p[0];if(o.i===0&&p[0]>=0&&!online){NET.myChar=p[0];try{localStorage.setItem('fb_char',String(p[0]));}catch(e){}}if(NET.host)hostLobbyPresence();}
+      renderRoster();}});});
+}
+function drawRoster(){$('roster').querySelectorAll('canvas').forEach(cv=>{const ci=+cv.dataset.ci,col=COLORS[+cv.dataset.col]||COLORS[0];if(ci>=0)drawPreview(cv,ci,col);else drawRandomPreview(cv,col);});}
+function localStart(){startMatch(slotsArr().slice(0,G.settings.players));}
 $('startBtn').onclick=()=>{sfx.init();if(NET.mode==='online'){if(NET.r&&NET.host)hostStart();}else localStart();};
 $('againBtn').onclick=()=>{sfx.init();if(NET.on||NET.r&&NET.mode==='online'){if(NET.host)hostStart();}else startMatch(G.lastPicks);};
-$('charAgainBtn').onclick=()=>{sfx.init();$('result').classList.add('hidden');if(NET.on||NET.r&&NET.mode==='online')openCharSelect({count:1,current:NET.myChar,color:0,onDone:p=>{setMyChar(p[0]);$('result').classList.remove('hidden');}});else{const h=G.settings.humans;if(h<=0)startMatch([]);else openCharSelect({count:h,onDone:p=>startMatch(p)});}};
+$('charAgainBtn').onclick=()=>{sfx.init();$('result').classList.add('hidden');if(NET.on||NET.r&&NET.mode==='online')openCharSelect({count:1,current:NET.myChar,color:0,onDone:p=>{setMyChar(p[0]);$('result').classList.remove('hidden');}});else toTitle();};
 function setMyChar(i){NET.myChar=clamp(i|0,0,CHARS.length-1);try{localStorage.setItem('fb_char',String(NET.myChar));}catch(e){}if(NET.r)netSend({ch:NET.myChar});renderLobby();}
 try{NET.myChar=clamp(parseInt(localStorage.getItem('fb_char')||'0',10)||0,0,CHARS.length-1);}catch(e){}
 $('lobbyCharBtn').onclick=()=>openCharSelect({count:1,current:NET.myChar,color:0,onDone:p=>setMyChar(p[0])});
@@ -1917,7 +1969,7 @@ $('menuBtn').onclick=()=>{sfx.init();openMenu();};
 $('pmResume').onclick=closeMenu;
 $('pmMute').onclick=()=>{sfx.init();sfx.setMute(!sfx.muted);syncMute();$('pmMute').textContent=sfx.muted?'🔇 音：オフ':'🔊 音：オン';};
 $('pmRestart').onclick=()=>{closeMenu();if(NET.on){if(NET.host)hostStart();}else startMatch(G.lastPicks);};
-$('pmChar').onclick=()=>{closeMenu();G.paused=true;const h=G.settings.humans;if(h<=0){G.paused=false;startMatch([]);}else openCharSelect({count:h,onDone:p=>{G.paused=false;startMatch(p);}});};
+$('pmChar').onclick=()=>{closeMenu();toTitle();};
 $('pmMain').onclick=()=>{closeMenu();if(NET.on&&NET.r){if(NET.host){netSend({abort:NET.gameId});toTitle();}else{leaveRoom();toTitle();}}else toTitle();};
 function toTitle(){
   G.paused=false;$('pauseMenu').classList.add('hidden');$('charSel').classList.add('hidden');
