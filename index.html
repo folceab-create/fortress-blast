@@ -328,7 +328,7 @@ function rrect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.lineTo(x+w-r,y);c.qu
 // =====================================================================
 //  Constants
 // =====================================================================
-const W=3200,H=1200,DT=1/120,VMAX=1050,TANK_R=14,TURN_TIME=30,CHARGE_RATE=62,BASE_G=300,WIND_K=9;
+const W=3200,H=1200,DT=1/120,VMAX=1050,TANK_R=21,TS=1.5,HC=13.5,PIV=21,MZ=33,TURN_TIME=30,CHARGE_RATE=62,BASE_G=300,WIND_K=9;
 const COLORS=['#ff4d4d','#3d8bff','#3ddc6b','#ffc93c','#b55cff','#ff8a3d','#29d6d6','#ff6fb5'];
 const CPU_NAMES=['ジャック','ミント','ゴルド','ルナ','ボルト','サクラ','ガロ','ノヴァ','レオ','ピコ'];
 const MAPS={canyon:{name:'大渓谷',icon:'🏜️'},islands:{name:'天空浮島',icon:'☁️'},volcano:{name:'火山連峰',icon:'🌋'},fortress:{name:'古代要塞',icon:'🏰'},factory:{name:'工場',icon:'🏭'},downtown:{name:'ダウンタウン',icon:'🏙️'},candy:{name:'おかしの国',icon:'🍰',easy:1}};
@@ -469,6 +469,12 @@ class SoundManager{
   engine(on){const l=this.loop('engine',C=>{const o=C.createOscillator(),f=C.createBiquadFilter(),g=C.createGain(),lfo=C.createOscillator(),lg=C.createGain();o.type='sawtooth';o.frequency.value=52;f.type='lowpass';f.frequency.value=420;lfo.frequency.value=17;lg.gain.value=.5;
       const am=C.createGain();am.gain.value=.5;lfo.connect(lg);lg.connect(am.gain);o.connect(f);f.connect(am);am.connect(g);g.gain.value=0;this.route(g,0);o.start();lfo.start();return{o,g};});
     if(!l)return;if(!!on!==!!l.on){l.on=!!on;this.setG(l,on?.09:0,on?.05:.12);}}
+  grind(on){const l=this.loop('grind',C=>{const s=C.createBufferSource();s.buffer=this.nb;s.loop=true;const bp=C.createBiquadFilter();bp.type='bandpass';bp.frequency.value=900;bp.Q.value=1.3;
+      const o=C.createOscillator();o.type='sawtooth';o.frequency.value=68;const lp=C.createBiquadFilter();lp.type='lowpass';lp.frequency.value=380;
+      const mix=C.createGain(),am=C.createGain(),lfo=C.createOscillator(),lg=C.createGain(),g=C.createGain();lfo.type='square';lfo.frequency.value=26;lg.gain.value=.45;am.gain.value=.55;lfo.connect(lg);lg.connect(am.gain);
+      s.connect(bp);bp.connect(mix);const og=C.createGain();og.gain.value=.6;o.connect(lp);lp.connect(og);og.connect(mix);mix.connect(am);am.connect(g);g.gain.value=0;this.route(g,.12);s.start();o.start();lfo.start();return{g,lfo,bp,o};});
+    if(!l)return;if(on){l.lfo.frequency.setTargetAtTime(20+Math.random()*14,this.ctx.currentTime,.05);l.bp.frequency.setTargetAtTime(700+Math.random()*700,this.ctx.currentTime,.04);l.o.frequency.setTargetAtTime(60+Math.random()*18,this.ctx.currentTime,.05);}
+    if(!!on!==!!l.on){l.on=!!on;this.setG(l,on?.22:0,on?.03:.08);if(on)this.noise({dur:.18,vol:.3,ft:'lowpass',f:900,f2:200});}}
   whistle(f){const l=this.loop('whistle',C=>{const o=C.createOscillator(),g=C.createGain();o.type='sine';g.gain.value=0;o.connect(g);this.route(g,.2);o.start();return{o,g};});
     if(!l)return;if(f===null){if(l.on){l.on=false;this.setG(l,0,.05);}return;}l.on=true;l.o.frequency.setTargetAtTime(f,this.ctx.currentTime,.03);this.setG(l,.022,.05);}
   ambient(wind,weather){
@@ -648,7 +654,7 @@ class Terrain{
     const x0=Math.max(0,Math.floor(cx-r)),x1=Math.min(W-1,Math.ceil(cx+r)),y0=Math.max(0,Math.floor(cy-r)),y1=Math.min(H-1,Math.ceil(cy+r));if(x1<x0||y1<y0)return;
     const added=[];
     for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const dx=x-cx,dy=y-cy;if(dx*dx+dy*dy>r*r)continue;const i=y*W+x;if(this.solid[i])continue;
-      if(tanks.some(t=>t.alive&&Math.abs(x-t.x)<17&&y>t.y-26&&y<=t.y))continue;this.solid[i]=1;added.push(x,y);}
+      if(tanks.some(t=>t.alive&&Math.abs(x-t.x)<24&&y>t.y-38&&y<=t.y))continue;this.solid[i]=1;added.push(x,y);}
     if(!added.length)return;
     const w=x1-x0+1,h=y1-y0+1,img=this.ctx.getImageData(x0,y0,w,h),d=img.data;
     for(let k=0;k<added.length;k+=2){const x=added[k],y=added[k+1];let run=0;while(run<12&&this.isSolid(x,y-run-1))run++;
@@ -659,7 +665,7 @@ class Terrain{
   findSpawn(x0,placed){
     const danger=Math.min(this.liquid==='clouds'?H-60:this.liquidY-40,this.spawnMaxY||H); // Downtown: rooftops only
     for(let k=0;k<160;k++){const off=(k%2?1:-1)*Math.ceil(k/2)*8,x=Math.round(x0+off);if(x<40||x>W-40)continue;if(placed.some(p=>Math.abs(p-x)<110))continue;
-      const ty=this.surfaceY(x);if(ty<50||ty>danger)continue;const tl=this.surfaceY(x-10),tr=this.surfaceY(x+10);if(tl<0||tr<0||Math.abs(tl-ty)>18||Math.abs(tr-ty)>18)continue;return{x,y:ty};}
+      const ty=this.surfaceY(x);if(ty<50||ty>danger)continue;const tl=this.surfaceY(x-14),tr=this.surfaceY(x+14);if(tl<0||tr<0||Math.abs(tl-ty)>18||Math.abs(tr-ty)>18)continue;return{x,y:ty};}
     for(let x=60;x<W-60;x+=7){const ty=this.surfaceY(x);if(ty>50&&ty<danger&&!placed.some(p=>Math.abs(p-x)<70))return{x,y:ty};}
     return{x:Math.round(x0),y:60};
   }
@@ -688,9 +694,9 @@ function elevation(t){const td=t.tiltT/RAD;return t.rel+(t.facing>0?-td:td);}
 function canUse(t,i){return i===0||(i===1&&t.ammo2>0)||(i===2&&t.ss>=100);}
 function env(){const w=WEATHERS[G.weather];return{g:BASE_G*w.gMul,wind:G.wind*WIND_K,drag:w.drag};}
 function stepBall(p,e,dt){if(p.st){p.x+=p.vx*dt;p.y+=p.vy*dt;return;}p.vx+=(e.wind*p.wm-e.drag*p.vx)*dt;p.vy+=(e.g*p.gm-e.drag*p.vy)*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;}
-function launch(sx,sy,a,pw,shot){const r=a*RAD,c=Math.cos(r),s=Math.sin(r),v=pw/100*VMAX*(shot.speed||1);return{x:sx+c*22,y:sy-14-s*22,vx:c*v,vy:-s*v,gm:shot.gMul||1,wm:shot.windMul===undefined?1:shot.windMul,st:shot.straight?1:0};}
+function launch(sx,sy,a,pw,shot){const r=a*RAD,c=Math.cos(r),s=Math.sin(r),v=pw/100*VMAX*(shot.speed||1);return{x:sx+c*MZ,y:sy-PIV-s*MZ,vx:c*v,vy:-s*v,gm:shot.gMul||1,wm:shot.windMul===undefined?1:shot.windMul,st:shot.straight?1:0};}
 function outOfWorld(p){return p.x<-300||p.x>W+300||p.y>H+80||p.y<-4000;}
-function tankHitAt(x,y,owner,tt,selfPos,pr=0){const R=TANK_R+pr;for(const o of G.tanks){if(!o.alive)continue;if(o===owner&&tt<.12)continue;const ox=o===owner&&selfPos?selfPos.x:o.x,oy=o===owner&&selfPos?selfPos.y:o.y;const dx=x-ox,dy=y-(oy-9);if(dx*dx+dy*dy<R*R)return o;}return null;}
+function tankHitAt(x,y,owner,tt,selfPos,pr=0){const R=TANK_R+pr;for(const o of G.tanks){if(!o.alive)continue;if(o===owner&&tt<.12)continue;const ox=o===owner&&selfPos?selfPos.x:o.x,oy=o===owner&&selfPos?selfPos.y:o.y;const dx=x-ox,dy=y-(oy-HC);if(dx*dx+dy*dy<R*R)return o;}return null;}
 function simulateShot(t,sx,sy,a,pw,e,shot){
   const p=launch(sx,sy,a,pw,shot),self={x:sx,y:sy},pr=shotPR(shot);let tt=0;
   for(let i=0;i<1500;i++){stepBall(p,e,DT);tt+=DT;if(outOfWorld(p))return null;if(tankHitAt(p.x,p.y,t,tt,self,pr))return{x:p.x,y:p.y};if(solidNear(p.x,p.y,pr))return{x:p.x,y:p.y};}
@@ -700,15 +706,15 @@ function effDist(dx,dy,sh){return sh.shape==='wide'?Math.hypot(dx,dy*2.2):sh.sha
 function calcDamage(dx,dy,sh){if(!sh.dmg)return 0;const R=(sh.shape==='deep'?sh.r*.55:sh.r)+TANK_R,d=effDist(dx,dy,sh);if(d>=R)return 0;let v=sh.dmg*(1-d/R);if(d<TANK_R+4)v+=sh.dmg*.15;return v;}
 
 // ---------- tank physics ----------
-function supported(x,y){for(let dx=-9;dx<=9;dx+=3)if(G.terrain.isSolid(x+dx,y))return true;return false;}
+function supported(x,y){for(let dx=-13;dx<=13;dx+=3)if(G.terrain.isSolid(x+dx,y))return true;return false;}
 function groundRow(x,y){for(let yy=y-26;yy<=y+26;yy++)if(G.terrain.isSolid(x,yy))return yy;return y;}
-function tiltAt(x,y){x=Math.round(x);y=Math.round(y);return clamp(Math.atan2(groundRow(x+9,y)-groundRow(x-9,y),18),-1.15,1.15);}
+function tiltAt(x,y){x=Math.round(x);y=Math.round(y);return clamp(Math.atan2(groundRow(x+13,y)-groundRow(x-13,y),26),-1.15,1.15);}
 function updateTank(t,dt){
   if(!t.alive)return;
   t.tiltT=tiltAt(t.x,t.y);t.tilt+=(t.tiltT-t.tilt)*Math.min(1,dt*10);t.recoil=Math.max(0,t.recoil-dt*3.5);t.hurt=Math.max(0,t.hurt-dt*2.2);
   if(NET.on&&G.state==='aim'&&t===current()&&!isLocal(t))return; // remote actor: position comes from playback
   if(supported(t.x,t.y)){
-    if(t.falling){const fall=t.y-t.fallFrom;if(fall>80){const dm=Math.round((fall-80)*.15);if(dm>0){applyDamage(t,dm,t.lastHitBy,true);addText(t.x,t.y-40,'落下 -'+dm,'#ffb0a0');}}}
+    if(t.falling){const fall=t.y-t.fallFrom;if(fall>80){const dm=Math.round((fall-80)*.15);if(dm>0){applyDamage(t,dm,t.lastHitBy,true);addText(t.x,t.y-58,'落下 -'+dm,'#ffb0a0');}}}
     t.falling=false;t.vy=0;t.fallAcc=0;t.fallFrom=t.y;
   }else{
     t.falling=true;t.vy=Math.min(t.vy+700*dt,1000);t.fallAcc+=t.vy*dt;
@@ -720,10 +726,10 @@ function updateTank(t,dt){
 // one pixel sideways. Climbs only if the slope just ahead is within the character's climbing angle.
 function stepFrom(x,y,dir,climb){
   const T=G.terrain,nx=x+dir;if(nx<14||nx>W-14)return null;
-  if(T.isSolid(nx,y-11))return null;
-  let ny=null;for(let yy=y-6;yy<=y+3;yy++)if(T.isSolid(nx,yy)){ny=yy;break;}
-  if(ny===null)ny=y;if(T.isSolid(nx,ny-13))return null;
-  if(ny<y){let g=null;for(let yy=y-30;yy<=y+8;yy++)if(T.isSolid(x+dir*7,yy)){g=yy;break;}if(g!==null&&(y-g)/7>Math.tan(climb*RAD))return null;}
+  if(T.isSolid(nx,y-16))return null;
+  let ny=null;for(let yy=y-8;yy<=y+3;yy++)if(T.isSolid(nx,yy)){ny=yy;break;}
+  if(ny===null)ny=y;if(T.isSolid(nx,ny-19))return null;
+  if(ny<y){let g=null;for(let yy=y-30;yy<=y+8;yy++)if(T.isSolid(x+dir*10,yy)){g=yy;break;}if(g!==null&&(y-g)/10>Math.tan(climb*RAD))return null;}
   return[nx,ny];
 }
 function stepTank(t,dir){const r=stepFrom(t.x,t.y,dir,t.ch.climb||50);if(!r)return false;t.x=r[0];t.y=r[1];return true;}
@@ -739,13 +745,13 @@ function slideTank(t,dir,amt){for(let i=0;i<amt;i++)if(!stepTank(t,dir))break;}
 function applyDamage(t,dmg,src,silent){
   if(!t.alive||dmg<=0)return;t.hp-=dmg;t.hurt=1;t.ss=Math.min(100,t.ss+dmg*.8);
   if(src&&src!==t){src.dmgDealt+=dmg;src.ss=Math.min(100,src.ss+dmg*.4);t.lastHitBy=src;}
-  if(!silent){addText(t.x,t.y-40,'-'+dmg,dmg>=40?'#ff5a3c':'#ffd23c',dmg>=40?26:20);sfx.hit(dmg);}
+  if(!silent){addText(t.x,t.y-58,'-'+dmg,dmg>=40?'#ff5a3c':'#ffd23c',dmg>=40?26:20);sfx.hit(dmg);}
   if(t.hp<=0)killTank(t,src||t.lastHitBy,'撃破！');
   updateCards();
 }
 function killTank(t,src,reason){
   if(!t.alive)return;t.alive=false;t.hp=0;G.deathOrder.push(t);if(src&&src!==t)src.kills++;for(const k in G.locks)if(G.locks[k]===t)delete G.locks[k];
-  burst(t.x,t.y-9,46);addText(t.x,t.y-60,reason,'#ffffff',24);sfx.ko();G.shake=Math.max(G.shake,10);
+  burst(t.x,t.y-HC,46);addText(t.x,t.y-78,reason,'#ffffff',24);sfx.ko();G.shake=Math.max(G.shake,10);
   showBanner(`${t.name} ${reason}`,t.color,src&&src!==t?`by ${src.name}`:'',1.4);updateCards();
 }
 
@@ -781,11 +787,11 @@ function carveShape(x,y,sh){const T=G.terrain,r=sh.r;
 function explodeShot(x,y,sh,owner,mult){
   if(sh.build){G.terrain.build(x,y,sh.r,G.tanks);burst(x,y,18);sfx.explode(18);addText(x,y-sh.r-10,'盛り土','#d8b48a',18);return;}
   carveShape(x,y,sh);if(sh.shape==='deep'||sh.shape==='crack'||sh.shape==='wide')burstShaped(x,y,sh);else burst(x,y,Math.min(80,sh.r));
-  for(const t of G.tanks){if(!t.alive)continue;let dm=calcDamage(t.x-x,(t.y-9)-y,sh)*mult;if(t.shield)dm*=.5;dm=Math.round(dm);if(dm>0)applyDamage(t,dm,owner);}
-  if(sh.push){for(const t of G.tanks){if(!t.alive)continue;const dx=t.x-x,d=Math.hypot(dx,(t.y-9)-y),R=sh.r*2.4;if(d<R){slideTank(t,dx>=0?1:-1,Math.round(sh.push*(1-d/R)));if(t!==owner)t.lastHitBy=owner;}}
+  for(const t of G.tanks){if(!t.alive)continue;let dm=calcDamage(t.x-x,(t.y-HC)-y,sh)*mult;if(t.shield)dm*=.5;dm=Math.round(dm);if(dm>0)applyDamage(t,dm,owner);}
+  if(sh.push){for(const t of G.tanks){if(!t.alive)continue;const dx=t.x-x,d=Math.hypot(dx,(t.y-HC)-y),R=sh.r*2.4;if(d<R){slideTank(t,dx>=0?1:-1,Math.round(sh.push*(1-d/R)));if(t!==owner)t.lastHitBy=owner;}}
     for(let i=0;i<30;i++){const a=Math.random()*Math.PI*2;G.particles.push({type:'smoke',x:x+Math.cos(a)*sh.r,y:y+Math.sin(a)*sh.r*.5,vx:-Math.sin(a)*160,vy:Math.cos(a)*80-40,life:0,max:.9,size:8,trail:true});}}
   G.crates=G.crates.filter(c=>{if(Math.hypot(c.x-x,c.y-8-y)<Math.max(20,sh.r*.8)){burst(c.x,c.y-8,14);return false;}return true;});
-  for(const t of G.tanks)if(t.alive&&Math.hypot(t.x-x,t.y-9-y)<sh.r+90){t.threats.push({x,y,turn:G.turnCount});if(t.threats.length>5)t.threats.shift();} // remember where shells land near me
+  for(const t of G.tanks)if(t.alive&&Math.hypot(t.x-x,t.y-HC-y)<sh.r+90){t.threats.push({x,y,turn:G.turnCount});if(t.threats.length>5)t.threats.shift();} // remember where shells land near me
   G.shake=Math.max(G.shake,Math.min(18,sh.r/5));sfx.explode(sh.r);
 }
 
@@ -807,12 +813,12 @@ function updateCrates(dt){
 function pickCrate(t,c){
   G.crates=G.crates.filter(o=>o!==c);if(!t.picked.includes(c.id))t.picked.push(c.id);
   const ty=CRATE_TYPES[c.type]||CRATE_TYPES[0];
-  if(ty.id==='heal'){const h=Math.min(30,t.maxHp-t.hp);t.hp+=h;addText(t.x,t.y-46,'+'+Math.round(h)+' 回復','#4ee06a',20);}
-  else if(ty.id==='ss'){t.ss=Math.min(100,t.ss+50);addText(t.x,t.y-46,'SS +50','#ffd23c',20);}
-  else{t.boost=1;addText(t.x,t.y-46,'火力アップ！','#ff8a5c',20);}
+  if(ty.id==='heal'){const h=Math.min(30,t.maxHp-t.hp);t.hp+=h;addText(t.x,t.y-64,'+'+Math.round(h)+' 回復','#4ee06a',20);}
+  else if(ty.id==='ss'){t.ss=Math.min(100,t.ss+50);addText(t.x,t.y-64,'SS +50','#ffd23c',20);}
+  else{t.boost=1;addText(t.x,t.y-64,'火力アップ！','#ff8a5c',20);}
   sparkle(t.x,t.y-10,ty.col);sfx.pickup();updateCards();updateWeapons();
 }
-function checkPickup(t){for(const c of G.crates)if(Math.abs(c.x-t.x)<20&&c.y>t.y-30&&c.y<t.y+14){pickCrate(t,c);break;}}
+function checkPickup(t){for(const c of G.crates)if(Math.abs(c.x-t.x)<28&&c.y>t.y-42&&c.y<t.y+16){pickCrate(t,c);break;}}
 
 // =====================================================================
 //  Projectiles
@@ -882,14 +888,14 @@ function fire(t,power,remote,wa){
   const mult=t.boost?1.5:1;t.boost=0;
   if(!canUse(t,t.weapon))t.weapon=0;
   if(shot.heal||shot.shield){
-    if(shot.heal){const h=Math.min(shot.heal,t.maxHp-t.hp);t.hp+=h;addText(t.x,t.y-46,'+'+Math.round(h)+' 修理','#4ee06a',24);sparkle(t.x,t.y-10,'#7dffa0',22);}
-    if(shot.shield){t.shield=1;addText(t.x,t.y-46,'シールド展開！','#8fd3ff',22);sparkle(t.x,t.y-10,'#8fd3ff',22);}
+    if(shot.heal){const h=Math.min(shot.heal,t.maxHp-t.hp);t.hp+=h;addText(t.x,t.y-64,'+'+Math.round(h)+' 修理','#4ee06a',24);sparkle(t.x,t.y-10,'#7dffa0',22);}
+    if(shot.shield){t.shield=1;addText(t.x,t.y-64,'シールド展開！','#8fd3ff',22);sparkle(t.x,t.y-10,'#8fd3ff',22);}
     sfx.shot(shot);G.state='settling';G.settle=0;updateHUD();return;}
   const n=shot.count||1;let main=null;
   for(let k=0;k<n;k++){const s=launch(t.x,t.y,wa+(k-(n-1)/2)*(shot.spread||0),power,shot);const p=newShell(Object.assign(s,{owner:t,shot,mult,main:k===Math.floor(n/2)}));G.projectiles.push(p);if(p.main)main=p;}
   cam.mode='follow';cam.obj=main;
-  const r=wa*RAD;for(let i=0;i<10;i++)G.particles.push({type:'fire',x:t.x+Math.cos(r)*22,y:t.y-14-Math.sin(r)*22,vx:Math.cos(r)*rand(60,220)+rand(-40,40),vy:-Math.sin(r)*rand(60,220)+rand(-40,40),life:0,max:.25,size:3+Math.random()*3});
-  if(mult>1)addText(t.x,t.y-46,'火力1.5倍！','#ff8a5c',18);
+  const r=wa*RAD;for(let i=0;i<10;i++)G.particles.push({type:'fire',x:t.x+Math.cos(r)*MZ,y:t.y-PIV-Math.sin(r)*MZ,vx:Math.cos(r)*rand(60,220)+rand(-40,40),vy:-Math.sin(r)*rand(60,220)+rand(-40,40),life:0,max:.25,size:3+Math.random()*3});
+  if(mult>1)addText(t.x,t.y-64,'火力1.5倍！','#ff8a5c',18);
   G.state='flying';sfx.shot(shot);updateWeapons();
 }
 function rollWind(){const mx=WEATHERS[G.weather].maxWind;G.wind=mx?Math.round(clamp(G.wind*.35+(Math.random()*2-1)*mx*.95,-mx,mx)):0;}
@@ -914,7 +920,7 @@ function enterTurn(wChanged){
   const sub=t.isCPU?`${t.ch.icon} ${t.ch.name}　CPU（${DIFFS[G.settings.diff].name}）思考中…`:NET.on?(isLocal(t)?`${t.ch.icon} ${t.ch.name}　あなたの番です！`:'相手の操作を待っています'):(G.settings.humans>1?`${t.ch.icon} ${t.ch.name}　端末を交代してください`:`${t.ch.icon} ${t.ch.name}　角度とパワーを決めて発射！`);
   if(!wChanged)showBanner(`${t.name} のターン`,t.color,sub,1.3);
   G.cpu=t.isCPU&&(!NET.on||NET.host)?{phase:'think',timer:DIFFS[G.settings.diff].think+(wChanged?1.2:0),allowMove:true}:null;
-  sfx.turn(!t.isCPU&&isLocal(t));if(t.ss>=100&&!t.isCPU&&isLocal(t)){setTimeout(()=>sfx.ssReady(),350);addText(t.x,t.y-60,'SS 使用可能！','#ffd23c',20);}buildWeapons();updateHUD();
+  sfx.turn(!t.isCPU&&isLocal(t));if(t.ss>=100&&!t.isCPU&&isLocal(t)){setTimeout(()=>sfx.ssReady(),350);addText(t.x,t.y-78,'SS 使用可能！','#ffd23c',20);}buildWeapons();updateHUD();
 }
 function skipLocal(t){showBanner('時間切れ！','#ff8a6a',`${t.name} はパス`,1.2);G.state='settling';G.settle=0;t.charging=false;if(NET.on)NET.firedN=NET.turnN;}
 function endTurn(){
@@ -950,7 +956,7 @@ function walkPath(t,dir,maxPx){
 // how open a spot is to incoming fire from each enemy (rays toward the enemy's side of the sky; 0 = fully covered, 1 = wide open)
 function exposureAt(x,y,enemies){let e=0,ws=0;const T=G.terrain;
   for(const o of enemies){const dir=o.x>x?1:-1,w=1/(1+Math.abs(o.x-x)/900);let open=0,n=0;
-    for(let a=12;a<=84;a+=12){const ang=(dir>0?a:180-a)*RAD,cx=Math.cos(ang),cy=-Math.sin(ang);n++;let hit=false;for(let d=18;d<=250;d+=6)if(T.isSolid(x+cx*d,y-14+cy*d)){hit=true;break;}if(!hit)open++;}
+    for(let a=12;a<=84;a+=12){const ang=(dir>0?a:180-a)*RAD,cx=Math.cos(ang),cy=-Math.sin(ang);n++;let hit=false;for(let d=18;d<=250;d+=6)if(T.isSolid(x+cx*d,y-PIV+cy*d)){hit=true;break;}if(!hit)open++;}
     e+=open/n*w;ws+=w;}
   return ws?e/ws:0;}
 function spotRisk(t,x,y,enemies,D){let r=exposureAt(x,y,enemies)*D.safety;
@@ -962,9 +968,9 @@ function spotRisk(t,x,y,enemies,D){let r=exposureAt(x,y,enemies)*D.safety;
 function crateValue(t,c){const ty=CRATE_TYPES[c.type].id;return ty==='heal'?Math.min(30,t.maxHp-t.hp)*.9+4:ty==='ss'?(t.ss>=100?3:22):(t.boost?3:18);}
 function scoreImpact(t,sx,sy,r,sh,wi,enemies){
   let s=0;const mult=t.boost?1.5:1,k=sh.count?2.2:sh.cluster?1.7:sh.air?2:1;
-  for(const o of enemies){let dm=calcDamage(o.x-r.x,(o.y-9)-r.y,sh)*mult*k;if(o.shield)dm*=.5;s+=dm;if(dm>=o.hp)s+=40;
+  for(const o of enemies){let dm=calcDamage(o.x-r.x,(o.y-HC)-r.y,sh)*mult*k;if(o.shield)dm*=.5;s+=dm;if(dm>=o.hp)s+=40;
     if(sh.push&&Math.hypot(o.x-r.x,o.y-9-r.y)<sh.r*2.4)s+=12;if((sh.shape==='crack'||sh.shape==='deep')&&Math.abs(o.x-r.x)<22)s+=14;}
-  s-=calcDamage(sx-r.x,(sy-9)-r.y,sh)*mult*2.5;if(sh.push&&Math.hypot(sx-r.x,sy-9-r.y)<sh.r*2.4)s-=15;
+  s-=calcDamage(sx-r.x,(sy-9)-r.y,sh)*mult*2.5;if(sh.push&&Math.hypot(sx-r.x,sy-HC-r.y)<sh.r*2.4)s-=15;
   if(wi===1)s-=5;return s;
 }
 function* cpuEval(t,sx,sy,e,D,coarse){
@@ -976,7 +982,7 @@ function* cpuEval(t,sx,sy,e,D,coarse){
   for(const f of[1,-1])for(let rel=t.ch.aMin;rel<=t.ch.aMax+1e-6;rel+=aS){const wa=worldAngleOf(rel,f,tilt);
     for(const key in groups){const wis=groups[key],sh0=t.ch.shots[wis[0]];
       for(let pw=12;pw<=100;pw+=pS){if(++n%30===0)yield;const r=simulateShot(t,sx,sy,wa,pw,e,sh0);if(!r)continue;
-        for(const o of enemies){const d=Math.hypot(r.x-o.x,r.y-(o.y-9));if(d<close.d)close={d,rel,f,pw};}
+        for(const o of enemies){const d=Math.hypot(r.x-o.x,r.y-(o.y-HC));if(d<close.d)close={d,rel,f,pw};}
         for(const wi of wis){const s=scoreImpact(t,sx,sy,r,t.ch.shots[wi],wi,enemies);if(s>best.s)best={s,rel,f,pw,wi};}}}}
   return{best,close};
 }
@@ -1387,11 +1393,11 @@ function drawShell(c,p){
 }
 function drawTank(c,t,isCur){
   c.save();c.translate(t.x,t.y);
-  if(isCur&&G.state==='aim'){c.fillStyle='rgba(255,220,80,.25)';c.beginPath();c.ellipse(0,0,24,6,0,0,Math.PI*2);c.fill();}
-  c.save();drawTankShape(c,t.ci,t.color,t.facing,t.tilt,worldAngle(t),t);c.restore();
-  if(t.shield){c.strokeStyle=`rgba(143,211,255,${.55+.25*Math.sin(G.time*4)})`;c.fillStyle='rgba(143,211,255,.12)';c.lineWidth=2;c.beginPath();c.arc(0,-12,22,0,Math.PI*2);c.fill();c.stroke();}
+  if(isCur&&G.state==='aim'){c.fillStyle='rgba(255,220,80,.25)';c.beginPath();c.ellipse(0,0,34,8,0,0,Math.PI*2);c.fill();}
+  c.save();c.scale(TS,TS);drawTankShape(c,t.ci,t.color,t.facing,t.tilt,worldAngle(t),t);c.restore();
+  if(t.shield){c.strokeStyle=`rgba(143,211,255,${.55+.25*Math.sin(G.time*4)})`;c.fillStyle='rgba(143,211,255,.12)';c.lineWidth=2;c.beginPath();c.arc(0,-18,33,0,Math.PI*2);c.fill();c.stroke();}
   c.restore();
-  const ty=t.y-38;c.font='bold 11px system-ui,sans-serif';c.textAlign='center';c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.65)';const label=t.ch.icon+' '+t.name;c.strokeText(label,t.x,ty-6);c.fillStyle='#fff';c.fillText(label,t.x,ty-6);
+  const ty=t.y-56;c.font='bold 11px system-ui,sans-serif';c.textAlign='center';c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.65)';const label=t.ch.icon+' '+t.name;c.strokeText(label,t.x,ty-6);c.fillStyle='#fff';c.fillText(label,t.x,ty-6);
   c.fillStyle='rgba(0,0,0,.55)';c.fillRect(t.x-19,ty-1,38,7);c.fillStyle=t.hp>t.maxHp*.5?'#4ee06a':t.hp>t.maxHp*.25?'#ffc93c':'#ff4d4d';c.fillRect(t.x-18,ty,36*Math.max(0,t.hp)/t.maxHp,3);
   c.fillStyle=t.ss>=100?`rgba(255,210,60,${.7+.3*Math.sin(G.time*8)})`:'#c9a640';c.fillRect(t.x-18,ty+4,36*t.ss/100,1.6);
   if(t.boost){c.font='12px system-ui';c.fillText('💥',t.x+26,ty+4);}
@@ -1414,10 +1420,10 @@ function drawWorld(c){
   const cur=current();
   if(G.state==='aim'&&cur&&cur.alive&&!cur.isCPU&&isLocal(cur)){
     if(cur.lastTrail&&cur.lastTrail.length>1){c.save();c.setLineDash([3,7]);c.strokeStyle='rgba(255,255,255,.4)';c.lineWidth=2;c.beginPath();cur.lastTrail.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke();c.restore();}
-    const ox=cur.x,oy=cur.y-14,a0=worldAngleOf(cur.ch.aMin,cur.facing,cur.tiltT),a1=worldAngleOf(cur.ch.aMax,cur.facing,cur.tiltT),wa=worldAngle(cur);
-    c.save();c.fillStyle='rgba(255,230,120,.12)';c.beginPath();c.moveTo(ox,oy);c.arc(ox,oy,62,-Math.max(a0,a1)*RAD,-Math.min(a0,a1)*RAD);c.closePath();c.fill();
-    c.strokeStyle='rgba(255,230,120,.5)';c.lineWidth=1.5;c.beginPath();c.arc(ox,oy,62,-Math.max(a0,a1)*RAD,-Math.min(a0,a1)*RAD);c.stroke();
-    const r=wa*RAD;c.setLineDash([6,6]);c.lineDashOffset=-G.time*30;c.strokeStyle='rgba(255,230,120,.9)';c.lineWidth=2;c.beginPath();c.moveTo(ox+Math.cos(r)*24,oy-Math.sin(r)*24);c.lineTo(ox+Math.cos(r)*115,oy-Math.sin(r)*115);c.stroke();c.restore();}
+    const ox=cur.x,oy=cur.y-PIV,a0=worldAngleOf(cur.ch.aMin,cur.facing,cur.tiltT),a1=worldAngleOf(cur.ch.aMax,cur.facing,cur.tiltT),wa=worldAngle(cur);
+    c.save();c.fillStyle='rgba(255,230,120,.12)';c.beginPath();c.moveTo(ox,oy);c.arc(ox,oy,84,-Math.max(a0,a1)*RAD,-Math.min(a0,a1)*RAD);c.closePath();c.fill();
+    c.strokeStyle='rgba(255,230,120,.5)';c.lineWidth=1.5;c.beginPath();c.arc(ox,oy,84,-Math.max(a0,a1)*RAD,-Math.min(a0,a1)*RAD);c.stroke();
+    const r=wa*RAD;c.setLineDash([6,6]);c.lineDashOffset=-G.time*30;c.strokeStyle='rgba(255,230,120,.9)';c.lineWidth=2;c.beginPath();c.moveTo(ox+Math.cos(r)*34,oy-Math.sin(r)*34);c.lineTo(ox+Math.cos(r)*140,oy-Math.sin(r)*140);c.stroke();c.restore();}
   for(const t of G.tanks)if(t.alive)drawTank(c,t,t===cur);
   for(const p of G.particles){const k=p.life/p.max;
     if(p.type==='smoke'){c.fillStyle=p.trail?`rgba(230,230,230,${(1-k)*.35})`:`rgba(55,52,50,${(1-k)*.45})`;c.beginPath();c.arc(p.x,p.y,p.size*(1+k*1.8),0,Math.PI*2);c.fill();}
@@ -1529,7 +1535,7 @@ addEventListener('resize',resize);
 let last=performance.now();
 function update(dt){
   G.time+=dt;updateWeather(dt);
-  if(G.paused){sfx.charge(null);sfx.engine(false);sfx.whistle(null);return;}
+  if(G.paused){sfx.charge(null);sfx.engine(false);sfx.whistle(null);sfx.grind(false);return;}
   if(G.state==='title'){cam.mode='free';cam.x=(Math.sin(G.time*.05)*.5+.5)*(W-SW/cam.z);cam.y=H*.55-SH/cam.z/2;clampCam();return;}
   for(const t of G.tanks)updateTank(t,dt);
   updateCrates(dt);
@@ -1560,7 +1566,7 @@ function update(dt){
   for(const tx of G.texts)tx.life+=dt;G.texts=G.texts.filter(t=>t.life<t.max);
   for(const o of G.tanks){const dx=o.x-o.px;o.moving=Math.abs(dx)>.01;o.tread+=dx;o.px=o.x;}
   {const ct=current(),live=G.state==='aim'&&ct&&ct.alive;sfx.charge(live&&ct.charging?ct.chargePower:null);sfx.engine(live&&ct.moving);
-   const mp=G.state==='flying'&&G.projectiles.find(p=>!p.dead&&p.main);sfx.whistle(mp?clamp(520-mp.vy*.45,180,1400):null);sfx.ambient(G.wind,G.weather);}
+   const mp=G.state==='flying'&&G.projectiles.find(p=>!p.dead&&p.main);sfx.whistle(mp&&!mp.drilling?clamp(520-mp.vy*.45,180,1400):null);sfx.grind(G.state==='flying'&&G.projectiles.some(p=>p.drilling&&!p.dead));sfx.ambient(G.wind,G.weather);}
   G.shake=Math.max(0,G.shake-dt*30);
   updateCamera(dt);
 }
