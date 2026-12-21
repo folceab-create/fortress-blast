@@ -954,25 +954,31 @@ function roundStep(idx){if(G.roundFull||!G.round){G.round=(G.round||0)+1;G.round
   G.roundSeen.add(idx);if(G.tanks.every(t=>!t.alive||G.roundSeen.has(t.i)))G.roundFull=true;}
 // ---- meteors: a warning near a random tank, impact once that tank has had a turn ----
 const METEOR={name:'小隕石',look:'meteor',r:24,dmg:18,size:6};
+// meteors escalate with the round number: bigger, harder-hitting, more of them, more often
+function meteorShot(lv){const k=Math.max(0,(lv|0)-1);return{name:k>=6?'巨大隕石':k>=3?'隕石':'小隕石',look:'meteor',r:Math.round(Math.min(64,24+k*4.5)),dmg:Math.round(Math.min(56,18+k*4)),size:Math.min(14,6+k*.9)};}
+function meteorCount(lv,alive){const k=Math.max(0,(lv|0)-1);return Math.min(9,3+Math.floor(k/2)+(alive>=5?1:0));}
+function meteorGap(lv){return clamp(7-(lv|0),2,6);}
+function meteorR(){return G.meteorWarn?meteorShot(G.meteorWarn.lv).r:METEOR.r;}
 function meteorStep(idx,nn){let fall=null;const w=G.meteorWarn;
-  if(w){const tg=G.tanks[w.tgt];if(w.armed||!tg||!tg.alive){fall=w.xs;G.meteorWarn=null;}else if(idx===w.tgt)w.armed=true;}
-  else if(nn>=4&&nn%5===4){const al=G.tanks.filter(t=>t.alive);if(al.length>1){const tg=al[Math.floor(Math.random()*al.length)],n=al.length>=5?4:3,xs=[clamp(Math.round(tg.x+rand(-22,22)),30,W-30)];
-      for(let k=1;k<n;k++){let x,tries=0;do{x=Math.round(tg.x+(Math.random()<.5?-1:1)*rand(55,150));tries++;}while(tries<20&&(x<30||x>W-30||xs.some(q=>Math.abs(q-x)<40)));xs.push(clamp(x,30,W-30));}
-      G.meteorWarn={xs,tgt:tg.i,armed:idx===tg.i,fresh:1};}}
+  if(w){const tg=G.tanks[w.tgt];if(w.armed||!tg||!tg.alive){fall={xs:w.xs,lv:w.lv};G.meteorWarn=null;G.meteorNext=nn+meteorGap(G.round);}else if(idx===w.tgt)w.armed=true;}
+  else if(nn>=(G.meteorNext??4)){const al=G.tanks.filter(t=>t.alive);if(al.length>1){const lv=G.round||1,sh=meteorShot(lv),tg=al[Math.floor(Math.random()*al.length)],n=meteorCount(lv,al.length),xs=[clamp(Math.round(tg.x+rand(-22,22)),30,W-30)];
+      const gapMin=Math.max(40,sh.r*1.1),far=150+n*22+sh.r;
+      for(let k=1;k<n;k++){let x,tries=0;do{x=Math.round(tg.x+(Math.random()<.5?-1:1)*rand(55,far));tries++;}while(tries<30&&(x<30||x>W-30||xs.some(q=>Math.abs(q-x)<gapMin)));xs.push(clamp(x,30,W-30));}
+      G.meteorWarn={xs,tgt:tg.i,armed:idx===tg.i,fresh:1,lv};}}
   return fall;}
-function announceMeteor(){const w=G.meteorWarn;if(!w||!w.fresh)return;w.fresh=0;const tg=G.tanks[w.tgt];
-  addText(tg.x,tg.y-96,'☄ 隕石接近！','#ff5a3c',22);showBanner('☄️ 隕石接近！','#ff6a4a',`${tg.name} の付近・赤い地点に落下します（${tg.name}の番が終わると着弾）`,2.4);
+function announceMeteor(){const w=G.meteorWarn;if(!w||!w.fresh)return;w.fresh=0;const tg=G.tanks[w.tgt],sh=meteorShot(w.lv);
+  addText(tg.x,tg.y-96,'☄ '+sh.name+'接近！','#ff5a3c',22);showBanner(`☄️ ${sh.name}接近！　規模 Lv.${w.lv||1}`,'#ff6a4a',`${tg.name} の付近・赤い地点に${w.xs.length}個落下（${tg.name}の番が終わると着弾）`,2.4);
   sfx.tone({f:880,f2:620,type:'square',dur:.18,vol:.05});sfx.tone({f:880,f2:620,type:'square',dur:.18,vol:.05,delay:.25});}
 function startTurnPhase(wChanged){const w=G.meteorWarn;
   if(w&&w.fresh){announceMeteor();G.state='preview';G.previewT=2.6;G.afterPreview={w:wChanged};
     const xs=w.xs,x0=Math.min(...xs),x1=Math.max(...xs),ys=xs.map(x=>warnSurface(x).cy);cam.mode='point';cam.obj=null;cam.px=(x0+x1)/2;cam.py=ys.reduce((a,b)=>a+b,0)/ys.length-70;cam.tz=clamp(Math.min(SW/(x1-x0+520),SH/560),minZoom(),1.05);return;}
   enterTurn(wChanged);if(NET.on)scanActions();}
-function startMeteors(xs,wChanged){
-  G.meteorWarn=null;G.projectiles=[];
-  xs.forEach((x,k)=>G.projectiles.push(newShell({x,y:-160-k*150,vx:0,vy:300,gm:1,wm:0,st:0,shot:METEOR,owner:null,mult:1})));
+function startMeteors(xs,wChanged,lv){
+  G.meteorWarn=null;G.projectiles=[];const sh=meteorShot(lv||1);
+  xs.forEach((x,k)=>G.projectiles.push(newShell({x,y:-160-k*115,vx:0,vy:300,gm:1,wm:0,st:0,shot:sh,owner:null,mult:1})));
   G.state='flying';G.acc=0;G.afterMeteor={w:wChanged};
   const mx=xs.reduce((a,b)=>a+b,0)/xs.length;cam.mode='point';cam.px=mx;cam.py=Math.max(200,G.terrain.surfaceY(Math.round(mx))-120);cam.tz=Math.max(minZoom(),.7);
-  showBanner('☄️ 隕石が落下！','#ff6a4a','',1.4);sfx.tone({f:240,f2:50,type:'sawtooth',dur:1.4,vol:.06});sfx.noise({dur:1.4,vol:.05,ft:'lowpass',f:600});
+  showBanner(`☄️ ${sh.name}が落下！`,'#ff6a4a','',1.4);sfx.tone({f:240,f2:50,type:'sawtooth',dur:1.4,vol:.06});sfx.noise({dur:1.4,vol:.05,ft:'lowpass',f:600});
 }
 function nextTurnIdx(){
   const n=G.tanks.length;let idx=G.current;
@@ -987,7 +993,7 @@ function beginTurn(){
   let wChanged=false;if(G.turnCount>1&&(G.turnCount-1)%3===0){changeWeather(false);wChanged=true;}
   rollWind();
   if(G.turnCount>1&&G.turnCount%2===0&&G.crates.length<4)announceCrate(spawnCrate(Math.random));
-  if(mfall){startMeteors(mfall,wChanged);return;}
+  if(mfall){startMeteors(mfall.xs,wChanged,mfall.lv);return;}
   startTurnPhase(wChanged);
 }
 function enterTurn(wChanged){
@@ -1042,7 +1048,7 @@ function exposureAt(x,y,enemies){let e=0,ws=0;const T=G.terrain;
 function spotRisk(t,x,y,enemies,D){let r=exposureAt(x,y,enemies)*D.safety;
   for(const h of t.threats)if(G.turnCount-h.turn<=G.tanks.length*2){const d=Math.hypot(x-h.x,y-h.y);if(d<85)r+=(85-d)/85*D.safety*.8;} // enemies already have this spot dialled in
   if(t.firedFrom&&Math.abs(x-t.firedFrom.x)<20)r+=D.safety*.15;
-  if(G.meteorWarn)for(const mx of G.meteorWarn.xs){const d=Math.abs(x-mx);if(d<METEOR.r+TANK_R+12)r+=40+(METEOR.r+TANK_R+12-d);}
+  if(G.meteorWarn)for(const mx of G.meteorWarn.xs){const d=Math.abs(x-mx),mr=meteorR()+TANK_R+12;if(d<mr)r+=40+(mr-d)+meteorShot(G.meteorWarn.lv).dmg*.5;}
   const T=G.terrain;if(T.liquid!=='clouds'&&T.liquidY-y<70)r+=8;
   for(let dx=-24;dx<=24;dx+=8){const sy=T.surfaceY(x+dx);if(sy<0||sy>T.liquidY-10){r+=3;break;}} // standing at a ledge
   return r;}
@@ -1101,7 +1107,7 @@ function* planGen(t,allowMove){
   }
   const ev=yield* cpuEval(t,t.x,t.y,e,D,false);let b=ev.best;
   if(s1.warp&&canUse(t,1)){const enemies=G.tanks.filter(o=>foe(t,o));
-    const risk=spotRisk(t,t.x,t.y,enemies,D),nearMeteor=G.meteorWarn&&G.meteorWarn.xs.some(x=>Math.abs(x-t.x)<METEOR.r+TANK_R+12);
+    const risk=spotRisk(t,t.x,t.y,enemies,D),nearMeteor=G.meteorWarn&&G.meteorWarn.xs.some(x=>Math.abs(x-t.x)<meteorR()+TANK_R+12);
     // how much better the new spot must be, by how much trouble I'm in here
     const need=nearMeteor?-20:t.hp<t.maxHp*.45&&risk>D.safety*.3?4:risk>D.safety*.7?6:b.s<=4&&ev.close.d>90?10:D.smart?Math.max(25,b.s*1.2):1e9;
     if(need<1e9){const stay=(b.s>0?b.s:-ev.close.d/40)-risk;const wp=yield* warpPlan(t,e,D,enemies,b.s);
@@ -1147,7 +1153,7 @@ function setupMatch(seed,type,pl,diff,weather){
   G.terrain=new Terrain(seed,type);
   G.team=pl.length>=2&&pl.every(p=>p.tm===0||p.tm===1)&&new Set(pl.map(p=>p.tm)).size===2;G.teamLast=[-1,-1];
   const tcols=G.team?teamColors(pl.map(p=>p.tm)):null;
-  G.tanks=[];G.deathOrder=[];G.projectiles=[];G.particles=[];G.texts=[];G.turnCount=0;G.round=0;G.roundSeen=new Set();G.roundFull=false;G.meteorWarn=null;G.afterMeteor=null;G.afterPreview=null;G.wind=0;G.cpu=null;G.crates=[];G.crateId=0;G.locks={};
+  G.tanks=[];G.deathOrder=[];G.projectiles=[];G.particles=[];G.texts=[];G.turnCount=0;G.round=0;G.roundSeen=new Set();G.roundFull=false;G.meteorWarn=null;G.meteorNext=4;G.afterMeteor=null;G.afterPreview=null;G.wind=0;G.cpu=null;G.crates=[];G.crateId=0;G.locks={};
   const rng=mulberry32(seed^0x5bd1e995),n=pl.length,slots=[...Array(n).keys()],placed=[];
   for(let i=n-1;i>0;i--){const j=Math.floor(rng()*(i+1));[slots[i],slots[j]]=[slots[j],slots[i]];}
   pl.forEach((p,i)=>{const sp=G.terrain.findSpawn((slots[i]+.5)*W/n+(rng()-.5)*W/n*.3,placed);placed.push(sp.x);
@@ -1528,11 +1534,11 @@ function drawTank(c,t,isCur){
   if(t.boost){c.font='12px system-ui';c.fillText('💥',t.x+26,ty+4);}
   if(isCur&&G.state==='aim'){const by=ty-26+Math.sin(G.time*6)*4;c.fillStyle=t.color;c.strokeStyle='#000';c.lineWidth=2;c.beginPath();c.moveTo(t.x-8,by);c.lineTo(t.x+8,by);c.lineTo(t.x,by+10);c.closePath();c.stroke();c.fill();}
 }
-function warnSurface(mx){const T=G.terrain;let cy=T.surfaceY(Math.round(mx));if(cy<0)return{cy:T.liquidY,pts:[]};const R=METEOR.r+12,pts=[];
+function warnSurface(mx){const T=G.terrain;let cy=T.surfaceY(Math.round(mx));if(cy<0)return{cy:T.liquidY,pts:[]};const R=meteorR()+12,pts=[];
   for(let x=mx-R;x<=mx+R;x+=3){let y=null;for(let yy=cy-70;yy<cy+90;yy++)if(T.isSolid(Math.round(x),yy)){y=yy;break;}if(y!==null)pts.push([x,y,1-Math.abs(x-mx)/R]);}
   return{cy,pts};}
 function drawMeteorWarn(c){const T=G.time,pu=.55+.45*Math.sin(T*7);
-  for(const x of G.meteorWarn.xs){const{cy,pts}=warnSurface(x);const R=METEOR.r+12;
+  for(const x of G.meteorWarn.xs){const{cy,pts}=warnSurface(x);const R=meteorR()+12;
     c.save();{const hw=R*.75,inb=pts.filter(q=>Math.abs(q[0]-x)<=hw+.1);
       if(inb.length>1){const yb=Math.max(...inb.map(q=>q[1])),yt=Math.min(...inb.map(q=>q[1]))-560;
         const g=c.createLinearGradient(0,yt,0,yb);g.addColorStop(0,'rgba(255,40,30,0)');g.addColorStop(.7,`rgba(255,50,40,${.16*pu+.08})`);g.addColorStop(1,`rgba(255,60,45,${.3*pu+.18})`);c.fillStyle=g;
@@ -1935,7 +1941,7 @@ function hostNextTurn(){
   const mx=WEATHERS[w].maxWind,wind=mx?Math.round(clamp(G.wind*.35+(Math.random()*2-1)*mx*.95,-mx,mx)):0;
   if(nn>1&&nn%2===0&&G.crates.length<4)announceCrate(spawnCrate(Math.random));
   const s={g:NET.gameId,n:nn,cur:idx,w,wind,t:G.tanks.map(packTank),d:G.deathOrder.map(t=>t.i),cr:G.crates.map(c=>[c.id,c.x,Math.round(c.y),c.type,c.falling?1:0]),cid:G.crateId,rd:G.round};
-  if(mfall)s.mf=mfall;if(G.meteorWarn)s.mw={xs:G.meteorWarn.xs,tgt:G.meteorWarn.tgt,fr:G.meteorWarn.fresh?1:0};
+  if(mfall){s.mf=mfall.xs;s.ml=mfall.lv;}if(G.meteorWarn)s.mw={xs:G.meteorWarn.xs,tgt:G.meteorWarn.tgt,fr:G.meteorWarn.fresh?1:0,lv:G.meteorWarn.lv};
   const dn=G.turnCount>0&&matchDone();if(dn)s.over=dn.w?dn.w.i:-1;
   netSend({turn:s,aim:null,fire:null});applyTurn(s);
 }
@@ -1958,9 +1964,9 @@ function applyTurn(s){
   if(renamed)buildCards();
   if(s.over!==undefined&&s.over!==null){const wi=num(s.over,-1);gameOver(wi>=0?G.tanks[wi]||null:null);return;}
   G.round=Math.max(1,num(s.rd,G.round)|0);
-  if(!NET.host){const mw=s.mw;G.meteorWarn=mw&&Array.isArray(mw.xs)?{xs:mw.xs.slice(0,6).map(v=>clamp(num(v)|0,0,W)),tgt:clamp(num(mw.tgt)|0,0,G.tanks.length-1),armed:false,fresh:mw.fr?1:0}:null;}
-  const mf=Array.isArray(s.mf)?s.mf.slice(0,6).map(v=>clamp(num(v)|0,0,W)):null;
-  if(mf){const keep=G.meteorWarn;startMeteors(mf,wChanged);G.meteorWarn=keep;return;}
+  if(!NET.host){const mw=s.mw;G.meteorWarn=mw&&Array.isArray(mw.xs)?{xs:mw.xs.slice(0,12).map(v=>clamp(num(v)|0,0,W)),tgt:clamp(num(mw.tgt)|0,0,G.tanks.length-1),armed:false,fresh:mw.fr?1:0,lv:clamp(num(mw.lv,1)|0,1,99)}:null;}
+  const mf=Array.isArray(s.mf)?s.mf.slice(0,12).map(v=>clamp(num(v)|0,0,W)):null;
+  if(mf){const keep=G.meteorWarn;startMeteors(mf,wChanged,clamp(num(s.ml,1)|0,1,99));G.meteorWarn=keep;return;}
   startTurnPhase(wChanged);
 }
 function applyRemotePicks(t,pk){if(!Array.isArray(pk))return;for(const id of pk){if(typeof id!=='number'||t.picked.includes(id))continue;const c=G.crates.find(o=>o.id===id);if(c)pickCrate(t,c);else t.picked.push(id);}}
