@@ -1491,7 +1491,11 @@ function warnSurface(mx){const T=G.terrain;let cy=T.surfaceY(Math.round(mx));if(
   return{cy,pts};}
 function drawMeteorWarn(c){const T=G.time,pu=.55+.45*Math.sin(T*7);
   for(const x of G.meteorWarn.xs){const{cy,pts}=warnSurface(x);const R=METEOR.r+12;
-    c.save();const g=c.createLinearGradient(0,cy-560,0,cy);g.addColorStop(0,'rgba(255,40,30,0)');g.addColorStop(1,`rgba(255,50,40,${.2*pu+.08})`);c.fillStyle=g;c.fillRect(x-R*.45,cy-560,R*.9,560);
+    c.save();{const hw=R*.75,inb=pts.filter(q=>Math.abs(q[0]-x)<=hw+.1);
+      if(inb.length>1){const yb=Math.max(...inb.map(q=>q[1])),yt=Math.min(...inb.map(q=>q[1]))-560;
+        const g=c.createLinearGradient(0,yt,0,yb);g.addColorStop(0,'rgba(255,40,30,0)');g.addColorStop(.7,`rgba(255,50,40,${.16*pu+.08})`);g.addColorStop(1,`rgba(255,60,45,${.3*pu+.18})`);c.fillStyle=g;
+        c.beginPath();c.moveTo(inb[0][0],yt);c.lineTo(inb[inb.length-1][0],yt);for(let k=inb.length-1;k>=0;k--)c.lineTo(inb[k][0],inb[k][1]);c.closePath();c.fill();}
+      else{const g=c.createLinearGradient(0,cy-560,0,cy);g.addColorStop(0,'rgba(255,40,30,0)');g.addColorStop(1,`rgba(255,50,40,${.2*pu+.08})`);c.fillStyle=g;c.fillRect(x-hw,cy-560,hw*2,560);}}
     if(pts.length>1){c.lineJoin='round';c.lineCap='round';
       // glowing band hugging the ground, fading toward its ends
       for(let k=1;k<pts.length;k++){const[a0,b0,w0]=pts[k-1],[a1,b1,w1]=pts[k];if(Math.abs(b1-b0)>14)continue;const w=Math.min(w0,w1);
