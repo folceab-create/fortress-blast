@@ -1832,7 +1832,7 @@ function buildWeapons(){
   el.dataset.ci=t.ci;el.innerHTML='';
   t.ch.shots.forEach((s,i)=>{const b=document.createElement('button');b.className='wbtn'+(i===2?' ss':'');
     b.innerHTML=`<span class="k">${i===2?'SS':i+1}</span><span class="am"></span><span class="ic">${shotIcon(s)}</span><span class="wn">${esc(s.name)}</span>`+(i===2?'<span class="ssbar"><i></i></span>':'');
-    b.title=`${s.name}：${s.desc}`+(s.dmg?`（最大${s.dmg}ダメージ・爆風${s.r}）`:'');b.onclick=()=>selectWeapon(i);el.appendChild(b);});
+    b.title=`${s.name}：${s.desc}`+(s.instant?'（押すとすぐ発動）':'')+(s.dmg?`（最大${s.dmg}ダメージ・爆風${s.r}）`:'');b.onclick=()=>selectWeapon(i);el.appendChild(b);});
   G.wsig='';updateWeapons();
 }
 function updateWeapons(){
@@ -1842,7 +1842,8 @@ function updateWeapons(){
     if(i===2){bs[i].querySelector('.ssbar i').style.width=t.ss+'%';bs[i].classList.toggle('ready',t.ss>=100);}}
   $('charBadge').innerHTML=`<span class="ci">${t.ch.icon}</span><span><b>${esc(t.ch.name)}</b><small>${esc(t.ch.role)}・射角${t.ch.aMin}〜${t.ch.aMax}°</small></span>`+(t.boost?'<em title="次の1発が1.5倍">💥</em>':'')+(t.shield?'<em title="被ダメージ半減">🛡</em>':'');
 }
-function selectWeapon(i){const t=current();if(!canControl()||t.charging||!canUse(t,i))return;t.weapon=i;updateWeapons();sfx.tick();}
+function selectWeapon(i){const t=current();if(!canControl()||t.charging||!canUse(t,i))return;t.weapon=i;updateWeapons();sfx.tick();
+  if(t.ch.shots[i].instant&&G.state==='aim')fire(t,50);} // nothing to aim: defensive moves fire the moment they're picked
 function updateHUD(){
   const t=current();if(t){$('turnName').innerHTML=`<i style="background:${t.color}"></i>${t.ch.icon} ${esc(t.name)}`;$('turnInfo').textContent=G.training?`${G.turnCount}発目`:`ターン ${G.round||1}`;}
   const w=G.wind;$('windVal').textContent=w===0?'無風':(w>0?'→ ':'← ')+Math.abs(w)+(Math.abs(w)>=11?' 強':'');$('windVal').style.color=Math.abs(w)>=11?'#ffb38a':'';
@@ -1959,7 +1960,7 @@ addEventListener('keydown',e=>{sfx.init();if(G.state==='title')return;
   if(KEYMAP[e.code])keys[KEYMAP[e.code]]=true;
   if(e.code==='Space'&&!e.repeat)startCharge();
   const m=e.code.match(/^Digit([1-3])$/);if(m)selectWeapon(+m[1]-1);
-  if(e.code==='KeyQ'){const t=current();if(t)for(let k=1;k<=3;k++){const i=(t.weapon+k)%3;if(canUse(t,i)){selectWeapon(i);break;}}}
+  if(e.code==='KeyQ'){const t=current();if(t)for(let k=1;k<=3;k++){const i=(t.weapon+k)%3;if(canUse(t,i)&&!t.ch.shots[i].instant){selectWeapon(i);break;}}}
   if(e.code==='KeyC')focusSelf();if(e.code==='KeyV')viewAll();if(e.code==='KeyM'){sfx.setMute(!sfx.muted);syncMute();}
   if(e.code==='Equal'||e.code==='NumpadAdd')zoomAt(1.15,SW/2,SH/2);if(e.code==='Minus'||e.code==='NumpadSubtract')zoomAt(1/1.15,SW/2,SH/2);
 });
