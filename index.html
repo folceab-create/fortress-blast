@@ -887,10 +887,12 @@ function carveShape(x,y,sh){const T=G.terrain,r=sh.r;
   else if(sh.shape==='crack'){T.carveEllipse(x,y,r,r*.8);for(let k=1;k<14;k++)T.carveEllipse(x+Math.sin(k*1.9)*9,y+k*26,r*.36,20,false);}
   else T.carveEllipse(x,y,r,r);}
 // one shock of the Mega Quake: everyone on the ground in range is hurt and thrown up, and the ground itself breaks apart
-function quakeWave(q,refl){const{x,Q,owner,mult,k}=q,T=G.terrain,rng=mulberry32(((x|0)*7919+k*104729)>>>0),f=k===0?1:.75,rf=refl||[];
-  for(const t of G.tanks){if(!t.alive||t===owner)continue;const d=Math.abs(t.x-x);if(d>=Q)continue;const near=1-d/Q;let dm=q.qdmg*near*f*mult;if(t.shield)dm*=.5;dm=Math.round(dm);
+// how strongly a tank at (x,y) feels a quake whose epicentre is at height y0: fades out for tanks well above it (on towers, roofs, ledges)
+function quakeFeel(t,y0){if(t.knock)return 0;const up=(y0-t.y)-30,down=(t.y-y0)-140;return clamp(1-Math.max(0,up)/180,0,1)*clamp(1-Math.max(0,down)/420,0,1);}
+function quakeWave(q,refl){const{x,Q,owner,mult,k}=q,T=G.terrain,yE=q.y??q.y0,rng=mulberry32(((x|0)*7919+k*104729)>>>0),f=k===0?1:.75,rf=refl||[];
+  for(const t of G.tanks){if(!t.alive||t===owner)continue;const d=Math.abs(t.x-x);if(d>=Q)continue;const vf=quakeFeel(t,yE);if(vf<=0)continue;const near=(1-d/Q)*vf;let dm=q.qdmg*near*f*mult;if(t.shield)dm*=.5;dm=Math.round(dm);
     if(dm>0){applyDamage(t,dm,owner);addText(t.x,t.y-84,k===0?'大激震！':'余震！','#ffb46a',k===0?20:16);if(t.reflect&&owner)rf.push([owner,Math.round(dm*.6),t]);}
-    if(t.alive){t.lastHitBy=owner;knockTank(t,t.x>=x?1:-1,16+44*near);}}
+    if(t.alive&&near>.12){t.lastHitBy=owner;knockTank(t,t.x>=x?1:-1,10+50*near);}}
   if(!refl)for(const[o,dm,src]of rf)if(o.alive&&dm>0){applyDamage(o,dm,src);addText(o.x,o.y-84,'反射！','#8fd3ff',18);}
   if(k===0){for(let xx=x-Q;xx<=x+Q;xx+=14){const xi=Math.round(xx);if(xi<0||xi>=W)continue;const gy=T.surfaceY(xi);if(gy<0)continue;const dep=40*(1-Math.abs(xx-x)/Q)+12;T.carveEllipse(xi,gy,13,dep,false);}}
   else if(k===1){for(let n=0;n<11;n++){const xx=Math.round(x+(rng()*2-1)*Q*.95);if(xx<10||xx>W-10)continue;const gy=T.surfaceY(xx);if(gy<0)continue;T.carveEllipse(xx,gy+30,7+rng()*6,48+rng()*50,true);
@@ -1217,7 +1219,7 @@ function crateValue(t,c){const ty=CRATE_TYPES[c.type].id;return ty==='heal'?Math
 function scoreImpact(t,sx,sy,r,sh,wi,enemies){
   let s=0;const mult=t.boost?1.5:1,k=sh.count?2.2:sh.cluster?1.7:sh.air?2:1;
   if(r.rh){for(const o of r.rh){const dm=sh.dmg*mult*(o.shield?.5:1);if(o===t)s-=dm*2.5;else if(ally(t,o))s-=dm*2.2;else if(foe(t,o)){s+=dm;if(dm>=o.hp)s+=40;}}return s;}
-  if(sh.quake)for(const o of G.tanks){if(!o.alive||o===t)continue;const d=Math.abs(o.x-r.x);if(d>=sh.quake)continue;const dm=sh.qdmg*2.5*(1-d/sh.quake)*mult*(o.shield?.5:1);s+=foe(t,o)?dm:ally(t,o)?-dm*2.2:0;}
+  if(sh.quake)for(const o of G.tanks){if(!o.alive||o===t)continue;const d=Math.abs(o.x-r.x);if(d>=sh.quake)continue;const dm=sh.qdmg*2.5*(1-d/sh.quake)*quakeFeel(o,r.y)*mult*(o.shield?.5:1);s+=foe(t,o)?dm:ally(t,o)?-dm*2.2:0;}
   const extra=[];if(sh.after)for(const sg of[-1,1])for(let q=1;q<=sh.after;q++)extra.push([r.x+sg*sh.r*(.8+q*.55),r.y+10,{r:Math.round(sh.r*(.62-q*.08)),dmg:24-q*3}]);
   if(sh.fissure)for(let q=-sh.fissure;q<=sh.fissure;q++)if(q)extra.push([r.x+q*70,r.y,{r:sh.fisR||40,dmg:22,shape:'crack'}]);
   for(const[ex,ey,es]of extra){for(const o of enemies)s+=calcDamage(o.x-ex,(o.y-HC)-ey,es)*mult*(o.shield?.5:1);if(G.team)for(const o of G.tanks)if(ally(t,o))s-=calcDamage(o.x-ex,(o.y-HC)-ey,es)*mult*2.2;s-=calcDamage(sx-ex,(sy-9)-ey,es)*mult*2.5;}
