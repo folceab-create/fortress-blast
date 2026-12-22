@@ -452,7 +452,7 @@ function rrect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.lineTo(x+w-r,y);c.qu
 // =====================================================================
 //  Constants
 // =====================================================================
-const W=3200,H=1200,DT=1/120,VMAX=1050,TANK_R=21,TS=1.5,HC=13.5,PIV=21,MZ=33,TURN_TIME=30,CHARGE_RATE=62,BASE_G=300,WIND_K=9;
+const W=3200,H=1200,DT=1/120,VMAX=1050,TANK_R=30,SK=1.5,TS=1.5,HC=20,PIV=31,MZ=48,TURN_TIME=30,CHARGE_RATE=62,BASE_G=300,WIND_K=9;
 const COLORS=['#ff4d4d','#3d8bff','#3ddc6b','#ffc93c','#b55cff','#ff8a3d','#29d6d6','#ff6fb5'];
 const TEAMS=[{name:'赤チーム',ic:'🔴',col:'#ff4d4d',pal:['#ff4d4d','#ff8a6b','#d92b3a','#ffb199']},{name:'青チーム',ic:'🔵',col:'#3d8bff',pal:['#3d8bff','#6fc0ff','#2a5fd6','#9ad4ff']}];
 function teamColors(tms){const c=[0,0];return tms.map(t=>TEAMS[t].pal[(c[t]++)%4]);}
@@ -907,7 +907,7 @@ class Terrain{
     const x0=Math.max(0,Math.floor(cx-r)),x1=Math.min(W-1,Math.ceil(cx+r)),y0=Math.max(0,Math.floor(cy-r)),y1=Math.min(H-1,Math.ceil(cy+r));if(x1<x0||y1<y0)return;
     const added=[];
     for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const dx=x-cx,dy=y-cy;if(dx*dx+dy*dy>r*r)continue;const i=y*W+x;if(this.solid[i])continue;
-      if(tanks.some(t=>t.alive&&Math.abs(x-t.x)<24&&y>t.y-38&&y<=t.y))continue;this.solid[i]=1;this.built[i]=mark?1:0;added.push(x,y);}
+      if(tanks.some(t=>t.alive&&Math.abs(x-t.x)<34&&y>t.y-56&&y<=t.y))continue;this.solid[i]=1;this.built[i]=mark?1:0;added.push(x,y);}
     if(!added.length)return;
     const w=x1-x0+1,h=y1-y0+1,img=this.ctx.getImageData(x0,y0,w,h),d=img.data;
     for(let k=0;k<added.length;k+=2){const x=added[k],y=added[k+1];let run=0;while(run<12&&this.isSolid(x,y-run-1))run++;
@@ -980,11 +980,11 @@ function calcDamage(dx,dy,sh){if(!sh.dmg)return 0;const R=(sh.shape==='deep'?sh.
 // ---------- tank physics ----------
 function supported(x,y){for(let dx=-13;dx<=13;dx+=3)if(G.terrain.isSolid(x+dx,y))return true;return false;}
 function groundRow(x,y){for(let yy=y-26;yy<=y+26;yy++)if(G.terrain.isSolid(x,yy))return yy;return y;}
-function tiltAt(x,y){x=Math.round(x);y=Math.round(y);return clamp(Math.atan2(groundRow(x+13,y)-groundRow(x-13,y),26),-1.15,1.15);}
+function tiltAt(x,y){x=Math.round(x);y=Math.round(y);return clamp(Math.atan2(groundRow(x+18,y)-groundRow(x-18,y),36),-1.15,1.15);}
 // knockback: the tank is thrown along a real arc, tumbling, until it lands or hits a wall
 function knockTank(t,dir,str){if(str<4)return;const v=str*3.4;t.knock=true;t.falling=true;t.kvx=(t.kvx||0)*.3+dir*v;t.kvy=Math.min(t.kvy||0,0)-(160+v*.55);t.kacc=0;t.fallFrom=t.y;t.spin=(t.spin||0);t.spinV=dir*(5+v/60);
   if(T_solidAbove(t))t.kvy=Math.max(t.kvy,-60);}
-function T_solidAbove(t){for(let dx=-10;dx<=10;dx+=5)if(G.terrain.isSolid(t.x+dx,t.y-32))return true;return false;}
+function T_solidAbove(t){for(let dx=-10;dx<=10;dx+=5)if(G.terrain.isSolid(t.x+dx,t.y-46))return true;return false;}
 function stepKnock(t,dt){const T=G.terrain,S=1/240;t.kacc+=dt;
   while(t.kacc>=S){t.kacc-=S;t.kvy+=820*S;t.kvx*=1-.25*S;t.spin+=t.spinV*S;
     // horizontal, one pixel at a time so we never pass through walls
@@ -1178,7 +1178,7 @@ function doWarp(t,x,y){const L=warpLanding(t,x,y);
   for(let k=0;k<30;k++){const a=Math.random()*Math.PI*2;G.particles.push({type:'glow',x:L.x+Math.cos(a)*40,y:L.y-HC+Math.sin(a)*30,vx:-Math.cos(a)*120,vy:-Math.sin(a)*90,life:0,max:.5,col:Math.random()<.5?'#e0c4ff':'#7fe7ff'});}
   addText(L.x,L.y-70,'ワープ！','#d6b4ff',22);sfx.tone({f:300,f2:1400,type:'sine',dur:.35,vol:.08,wet:.5});sfx.tone({f:1400,f2:700,type:'triangle',dur:.3,vol:.06,delay:.25,wet:.5});
   checkPickup(t);focusTank(t);}
-function checkPickup(t){for(const c of G.crates)if(Math.abs(c.x-t.x)<28&&c.y>t.y-42&&c.y<t.y+16){pickCrate(t,c);break;}}
+function checkPickup(t){for(const c of G.crates)if(Math.abs(c.x-t.x)<38&&c.y>t.y-60&&c.y<t.y+16){pickCrate(t,c);break;}}
 
 // =====================================================================
 //  Projectiles
@@ -1281,7 +1281,7 @@ function fire(t,power,remote,wa){
   if(mult>1)addText(t.x,t.y-64,'火力1.5倍！','#ff8a5c',18);
   G.state='flying';sfx.shot(shot);updateWeapons();
 }
-function buildDome(t){const T=G.terrain,cx=t.x,cy=t.y-16,R=62;
+function buildDome(t){const T=G.terrain,cx=t.x,cy=t.y-20,R=80;
   for(let a=-15;a<=195;a+=11){const r=a*RAD,x=cx+Math.cos(r)*R,y=cy-Math.sin(r)*R*.95;T.build(x,y,15,G.tanks,true);}
   for(const sg of[-1,1])for(let k=0;k<3;k++)T.build(cx+sg*R,cy+6+k*12,15,G.tanks,true);
   for(let i=0;i<30;i++){const a=Math.random()*Math.PI;G.particles.push({type:'debris',x:cx+Math.cos(a)*R,y:cy-Math.sin(a)*R,vx:rand(-60,60),vy:rand(-160,-40),g:700,life:0,max:.8,size:2+Math.random()*3,color:'#c69a62'});}}
@@ -2052,7 +2052,7 @@ function drawShell(c,p){
   c.restore();
 }
 function drawTank(c,t,isCur){
-  c.save();c.translate(t.x,t.y);
+  c.save();c.translate(t.x,t.y);c.scale(SK,SK);const HC=20/SK;
   if(isCur&&G.state==='aim'){c.fillStyle='rgba(255,220,80,.25)';c.beginPath();c.ellipse(0,0,34,8,0,0,Math.PI*2);c.fill();}
   if(t.ss>=100&&!(t.ssCd>0)){const T=G.time,pu=.55+.45*Math.sin(T*5+t.i);c.save();c.globalCompositeOperation='lighter';
     const g=c.createRadialGradient(0,-HC,6,0,-HC,58+pu*10);g.addColorStop(0,`rgba(255,236,140,${.55*pu+.25})`);g.addColorStop(.45,`rgba(255,190,60,${.28*pu+.12})`);g.addColorStop(1,'rgba(255,160,40,0)');c.fillStyle=g;c.beginPath();c.arc(0,-HC,68+pu*10,0,Math.PI*2);c.fill();
@@ -2063,10 +2063,10 @@ function drawTank(c,t,isCur){
   c.save();c.scale(TS,TS);drawTankShape(c,t.ci,t.color,t.facing,t.tilt,worldAngle(t),t);c.restore();
   if(t.shield){c.strokeStyle=`rgba(143,211,255,${.55+.25*Math.sin(G.time*4)})`;c.fillStyle='rgba(143,211,255,.12)';c.lineWidth=2;c.beginPath();c.arc(0,-18,33,0,Math.PI*2);c.fill();c.stroke();}
   c.restore();
-  const ty=t.y-56;c.font='bold 11px system-ui,sans-serif';c.textAlign='center';c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.65)';const label=t.ch.icon+' '+t.name+(t.ss>=100&&!(t.ssCd>0)?'  ⚡SS':'');c.strokeText(label,t.x,ty-6);c.fillStyle='#fff';c.fillText(label,t.x,ty-6);
+  const ty=t.y-80;c.font='bold 11px system-ui,sans-serif';c.textAlign='center';c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.65)';const label=t.ch.icon+' '+t.name+(t.ss>=100&&!(t.ssCd>0)?'  ⚡SS':'');c.strokeText(label,t.x,ty-6);c.fillStyle='#fff';c.fillText(label,t.x,ty-6);
   c.fillStyle='rgba(0,0,0,.55)';c.fillRect(t.x-19,ty-1,38,7);c.fillStyle=t.hp>t.maxHp*.5?'#4ee06a':t.hp>t.maxHp*.25?'#ffc93c':'#ff4d4d';c.fillRect(t.x-18,ty,36*Math.max(0,t.hp)/t.maxHp,3);
   c.fillStyle=t.ss>=100?`rgba(255,210,60,${.7+.3*Math.sin(G.time*8)})`:'#c9a640';c.fillRect(t.x-18,ty+4,36*t.ss/100,1.6);
-  if(t.boost){c.font='12px system-ui';c.fillText('💥',t.x+26,ty+4);}
+  if(t.boost){c.font='12px system-ui';c.fillText('💥',t.x+30,ty+4);}
   if(isCur&&G.state==='aim'){const by=ty-26+Math.sin(G.time*6)*4;c.fillStyle=t.color;c.strokeStyle='#000';c.lineWidth=2;c.beginPath();c.moveTo(t.x-8,by);c.lineTo(t.x+8,by);c.lineTo(t.x,by+10);c.closePath();c.stroke();c.fill();}
 }
 function warnSurface(mx){const T=G.terrain;let cy=T.surfaceY(Math.round(mx));if(cy<0)return{cy:T.liquidY,pts:[]};const R=meteorR()+12,pts=[];
