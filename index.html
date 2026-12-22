@@ -428,7 +428,7 @@ for(const ch of CHARS)for(const s0 of ch.shots)for(const q of[s0,s0.sub].filter(
 CHARS[2].shots[0].size=11; // the drill bit is big
 // ---- SS overhaul: every special is big and flashy; defensive moves don't end the turn ----
 {const S=ci=>CHARS[ci].shots[2];
- Object.assign(S(0),{name:'ギガ砲弾',r:130,dmg:62,size:11,after:2,desc:'山ごと消し飛ぶ超巨大爆発。さらに左右へ2連続の余震爆発'});
+ Object.assign(S(0),{name:'ギガ砲弾',r:130,dmg:62,size:11,after:3,desc:'山ごと消し飛ぶ超巨大爆発。そこから左右へ外側に向かって爆発が6連鎖する'});
  Object.assign(S(1),{name:'大激震',r:140,dmg:40,quake:600,qdmg:28,sink:1,desc:'半径600の地面が崩れ落ちて沈み、範囲内の全員にダメージ'});
  Object.assign(S(2),{name:'大地割れ',fissure:4,fisR:58,desc:'着弾点から左右へ、底なしの深い地割れを9本走らせる'});
  Object.assign(S(3),{name:'貫通レールガン',rail:1,r:30,dmg:50,desc:'威力に関係なく最高速で飛ぶ一直線のビーム。地形に太いトンネルを開け、線上の全員にダメージ'});
@@ -862,6 +862,10 @@ function carveShape(x,y,sh){const T=G.terrain,r=sh.r;
   else if(sh.shape==='deep')T.carveEllipse(x,y+r*.45,r*.34,r);
   else if(sh.shape==='crack'){T.carveEllipse(x,y,r,r*.8);for(let k=1;k<14;k++)T.carveEllipse(x+Math.sin(k*1.9)*9,y+k*26,r*.36,20,false);}
   else T.carveEllipse(x,y,r,r);}
+function stepChain(){if(!G.chain||!G.chain.length)return;for(const q of G.chain)q.t-=DT;
+  const due=G.chain.filter(q=>q.t<=0);G.chain=G.chain.filter(q=>q.t>0);
+  for(const q of due){const xi=Math.round(clamp(q.x,0,W-1));let ay=q.y0+10;for(let yy=Math.round(q.y0)-140;yy<q.y0+200;yy++)if(G.terrain.isSolid(xi,yy)){ay=yy;break;}
+    explodeShot(q.x,ay,q.sh,q.owner,q.mult);G.shake=Math.max(G.shake,12);}}
 function spawnTornado(x,owner,y){G.fields=G.fields||[];const xi=Math.round(clamp(x,0,W-1));if(y===undefined)y=G.terrain.surfaceY(xi);else{let g=null;for(let yy=Math.round(y);yy<Math.min(H,y+260);yy++)if(G.terrain.isSolid(xi,yy)){g=yy;break;}y=g??G.terrain.liquidY;}G.fields.push({k:'tornado',x:Math.round(clamp(x,40,W-40)),y:Math.round(y),w:70,own:owner.i,left:2,ph:(x*.013)%6});addText(x,y-120,'🌪 竜巻発生！','#cfeaff',22);sfx.noise({dur:1.6,vol:.08,ft:'bandpass',f:500,q:.7,wet:.4});}
 function tickFields(idx){if(!G.fields)return;for(const f of G.fields){const o=G.tanks[f.own];if(!o||!o.alive)f.left-=.5;else if(f.own===idx)f.left--;}G.fields=G.fields.filter(f=>f.left>0);}
 function explodeShot(x,y,sh,owner,mult){
@@ -875,9 +879,10 @@ function explodeShot(x,y,sh,owner,mult){
       for(const t of G.tanks)if(t.alive){t.falling=true;}}
     G.shake=Math.max(G.shake,30);}
   for(const[o,dm,src]of refl)if(o.alive&&dm>0){applyDamage(o,dm,src);addText(o.x,o.y-84,'反射！','#8fd3ff',18);sparkle(o.x,o.y-10,'#8fd3ff',14);}
+  if(sh.chain){G.flash=Math.max(G.flash,.25);sfx.tone({f:90,f2:40,type:'sawtooth',dur:.35,vol:.08});}
   if(sh.ss){G.flash=Math.max(G.flash,.55);for(let i=0;i<36;i++){const a=i/36*Math.PI*2;G.particles.push({type:'glow',x,y,vx:Math.cos(a)*rand(260,420),vy:Math.sin(a)*rand(200,340),life:0,max:.55,col:i%2?'#ffe08a':'#ffffff'});}}
-  if(sh.after&&!sh.isAfter)for(const sg of[-1,1])for(let k=1;k<=sh.after;k++){const ax=x+sg*sh.r*(.8+k*.55);let ay=y+10;for(let yy=y-120;yy<y+160;yy++)if(G.terrain.isSolid(Math.round(ax),yy)){ay=yy;break;}explodeShot(ax,ay,{r:Math.round(sh.r*(.62-k*.08)),dmg:24-k*3,isAfter:1},owner,mult);}
-  if(sh.fissure&&!sh.isFis)for(let k=-sh.fissure;k<=sh.fissure;k++){if(!k)continue;const fx=x+k*70;if(fx<10||fx>W-10)continue;let fy=y;for(let yy=y-90;yy<y+90;yy++)if(G.terrain.isSolid(Math.round(fx),yy)){fy=yy;break;}explodeShot(fx,fy,{r:sh.fisR||40,dmg:22,shape:'crack',isFis:1},owner,mult);}
+  if(sh.after&&!sh.isAfter){G.chain=G.chain||[];let n=0;for(let k=1;k<=sh.after;k++)for(const sg of[-1,1]){n++;G.chain.push({x:x+sg*sh.r*(.8+k*.55),y0:y,sh:{r:Math.round(sh.r*(.62-k*.08)),dmg:24-k*3,isAfter:1,chain:1},owner,mult,t:n*.13});}}
+  if(sh.fissure&&!sh.isFis){G.chain=G.chain||[];let n=0;for(let k=1;k<=sh.fissure;k++)for(const sg of[-1,1]){const fx=x+sg*k*70;if(fx<10||fx>W-10)continue;n++;G.chain.push({x:fx,y0:y,sh:{r:sh.fisR||40,dmg:22,shape:'crack',isFis:1,chain:1},owner,mult,t:n*.11,crack:1});}}
   if(sh.tornado&&owner)spawnTornado(x,owner,y);
   if(sh.push){for(const t of G.tanks){if(!t.alive)continue;const dx=t.x-x,d=Math.hypot(dx,(t.y-HC)-y),R=sh.r*2.4;if(d<R){slideTank(t,dx>=0?1:-1,Math.round(sh.push*(1-d/R)));if(t!==owner)t.lastHitBy=owner;}}
     for(let i=0;i<30;i++){const a=Math.random()*Math.PI*2;G.particles.push({type:'smoke',x:x+Math.cos(a)*sh.r,y:y+Math.sin(a)*sh.r*.5,vx:-Math.sin(a)*160,vy:Math.cos(a)*80-40,life:0,max:.9,size:8,trail:true});}}
@@ -1291,7 +1296,7 @@ function setupMatch(seed,type,pl,diff,weather){
   G.terrain=new Terrain(seed,type);
   G.team=pl.length>=2&&pl.every(p=>p.tm===0||p.tm===1)&&new Set(pl.map(p=>p.tm)).size===2;G.teamLast=[-1,-1];
   const tcols=G.team?teamColors(pl.map(p=>p.tm)):null;
-  G.tanks=[];G.deathOrder=[];G.projectiles=[];G.particles=[];G.texts=[];G.turnCount=0;G.round=0;G.roundSeen=new Set();G.roundFull=false;G.meteorWarn=null;G.meteorNext=4;G.cutin=null;G.hold=0;G.fields=[];G.beams=[];G.afterMeteor=null;G.afterPreview=null;G.wind=0;G.cpu=null;G.crates=[];G.crateId=0;G.locks={};
+  G.tanks=[];G.deathOrder=[];G.projectiles=[];G.particles=[];G.texts=[];G.turnCount=0;G.round=0;G.roundSeen=new Set();G.roundFull=false;G.meteorWarn=null;G.meteorNext=4;G.cutin=null;G.hold=0;G.fields=[];G.beams=[];G.chain=[];G.afterMeteor=null;G.afterPreview=null;G.wind=0;G.cpu=null;G.crates=[];G.crateId=0;G.locks={};
   const rng=mulberry32(seed^0x5bd1e995),n=pl.length,slots=[...Array(n).keys()],placed=[];
   for(let i=n-1;i>0;i--){const j=Math.floor(rng()*(i+1));[slots[i],slots[j]]=[slots[j],slots[i]];}
   pl.forEach((p,i)=>{const sp=G.terrain.findSpawn((slots[i]+.5)*W/n+(rng()-.5)*W/n*.3,placed);placed.push(sp.x);
@@ -1875,8 +1880,8 @@ function update(dt){
   }
   if(G.state==='preview'){G.previewT-=dt;if(G.previewT<=0){const ap=G.afterPreview||{w:false};G.afterPreview=null;enterTurn(ap.w);if(NET.on)scanActions();}}
   if(G.state==='flying'&&G.hold>0){G.hold=Math.max(0,G.hold-dt);G.acc=0;}
-  else if(G.state==='flying'){const e=env();G.acc+=dt;let n=0;while(G.acc>=DT&&n<40){G.acc-=DT;n++;for(const p of G.projectiles)stepProjectile(p,e);}
-    G.projectiles=G.projectiles.filter(p=>!p.dead);if(!G.projectiles.length){G.state='settling';G.settle=0;G.acc=0;}}
+  else if(G.state==='flying'){const e=env();G.acc+=dt;let n=0;while(G.acc>=DT&&n<40){G.acc-=DT;n++;for(const p of G.projectiles)stepProjectile(p,e);stepChain();}
+    G.projectiles=G.projectiles.filter(p=>!p.dead);if(!G.projectiles.length&&!(G.chain&&G.chain.length)){G.state='settling';G.settle=0;G.acc=0;}}
   if(G.state==='settling'){G.settle+=dt;if(G.tanks.some(o=>o.alive&&o.falling))G.settle=Math.min(G.settle,.4);if(G.settle>.75&&G.afterMeteor){const am=G.afterMeteor;G.afterMeteor=null;const ct=current();if(ct&&ct.alive)startTurnPhase(am.w);else G.settle=0;}
     else if(G.settle>.75){if(NET.on){if(NET.host)hostNextTurn();else G.state='waiting';}else if(G.turnCount===0)beginTurn();else endTurn();}}
   if(NET.on&&G.state==='aim'&&t&&t.alive&&isLocal(t)){NET.aimT-=dt;if(NET.aimT<=0){NET.aimT=1/30;
