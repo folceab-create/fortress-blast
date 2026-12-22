@@ -478,7 +478,7 @@ const CHARS=[
           {name:'鉄壁シールド',shield:1,ammo:2,desc:'次の自分の番まで被ダメージ半減（使うとターン終了）'},
           {name:'大地震',look:'quake',r:120,dmg:42,shape:'wide',size:8,desc:'横に広く地面を削り取る'}]},
   {id:'mole',climb:62,icon:'⛏️',name:'モグラ',role:'掘削',hp:90,aMin:10,aMax:80,move:1.3,desc:'足場を掘り崩して落とす。',
-   shots:[{name:'ドリル弾',look:'drill',r:30,dmg:30,drill:290,desc:'地中を掘り進んでから爆発'},
+   shots:[{name:'ドリル弾',look:'drill',r:30,dmg:30,drill:290,direct:16,desc:'地中を掘り進んでから爆発。壁を掘り抜いて戦車に直撃すると＋16ダメージ'},
           {name:'縦穴弾',look:'spike',r:90,dmg:26,shape:'deep',ammo:4,desc:'細く深い縦穴をあける'},
           {name:'地割れ',look:'wedge',r:40,dmg:34,shape:'crack',size:7,desc:'着弾点から真下へ深い地割れ'}]},
   {id:'sniper',climb:42,icon:'🎯',name:'スナイパー',role:'精密射撃',hp:80,aMin:0,aMax:45,move:1,desc:'低い射角専門。弾が速く風に強い。',
@@ -516,7 +516,7 @@ CHARS[2].shots[0].size=11; // the drill bit is big
 {const M=CHARS.find(c=>c.id==='missile'),Gv=CHARS.find(c=>c.id==='grav');Object.assign(M.shots[0],{size:7,r:36,home:2.4,homeR:340});Object.assign(M.shots[1],{size:4.5,r:24,spread:1.8,home:1.4,homeR:290});Object.assign(M.shots[2],{size:13,home:1.9,homeR:780});
  Object.assign(Gv.shots[0],{size:7,wob:1});Object.assign(Gv.shots[1],{size:7,wob:1.1});Object.assign(Gv.shots[2],{size:11,r:40,wob:.6});}
 Object.assign(CHARS[3].shots[0],{size:5,r:22,direct:24,powerDmg:1,desc:'小さく速い弾。パワーが強いほど威力アップ（最大1.6倍）。直撃すると＋24ダメージ'});
-Object.assign(CHARS[3].shots[1],{size:5,r:18,direct:30,ammo:6,pierce:360,tunnel:7,desc:'高速弾と同じ弾道で地形を深く貫き、細いトンネルを掘る。開けた穴は高速弾が通り抜けられる。直撃すると＋30ダメージ'});
+Object.assign(CHARS[3].shots[1],{size:5,r:18,dmg:26,direct:12,ammo:6,pierce:360,tunnel:7,desc:'高速弾と同じ弾道で地形を深く貫き、細いトンネルを掘る（威力は控えめ）。開けた穴を高速弾が通り抜けてとどめを刺す。直撃すると＋12ダメージ'});
 // ---- SS overhaul: every special is big and flashy; defensive moves don't end the turn ----
 {const S=ci=>CHARS[ci].shots[2];
  Object.assign(S(0),{name:'ギガ砲弾',r:130,dmg:62,size:11,after:3,desc:'山ごと消し飛ぶ超巨大爆発。そこから左右へ外側に向かって爆発が6連鎖する'});
@@ -1028,18 +1028,26 @@ function outOfWorld(p){return p.x<-300||p.x>W+300||p.y>H+80||p.y<-4000;}
 function tankHitAt(x,y,owner,tt,selfPos,pr=0){const R=TANK_R+pr;for(const o of G.tanks){if(!o.alive)continue;if(o===owner&&tt<.12)continue;const ox=o===owner&&selfPos?selfPos.x:o.x,oy=o===owner&&selfPos?selfPos.y:o.y;const dx=x-ox,dy=y-(oy-HC);if(dx*dx+dy*dy<R*R)return o;}return null;}
 function powerMult(pw){return .45+clamp(pw,0,100)/100*1.15;}
 function simulateShot(t,sx,sy,a,pw,e,shot){const r=simulateShot0(t,sx,sy,a,pw,e,shot);if(r&&shot.powerDmg)r.pm=powerMult(pw);return r;}
+function simSolid(shot,x,y,pr){if(!(shot.passBuilt?solidNearPB:solidNear)(x,y,pr))return false;const I=G.simIgn;if(I)for(let k=0;k<I.length;k++){const dx=x-I[k][0],dy=y-I[k][1];if(dx*dx+dy*dy<I.r2)return false;}return true;}
 function simulateShot0(t,sx,sy,a,pw,e,shot){
-  const p=Object.assign(launch(sx,sy,a,pw,shot),{owner:t}),self={x:sx,y:sy},pr=shotPR(shot);let tt=0,bn=shot.bounces||0,bb=null,cd=0,lt=null,th=null,pc=shot.pierce||0,dug=0;
+  const p=Object.assign(launch(sx,sy,a,pw,shot),{owner:t}),self={x:sx,y:sy},pr=shotPR(shot);let tt=0,bn=shot.bounces||0,bb=null,cd=0,lt=null,th=null,pc=shot.pierce||0,dug=0,tp=null,dd=0;
   if(shot.rail){const rh=[];for(let i=0;i<3000;i++){stepBall(p,e,DT);tt+=DT;if(outOfWorld(p))break;for(const o of G.tanks)if(o.alive&&!rh.includes(o)&&(o!==t||tt>.12)&&Math.hypot(p.x-o.x,p.y-(o.y-HC))<TANK_R+16)rh.push(o);}return{x:p.x,y:p.y,rh};}
   for(let i=0;i<2400;i++){const px=p.x,py=p.y;stepBall(p,e,DT);tt+=DT;if(outOfWorld(p))return null;{const ht=tankHitAt(p.x,p.y,t,tt,self,pr);
       if(ht&&shot.tankBounce&&bn>0){if(!(cd>0&&lt===ht)){const cx=ht.x,cy=ht.y-HC;let nx=p.x-cx,ny=p.y-cy;const l=Math.hypot(nx,ny)||1;nx/=l;ny/=l;const dot=p.vx*nx+p.vy*ny;if(dot<0){p.vx=(p.vx-2*dot*nx)*.88;p.vy=(p.vy-2*dot*ny)*.88;}const R=TANK_R+pr+1;p.x=cx+nx*R;p.y=cy+ny*R;bn--;lt=ht;cd=.18;(bb=bb||[]).push([p.x,p.y]);(th=th||[]).push(ht);}}
-      else if(ht)return{x:p.x,y:p.y,bb,th,hit:1,ht,dug};}
+      else if(ht)return{x:p.x,y:p.y,bb,th,hit:1,ht,dug,tp};}
     if(cd>0)cd-=DT;
-    if((shot.passBuilt?solidNearPB:solidNear)(p.x,p.y,pc>0?0:pr)){
-      if(pc>0){const dl=Math.hypot(p.x-px,p.y-py);pc-=dl;dug+=dl;continue;}
+    if(simSolid(shot,p.x,p.y,pc>0?0:pr)){
+      if(pc>0){const dl=Math.hypot(p.x-px,p.y-py);pc-=dl;dug+=dl;(tp=tp||[]).push([p.x,p.y]);continue;}
+      // drill: bores straight on (same as the real shell); if it breaks out into open air it flies on and explodes at the next contact
+      if(shot.drill&&!dd){const sp=Math.hypot(p.vx,p.vy)||1,dx=p.vx/sp,dy=p.vy/sp,T=G.terrain,st=300*DT;let left=shot.drill,air=0,x=p.x,y=p.y;tp=tp||[];
+        for(;;){x+=dx*st;y+=dy*st;left-=st;tt+=DT;tp.push([x,y]);if(x<0||x>=W||y>H+40)return null;
+          const h2=tankHitAt(x,y,t,tt,self,0);if(h2)return{x,y,hit:1,ht:h2,dug:shot.drill-left,tp};if(left<=0)return{x,y,dug:shot.drill,tp};
+          if(T.isSolid(x+dx*26,y+dy*26)||T.isSolid(x+dx*34,y+dy*34))air=0;else air+=st;
+          if(air>40&&left<shot.drill-40){p.x=x;p.y=y;p.vx=dx*300;p.vy=dy*300;dd=1;dug=shot.drill-left;break;}}
+        continue;}
       if(bn>0){const n=normalAt(p.x,p.y),bx=p.x,by=p.y;p.x=px;p.y=py;const dot=p.vx*n.x+p.vy*n.y,el=shot.elast||.62;p.vx=(p.vx-2*dot*n.x)*el;p.vy=(p.vy-2*dot*n.y)*el;bn--;
         if(shot.bounceBoom)(bb=bb||[]).push([bx,by]);if(Math.hypot(p.vx,p.vy)<90)return{x:p.x,y:p.y,bb,th};continue;}
-      return{x:p.x,y:p.y,bb,th,dug};}}
+      return{x:p.x,y:p.y,bb,th,dug,tp};}}
   return null;
 }
 function effDist(dx,dy,sh){return sh.shape==='wide'?Math.hypot(dx,dy*2.2):sh.shape==='deep'?Math.hypot(dx*2,dy*.7):sh.shape==='crack'?Math.hypot(dx*1.4,Math.max(0,-dy)*1.4+Math.max(0,dy)*.25):Math.hypot(dx,dy);}
@@ -1276,7 +1284,8 @@ function stepProjectile(p,e){
       if(Math.random()<.35)G.particles.push({type:'smoke',x:p.x,y:p.y,vx:rand(-20,20),vy:-30,life:0,max:1,size:6,trail:false});
       G.shake=Math.max(G.shake,2.2);if(Math.random()<.55)sfx.drill();}
     if(G.terrain.isSolid(p.x+p.dx*26,p.y+p.dy*26)||G.terrain.isSolid(p.x+p.dx*34,p.y+p.dy*34))p.drillAir=0;else p.drillAir+=sp*DT; // look past the bit's own grinding radius
-    if(tankHitAt(p.x,p.y,p.owner,p.t)||p.drillLeft<=0||outOfWorld(p)){finishProjectile(p,!outOfWorld(p));return;}
+    {const dh=tankHitAt(p.x,p.y,p.owner,p.t);if(dh&&p.shot.direct){let dm=p.shot.direct*p.mult;if(dh.shield)dm*=.5;applyDamage(dh,Math.round(dm),p.owner);addText(dh.x,dh.y-96,'直撃！','#ff5a3c',22);G.shake=Math.max(G.shake,8);}
+    if(dh||p.drillLeft<=0||outOfWorld(p)){finishProjectile(p,!outOfWorld(p));return;}}
     if(p.drillAir>40&&p.drillLeft<p.shot.drill-40){p.drilling=false;p.drillDone=true;p.vx=p.dx*sp;p.vy=p.dy*sp;}
     return;
   }
@@ -1609,14 +1618,19 @@ function scoreImpact(t,sx,sy,r,sh,wi,enemies){
 function* cpuEval(t,sx,sy,e,D,coarse){
   const tilt=tiltAt(sx,sy),enemies=G.tanks.filter(o=>foe(t,o)),s1=t.ch.shots[1],s2=t.ch.shots[2];
   const wl=[0];if(!coarse){if(canUse(t,1)&&!s1.shield&&!s1.build&&!s1.warp&&!s1.well)wl.push(1);if(D.smart&&canUse(t,2)&&!s2.heal)wl.push(2);}
-  const groups={};for(const wi of wl){const sh=shotOf(t,wi);const key=[sh.gMul||1,sh.windMul===undefined?1:sh.windMul,sh.speed||1,sh.straight?1:0,sh.bounces||0,sh.elast||0,sh.bounceBoom?1:0,sh.rail?1:0,sh.home||0,sh.homeR||0,sh.passBuilt?1:0].join();(groups[key]=groups[key]||[]).push(wi);}
+  const groups={};for(const wi of wl){const sh=shotOf(t,wi);const key=[sh.gMul||1,sh.windMul===undefined?1:sh.windMul,sh.speed||1,sh.straight?1:0,sh.bounces||0,sh.elast||0,sh.bounceBoom?1:0,sh.rail?1:0,sh.home||0,sh.homeR||0,sh.passBuilt?1:0,sh.pierce||0,sh.drill||0].join();(groups[key]=groups[key]||[]).push(wi);}
   const aS=coarse?Math.max(5,D.aStep*2):D.aStep,pS=coarse?4:D.pStep;
-  let best={s:-1e9},close={d:1e9},n=0;
+  let best={s:-1e9},close={d:1e9},n=0,bestNo={s:-1e9},nrm=-1e9;
   for(const f of[1,-1])for(let rel=t.ch.aMin;rel<=t.ch.aMax+1e-6;rel+=aS){const wa=worldAngleOf(rel,f,tilt);
     for(const key in groups){const wis=groups[key],sh0=shotOf(t,wis[0]);
       for(let pw=12;pw<=100;pw+=pS){if(++n%30===0)yield;const r=simulateShot(t,sx,sy,wa,pw,e,sh0);if(!r)continue;
         for(const o of enemies){const d=Math.hypot(r.x-o.x,r.y-(o.y-HC));if(d<close.d)close={d,rel,f,pw};}
-        for(const wi of wis){const s=scoreImpact(t,sx,sy,r,shotOf(t,wi),wi,enemies);if(s>best.s)best={s,rel,f,pw,wi};}}}}
+        for(const wi of wis){const shw=shotOf(t,wi);let s=scoreImpact(t,sx,sy,r,shw,wi,enemies),bon=0;const s0=s;if(wi===0&&s>nrm)nrm=s;if(s0>bestNo.s)bestNo={s:s0,rel,f,pw,wi};
+          if(shw.tunnel&&r.tp&&r.dug>18&&!coarse){const I=r.tp;I.r2=49;G.simIgn=I;const fs=shotOf(t,0),r2=simulateShot(t,sx,sy,wa,pw,e,fs);G.simIgn=null;
+            if(r2){const f2=scoreImpact(t,sx,sy,r2,fs,0,enemies),r0=simulateShot(t,sx,sy,wa,pw,e,fs),f0=r0?scoreImpact(t,sx,sy,r0,fs,0,enemies):0;if(f2-f0>4){bon=.6*(f2-Math.max(0,f0));s+=bon;}}}
+          if(s>best.s)best={s,rel,f,pw,wi,bon};}}}}
+  // dig only when the normal shell can't do real damage right now; otherwise finish with it
+  if(best.bon&&nrm>=30)best=bestNo;
   // sniper: the rapid shell follows the exact line my armour-piercing shell dug last time, if I'm still standing there
   if(t.apLane&&Math.abs(sx-t.apLane.x)<3&&Math.abs(sy-t.apLane.y)<5&&t.ch.shots[1].tunnel){const L=t.apLane,sh=shotOf(t,0),r=simulateShot(t,sx,sy,worldAngleOf(L.rel,L.f,tilt),L.pw,e,sh);
     if(r){const sc=scoreImpact(t,sx,sy,r,sh,0,enemies)+(coarse?0:4);if(sc>best.s)best={s:sc,rel:L.rel,f:L.f,pw:L.pw,wi:0,lane:1};}}
