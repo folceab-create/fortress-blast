@@ -2723,7 +2723,9 @@ function update(dt){
   if(G.state==='aim'&&t){
     if(!t.alive){G.state='settling';G.settle=0;}
     else if(t.isCPU){if(!NET.on||NET.host)updateCPU(t,dt);else G.timer-=dt;}
-    else if(!isLocal(t)){G.timer-=dt;if(NET.host&&G.timer<-8){showBanner('応答なし','#ff8a6a',`${t.name} のターンをスキップ`,1.2);hostNextTurn();}}
+    else if(!isLocal(t)){if(NET.lateN!==NET.turnN){NET.lateN=NET.turnN;NET.lateT=0;}
+      if(NET.host&&NET.seenN!==NET.turnN&&NET.lateT<20)NET.lateT+=dt;else G.timer-=dt;
+      if(NET.host&&G.timer<-8){showBanner('応答なし','#ff8a6a',`${t.name} のターンをスキップ`,1.2);hostNextTurn();}}
     else if(!t.falling){
       if(!t.charging){const dir=(keys.right?1:0)-(keys.left?1:0);if(dir){t.facing=dir;if(moveTank(t,dir,dt)){if(cam.mode!=='pair'){cam.mode='follow';cam.obj=t;}checkPickup(t);}}
         const ad=(keys.up?1:0)-(keys.down?1:0);if(ad)t.rel=clamp(t.rel+ad*(keys.fine?8:42)*dt,t.ch.aMin,t.ch.aMax);}
@@ -2739,7 +2741,7 @@ function update(dt){
     G.projectiles=G.projectiles.filter(p=>!p.dead);if(!G.projectiles.length&&!(G.chain&&G.chain.length)){G.state='settling';G.settle=0;G.acc=0;}}
   if(G.state==='settling'){G.settle+=dt;if(G.tanks.some(o=>o.alive&&o.falling))G.settle=Math.min(G.settle,.4);if(G.settle>.75&&G.afterMeteor){const am=G.afterMeteor;G.afterMeteor=null;const ct=current();if(ct&&ct.alive)startTurnPhase(am.w);else G.settle=0;}
     else if(G.settle>.75){if(NET.on){if(NET.host)hostNextTurn();else G.state='waiting';}else if(G.turnCount===0)beginTurn();else endTurn();}}
-  if(NET.on&&G.state==='aim'&&t&&t.alive&&isLocal(t)){NET.aimT-=dt;if(NET.aimT<=0){NET.aimT=1/30;
+  if(NET.on&&G.state==='aim'&&t&&t.alive&&isLocal(t)){NET.aimT-=dt;if(NET.aimT<=0){NET.aimT=1/15;
     const a={n:NET.turnN,x:t.x,y:t.y,r:Math.round(t.rel*10)/10,f:t.facing,w:t.weapon,ch:t.charging?1:0,cp:Math.round(t.chargePower*10)/10,pk:t.picked.slice(),ia:(t.ia||[]).slice()};
     const js=JSON.stringify(a);if(js!==NET.lastAim){NET.lastAim=js;NET.aimRepeat=1;a.ts=Math.round(performance.now());netSend({aim:a});}else if(NET.aimRepeat>0){NET.aimRepeat--;a.ts=Math.round(performance.now());netSend({aim:a});}}}
   for(const p of G.particles){p.life+=dt;p.x+=(p.vx||0)*dt;p.y+=(p.vy||0)*dt;if(p.g)p.vy+=p.g*dt;if(p.type==='fire'){p.vx*=.93;p.vy*=.93;p.vy-=60*dt;}if(p.type==='smoke')p.vx+=G.wind*2*dt;if(p.type==='spark')p.vy+=600*dt;}
@@ -2764,7 +2766,17 @@ function render(){
   if(G.cutin)drawCutIn(ctx,1/60);
   if(G.state!=='title'){drawMinimap();updateHUDFrame();}
 }
-function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;try{BGM.tick();}catch(e){}try{update(dt);render();}catch(e){if(!loop.err){loop.err=1;console.error(e);}}requestAnimationFrame(loop);} // one bad frame must never freeze the game
+// game time follows real time even on slow devices (several small steps per frame) and keeps running in a hidden tab,
+// so no client falls behind the host and gets its turn skipped
+let lastFrame=performance.now(),wasMyTurn=false;
+function stepSim(now){let r=Math.min(1,(now-last)/1000);last=now;let n=0;while(r>1e-4&&n<24){const d=Math.min(.05,r);update(d);r-=d;n++;}turnAlert();}
+function turnAlert(){const t=G.tanks&&current(),mine=!!(NET.on&&G.state==='aim'&&t&&t.alive&&!t.isCPU&&isLocal(t));
+  if(mine&&!wasMyTurn&&document.hidden){document.title='🔴 あなたのターン！ - FORTRESS BLAST';try{const C=sfx.ctx;if(C){for(let k=0;k<3;k++){const o=C.createOscillator(),g=C.createGain();o.frequency.value=880+k*220;g.gain.setValueAtTime(.0001,C.currentTime+k*.16);g.gain.exponentialRampToValueAtTime(.25,C.currentTime+k*.16+.02);g.gain.exponentialRampToValueAtTime(.0001,C.currentTime+k*.16+.14);o.connect(g);g.connect(sfx.master);o.start(C.currentTime+k*.16);o.stop(C.currentTime+k*.16+.16);}}}catch(e){}}
+  if(!mine&&document.title!=='FORTRESS BLAST'&&!document.hidden)document.title='FORTRESS BLAST';wasMyTurn=mine;}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)document.title='FORTRESS BLAST';});
+function loop(now){lastFrame=performance.now();try{BGM.tick();}catch(e){}try{stepSim(now);render();}catch(e){if(!loop.err){loop.err=1;console.error(e);}}requestAnimationFrame(loop);} // one bad frame must never freeze the game
+(function(){const tick=()=>{if(performance.now()-lastFrame>250){try{stepSim(performance.now());}catch(e){}}};
+  try{const w=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),100)'],{type:'text/javascript'})));w.onmessage=tick;}catch(e){setInterval(tick,100);}})();
 
 // =====================================================================
 //  Input
@@ -2835,6 +2847,7 @@ function fbRoom(db,uid,code){
   const ref=db.ref('fortress/rooms/'+code+'/peers'),meRef=ref.child(uid);
   let my={},map={},arr=Object.freeze([]),listeners=[],handler=null;
   meRef.onDisconnect().remove();
+  db.ref('.info/connected').on('value',sn=>{if(sn.val()){meRef.onDisconnect().remove();if(Object.keys(my).length)meRef.set(JSON.parse(JSON.stringify(my))).catch(()=>{});}});
   handler=ref.on('value',sn=>{
     const v=sn.val()||{},next={},joined=[],updated=[],left=[];
     for(const k of Object.keys(v)){const pr=v[k]&&typeof v[k]==='object'?v[k]:{};const old=map[k];
@@ -2846,7 +2859,8 @@ function fbRoom(db,uid,code){
     const ch={peers:arr,joined:Object.freeze(joined),left:Object.freeze(left),updated:Object.freeze(updated)};listeners.forEach(f=>{try{f(ch);}catch(e){console.error(e);}});
   },e=>{setNetStatus('ルームの読み込みに失敗しました（'+((e&&e.code)||'error')+'）。データベースのルールを確認してください');});
   return{
-    presence(patch){for(const k in patch){if(patch[k]===null||patch[k]===undefined)delete my[k];else my[k]=patch[k];}return meRef.set(JSON.parse(JSON.stringify(my)));},
+    // send only the fields that changed (the whole object is re-sent only after a reconnect)
+    presence(patch){const up={};for(const k in patch){const v=patch[k];if(v===null||v===undefined){delete my[k];up[k]=null;}else{my[k]=v;up[k]=JSON.parse(JSON.stringify(v));}}return meRef.update(up);},
     peers:()=>arr,
     onPeers(fn){listeners.push(fn);setTimeout(()=>fn({peers:arr,joined:arr,left:[],updated:[]}),0);return()=>{listeners=listeners.filter(f=>f!==fn);};},
     async leave(){listeners=[];ref.off('value',handler);try{await meRef.onDisconnect().cancel();await meRef.remove();}catch(e){}}};
@@ -3006,7 +3020,7 @@ function scanActions(){
   if(!NET.on||!NET.r||G.state!=='aim')return;const t=current();if(!t||isLocal(t))return;
   const p=NET.r.peers().find(q=>q.peer===t.ownerPeer);if(!p||!p.presence)return;const pr=p.presence;
   const a=pr.aim;
-  if(a&&a.n===NET.turnN&&a!==NET.lastRemoteAim){NET.lastRemoteAim=a;pushRemoteSample(t,a);}
+  if(a&&a.n===NET.turnN){NET.seenN=NET.turnN;if(a!==NET.lastRemoteAim){NET.lastRemoteAim=a;pushRemoteSample(t,a);}}
   const f=pr.fire;
   if(f&&f.n===NET.turnN&&NET.firedN!==NET.turnN){
     if(f.skip){skipLocal(t);return;}
