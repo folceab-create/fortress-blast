@@ -426,6 +426,8 @@ const CHARS=[
 // easier aiming: ordinary shots are drawn about twice as big, get a slightly larger hit box and a wider blast; shots with 45+ damage stay as they are
 for(const ch of CHARS)for(const s0 of ch.shots)for(const q of[s0,s0.sub].filter(Boolean)){if(q.warp){q.size=6;continue;}if(q.heal||q.shield||(q.dmg||0)>=45)continue;q.size=Math.min(9.5,(q.size||4.5)*1.8);if(q.r&&!q.shape)q.r=Math.round(q.r*1.3);}
 CHARS[2].shots[0].size=11; // the drill bit is big
+Object.assign(CHARS[3].shots[0],{size:5,r:22,direct:24,desc:'小さく速い弾。風の影響は半分。直撃すると＋24ダメージ'});
+Object.assign(CHARS[3].shots[1],{size:5,r:18,direct:30,desc:'地形を少し貫通してから爆発。直撃すると＋30ダメージ'});
 // ---- SS overhaul: every special is big and flashy; defensive moves don't end the turn ----
 {const S=ci=>CHARS[ci].shots[2];
  Object.assign(S(0),{name:'ギガ砲弾',r:130,dmg:62,size:11,after:3,desc:'山ごと消し飛ぶ超巨大爆発。そこから左右へ外側に向かって爆発が6連鎖する'});
@@ -766,7 +768,7 @@ function elevation(t){const td=t.tiltT/RAD;return t.rel+(t.facing>0?-td:td);}
 function canUse(t,i){if(G.training&&i>=0&&i<3&&!(t.ia||[]).includes(i))return true;return i===0||(i===1&&t.ammo2>0)||(i===2&&t.ss>=100);}
 function env(){const w=WEATHERS[G.weather];return{g:BASE_G*w.gMul,wind:G.wind*WIND_K,drag:w.drag};}
 function stepBall(p,e,dt){if(p.st){p.x+=p.vx*dt;p.y+=p.vy*dt;return;}p.vx+=(e.wind*p.wm-e.drag*p.vx)*dt;p.vy+=(e.g*p.gm-e.drag*p.vy)*dt;
-  if(G.fields&&G.fields.length)for(const f of G.fields){const dx=f.x-p.x,ax=Math.abs(dx),R=f.w*1.7;if(ax<R&&p.y<(f.y??1e9)+30){const k=1-ax/R;p.vx+=Math.sign(dx)*900*k*dt;p.vx*=1-.9*k*dt;p.vy-=260*k*dt;}} /* tornado: pull in and lift */
+  if(G.fields&&G.fields.length)for(const f of G.fields){const dx=f.x-p.x,ax=Math.abs(dx),R=f.w*3.2;if(ax<R&&p.y<(f.y??1e9)+30){const k=1-ax/R;p.vx+=Math.sign(dx)*1700*k*dt;p.vx*=1-.55*k*dt;p.vy-=230*k*dt;}} /* tornado: pull in and lift */
   p.x+=p.vx*dt;p.y+=p.vy*dt;}
 function launch(sx,sy,a,pw,shot){const r=a*RAD,c=Math.cos(r),s=Math.sin(r),v=shot.rail?VMAX*2.6:pw/100*VMAX*(shot.speed||1);return{x:sx+c*MZ,y:sy-PIV-s*MZ,vx:c*v,vy:-s*v,gm:shot.gMul||1,wm:shot.windMul===undefined?1:shot.windMul,st:shot.straight?1:0};}
 function outOfWorld(p){return p.x<-300||p.x>W+300||p.y>H+80||p.y<-4000;}
@@ -776,7 +778,7 @@ function simulateShot(t,sx,sy,a,pw,e,shot){
   if(shot.rail){const rh=[];for(let i=0;i<3000;i++){stepBall(p,e,DT);tt+=DT;if(outOfWorld(p))break;for(const o of G.tanks)if(o.alive&&!rh.includes(o)&&(o!==t||tt>.12)&&Math.hypot(p.x-o.x,p.y-(o.y-HC))<TANK_R+16)rh.push(o);}return{x:p.x,y:p.y,rh};}
   for(let i=0;i<2400;i++){const px=p.x,py=p.y;stepBall(p,e,DT);tt+=DT;if(outOfWorld(p))return null;{const ht=tankHitAt(p.x,p.y,t,tt,self,pr);
       if(ht&&shot.tankBounce&&bn>0){if(!(cd>0&&lt===ht)){const cx=ht.x,cy=ht.y-HC;let nx=p.x-cx,ny=p.y-cy;const l=Math.hypot(nx,ny)||1;nx/=l;ny/=l;const dot=p.vx*nx+p.vy*ny;if(dot<0){p.vx=(p.vx-2*dot*nx)*.88;p.vy=(p.vy-2*dot*ny)*.88;}const R=TANK_R+pr+1;p.x=cx+nx*R;p.y=cy+ny*R;bn--;lt=ht;cd=.18;(bb=bb||[]).push([p.x,p.y]);(th=th||[]).push(ht);}}
-      else if(ht)return{x:p.x,y:p.y,bb,th,hit:1};}
+      else if(ht)return{x:p.x,y:p.y,bb,th,hit:1,ht};}
     if(cd>0)cd-=DT;
     if((shot.passBuilt?solidNearPB:solidNear)(p.x,p.y,pr)){
       if(bn>0){const n=normalAt(p.x,p.y),bx=p.x,by=p.y;p.x=px;p.y=py;const dot=p.vx*n.x+p.vy*n.y,el=shot.elast||.62;p.vx=(p.vx-2*dot*n.x)*el;p.vy=(p.vy-2*dot*n.y)*el;bn--;
@@ -843,10 +845,12 @@ function moveTank(t,dir,dt){
 function slideTank(t,dir,amt){for(let i=0;i<amt;i++)if(!stepTank(t,dir))break;}
 
 // ---------- damage / kills ----------
+// SS charges faster the more hurt you are: x1 at full HP up to x2.8 when nearly dead
+function ssGain(t,amt){if(!t)return 0;const k=1+1.8*clamp(1-t.hp/t.maxHp,0,1),before=t.ss;t.ss=Math.min(100,t.ss+amt*k);return t.ss-before;}
 function applyDamage(t,dmg,src,silent){
-  if(!t.alive||dmg<=0)return;t.hp-=dmg;t.hurt=1;t.ss=Math.min(100,t.ss+dmg*1.0);
+  if(!t.alive||dmg<=0)return;t.hp-=dmg;t.hurt=1;{const g=ssGain(t,dmg*1.2);if(!silent&&g>=2&&t.hp>0)addText(t.x+34,t.y-36,'SS+'+Math.round(g)+'%','#ffd23c',13);}
   if(G.training&&src&&src!==t&&!src.isCPU){G.trHit=(G.trHit||0)+dmg;}
-  if(src&&src!==t){src.dmgDealt+=dmg;src.ss=Math.min(100,src.ss+dmg*.55);t.lastHitBy=src;}
+  if(src&&src!==t){src.dmgDealt+=dmg;ssGain(src,dmg*.55);t.lastHitBy=src;}
   if(!silent){addText(t.x,t.y-58,'-'+dmg,dmg>=40?'#ff5a3c':'#ffd23c',dmg>=40?26:20);sfx.hit(dmg);}
   if(t.hp<=0)killTank(t,src||t.lastHitBy,'撃破！');
   updateCards();
@@ -992,7 +996,7 @@ function finishProjectile(p,boom){
   else if(cam.obj===p){const nx=G.projectiles.find(q=>!q.dead);if(nx&&!p.shot.air){cam.obj=nx;}else{cam.mode='point';cam.obj=null;cam.px=p.x;cam.py=p.y-(p.shot.air?160:0);}}
 }
 function stepProjectile(p,e){
-  if(p.dead)return;p.t+=DT;
+  if(p.dead)return;p.t+=DT;if(p.t>14){finishProjectile(p,true);return;} // safety: nothing flies forever
   if(p.drilling){
     const sp=300;p.x+=p.dx*sp*DT;p.y+=p.dy*sp*DT;p.drillLeft-=sp*DT;p.drillAcc+=sp*DT;
     if(p.drillAcc>3){p.drillAcc=0;const T=G.terrain,nx=-p.dy,ny=p.dx,w=Math.sin(p.t*38)*8;
@@ -1018,7 +1022,7 @@ function stepProjectile(p,e){
         const dot=p.vx*nx+p.vy*ny;if(dot<0){p.vx=(p.vx-2*dot*nx)*.88;p.vy=(p.vy-2*dot*ny)*.88;}const R=TANK_R+pr+1;p.x=cx+nx*R;p.y=cy+ny*R;
         p.bounces--;p.lastTank=ht;p.tankCd=.18;sfx.bounce();{let dm=18*p.mult;if(ht.shield)dm*=.5;applyDamage(ht,Math.round(dm),p.owner);}explodeShot(p.x,p.y,bbSub(p.shot),p.owner,p.mult);G.shake=Math.max(G.shake,10);
         for(let i=0;i<14;i++)G.particles.push({type:'spark',x:p.x,y:p.y,vx:rand(-260,260),vy:rand(-300,40),life:0,max:.4});}}
-    else if(ht){finishProjectile(p,true);return;}}
+    else if(ht){if(p.shot.direct){let dm=p.shot.direct*p.mult;if(ht.shield)dm*=.5;applyDamage(ht,Math.round(dm),p.owner);addText(ht.x,ht.y-96,'直撃！','#ff5a3c',22);G.shake=Math.max(G.shake,8);}finishProjectile(p,true);return;}}
   if(p.tankCd>0)p.tankCd-=DT;
   if((p.shot.passBuilt?solidNearPB:solidNear)(p.x,p.y,p.pierce>0||p.shot.drill?0:pr)){
     if(p.pierce>0){p.pierce-=Math.hypot(p.x-px,p.y-py);G.terrain.carve(p.x,p.y,5,false);if(Math.random()<.4)G.particles.push({type:'spark',x:p.x,y:p.y,vx:rand(-150,150),vy:rand(-200,0),life:0,max:.3});return;}
@@ -1159,7 +1163,7 @@ function beginTurn(){
   startTurnPhase(wChanged);
 }
 function enterTurn(wChanged){
-  const t=current();t.fuel=100;t.charging=false;t.chargePower=0;t.shield=0;t.reflect=0;t.ia=[];t.picked=[];t.ss=Math.min(100,t.ss+20);if(!canUse(t,t.weapon))t.weapon=0;
+  const t=current();t.fuel=100;t.charging=false;t.chargePower=0;t.shield=0;t.reflect=0;t.ia=[];t.picked=[];ssGain(t,20);if(!canUse(t,t.weapon))t.weapon=0;
   G.timer=G.training?Infinity:TURN_TIME;G.state='aim';
   focusTank(t);cam.tz=clamp(Math.max(cam.tz,.8),minZoom(),1.6);if(!t.isCPU&&isLocal(t)&&lockOf(t))framePair(t,lockOf(t));
   const sub=t.isCPU?`${t.ch.icon} ${t.ch.name}　CPU（${DIFFS[G.settings.diff].name}）思考中…`:NET.on?(isLocal(t)?`${t.ch.icon} ${t.ch.name}　あなたの番です！`:'相手の操作を待っています'):(G.settings.humans>1?`${t.ch.icon} ${t.ch.name}　端末を交代してください`:`${t.ch.icon} ${t.ch.name}　角度とパワーを決めて発射！`);
@@ -1227,6 +1231,7 @@ function scoreImpact(t,sx,sy,r,sh,wi,enemies){
   for(const o of enemies){let dm=calcDamage(o.x-r.x,(o.y-HC)-r.y,sh)*mult*k;if(o.shield)dm*=.5;s+=dm;if(dm>=o.hp)s+=40;
     if(sh.push&&Math.hypot(o.x-r.x,o.y-9-r.y)<sh.r*2.4)s+=12;if((sh.shape==='crack'||sh.shape==='deep')&&Math.abs(o.x-r.x)<22)s+=14;}
   s-=calcDamage(sx-r.x,(sy-9)-r.y,sh)*mult*2.5;if(sh.push&&Math.hypot(sx-r.x,sy-HC-r.y)<sh.r*2.4)s-=15;
+  if(r.ht&&sh.direct){const o=r.ht,dm=sh.direct*mult*(o.shield?.5:1);s+=foe(t,o)?dm+(dm>=o.hp?40:0):(o===t||ally(t,o))?-dm*2.5:0;}
   if(r.th)for(const o of r.th){const dm=18*mult*(o.shield?.5:1);s+=foe(t,o)?dm:(o===t||ally(t,o))?-dm*2.2:0;}
   if(r.bb&&sh.bounceBoom){const sub=bbSub(sh);for(const q of r.bb){const rr={x:q[0],y:q[1]};
     for(const o of enemies){let dm=calcDamage(o.x-rr.x,(o.y-HC)-rr.y,sub)*mult;if(o.shield)dm*=.5;s+=dm;}
