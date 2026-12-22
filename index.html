@@ -786,10 +786,29 @@ function calcDamage(dx,dy,sh){if(!sh.dmg)return 0;const R=(sh.shape==='deep'?sh.
 function supported(x,y){for(let dx=-13;dx<=13;dx+=3)if(G.terrain.isSolid(x+dx,y))return true;return false;}
 function groundRow(x,y){for(let yy=y-26;yy<=y+26;yy++)if(G.terrain.isSolid(x,yy))return yy;return y;}
 function tiltAt(x,y){x=Math.round(x);y=Math.round(y);return clamp(Math.atan2(groundRow(x+13,y)-groundRow(x-13,y),26),-1.15,1.15);}
+// knockback: the tank is thrown along a real arc, tumbling, until it lands or hits a wall
+function knockTank(t,dir,str){if(str<4)return;const v=str*3.4;t.knock=true;t.falling=true;t.kvx=(t.kvx||0)*.3+dir*v;t.kvy=Math.min(t.kvy||0,0)-(160+v*.55);t.kacc=0;t.fallFrom=t.y;t.spin=(t.spin||0);t.spinV=dir*(5+v/60);
+  if(T_solidAbove(t))t.kvy=Math.max(t.kvy,-60);}
+function T_solidAbove(t){for(let dx=-10;dx<=10;dx+=5)if(G.terrain.isSolid(t.x+dx,t.y-32))return true;return false;}
+function stepKnock(t,dt){const T=G.terrain,S=1/240;t.kacc+=dt;
+  while(t.kacc>=S){t.kacc-=S;t.kvy+=820*S;t.kvx*=1-.25*S;t.spin+=t.spinV*S;
+    // horizontal, one pixel at a time so we never pass through walls
+    let mx=t.kvx*S;while(Math.abs(mx)>0){const st=Math.sign(mx)*Math.min(1,Math.abs(mx));const nx=t.x+st;
+      if(nx<14||nx>W-14||T.isSolid(nx+Math.sign(st)*12,t.y-14)||T.isSolid(nx+Math.sign(st)*12,t.y-4)){t.kvx*=-.25;t.spinV*=-.5;break;}t.x=nx;mx-=st;}
+    let my=t.kvy*S;while(Math.abs(my)>0){const st=Math.sign(my)*Math.min(1,Math.abs(my));const ny=t.y+st;
+      if(st<0&&T_solidAbove({x:t.x,y:ny})){t.kvy=Math.max(0,t.kvy)*.2;break;}
+      if(st>0&&supported(t.x,ny)){t.y=ny;if(t.kvy>40){landKnock(t);return;}break;}t.y=ny;my-=st;}
+    t.fallFrom=Math.min(t.fallFrom,t.y);
+    if(supported(t.x,t.y)&&t.kvy>=0&&Math.abs(t.kvx)<60){landKnock(t);return;}}
+  if(G.particles.length<900&&Math.random()<.5)G.particles.push({type:'smoke',x:t.x,y:t.y-10,vx:0,vy:-10,life:0,max:.6,size:5,trail:true});}
+function landKnock(t){t.knock=false;t.kvx=0;t.kvy=0;t.spin=0;t.spinV=0;burst(t.x,t.y,10);G.shake=Math.max(G.shake,4);
+  const fall=t.y-t.fallFrom;if(fall>80){const dm=Math.round((fall-80)*.15);if(dm>0){applyDamage(t,dm,t.lastHitBy,true);addText(t.x,t.y-58,'落下 -'+dm,'#ffb0a0');}}
+  t.falling=false;t.vy=0;t.fallAcc=0;t.fallFrom=t.y;}
 function updateTank(t,dt){
   if(!t.alive)return;
   t.tiltT=tiltAt(t.x,t.y);t.tilt+=(t.tiltT-t.tilt)*Math.min(1,dt*10);t.recoil=Math.max(0,t.recoil-dt*3.5);t.hurt=Math.max(0,t.hurt-dt*2.2);
   if(NET.on&&G.state==='aim'&&t===current()&&!isLocal(t))return; // remote actor: position comes from playback
+  if(t.knock){stepKnock(t,Math.min(dt,.05));const tr=G.terrain,lim=tr.liquidY+(tr.liquid==='clouds'?40:12);if(t.alive&&t.y>lim){t.knock=false;killTank(t,t.lastHitBy,{water:'水没KO！',lava:'溶岩KO！',clouds:'落下KO！',acid:'溶解KO！',choco:'チョコまみれKO！'}[tr.liquid]);}if(t.y>H+200){t.knock=false;}return;}
   if(supported(t.x,t.y)){
     if(t.falling){const fall=t.y-t.fallFrom;if(fall>80){const dm=Math.round((fall-80)*.15);if(dm>0){applyDamage(t,dm,t.lastHitBy,true);addText(t.x,t.y-58,'落下 -'+dm,'#ffb0a0');}}}
     t.falling=false;t.vy=0;t.fallAcc=0;t.fallFrom=t.y;
@@ -884,7 +903,7 @@ function explodeShot(x,y,sh,owner,mult){
   if(sh.after&&!sh.isAfter){G.chain=G.chain||[];let n=0;for(let k=1;k<=sh.after;k++)for(const sg of[-1,1]){n++;G.chain.push({x:x+sg*sh.r*(.8+k*.55),y0:y,sh:{r:Math.round(sh.r*(.62-k*.08)),dmg:24-k*3,isAfter:1,chain:1},owner,mult,t:n*.13});}}
   if(sh.fissure&&!sh.isFis){G.chain=G.chain||[];let n=0;for(let k=1;k<=sh.fissure;k++)for(const sg of[-1,1]){const fx=x+sg*k*70;if(fx<10||fx>W-10)continue;n++;G.chain.push({x:fx,y0:y,sh:{r:sh.fisR||40,dmg:22,shape:'crack',isFis:1,chain:1},owner,mult,t:n*.11,crack:1});}}
   if(sh.tornado&&owner)spawnTornado(x,owner,y);
-  if(sh.push){for(const t of G.tanks){if(!t.alive)continue;const dx=t.x-x,d=Math.hypot(dx,(t.y-HC)-y),R=sh.r*2.4;if(d<R){slideTank(t,dx>=0?1:-1,Math.round(sh.push*(1-d/R)));if(t!==owner)t.lastHitBy=owner;}}
+  if(sh.push){for(const t of G.tanks){if(!t.alive)continue;const dx=t.x-x,d=Math.hypot(dx,(t.y-HC)-y),R=sh.r*2.4;if(d<R){knockTank(t,dx>=0?1:-1,sh.push*(1-d/R));if(t!==owner)t.lastHitBy=owner;}}
     for(let i=0;i<30;i++){const a=Math.random()*Math.PI*2;G.particles.push({type:'smoke',x:x+Math.cos(a)*sh.r,y:y+Math.sin(a)*sh.r*.5,vx:-Math.sin(a)*160,vy:Math.cos(a)*80-40,life:0,max:.9,size:8,trail:true});}}
   G.crates=G.crates.filter(c=>{if(Math.hypot(c.x-x,c.y-8-y)<Math.max(20,sh.r*.8)){burst(c.x,c.y-8,14);return false;}return true;});
   for(const t of G.tanks)if(t.alive&&Math.hypot(t.x-x,t.y-HC-y)<sh.r+90){t.threats.push({x,y,turn:G.turnCount});if(t.threats.length>5)t.threats.shift();} // remember where shells land near me
@@ -1675,6 +1694,7 @@ function drawShell(c,p){
 function drawTank(c,t,isCur){
   c.save();c.translate(t.x,t.y);
   if(isCur&&G.state==='aim'){c.fillStyle='rgba(255,220,80,.25)';c.beginPath();c.ellipse(0,0,34,8,0,0,Math.PI*2);c.fill();}
+  if(t.knock&&t.spin){c.translate(0,-HC);c.rotate(t.spin);c.translate(0,HC);}
   c.save();c.scale(TS,TS);drawTankShape(c,t.ci,t.color,t.facing,t.tilt,worldAngle(t),t);c.restore();
   if(t.shield){c.strokeStyle=`rgba(143,211,255,${.55+.25*Math.sin(G.time*4)})`;c.fillStyle='rgba(143,211,255,.12)';c.lineWidth=2;c.beginPath();c.arc(0,-18,33,0,Math.PI*2);c.fill();c.stroke();}
   c.restore();
