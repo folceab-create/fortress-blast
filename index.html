@@ -944,8 +944,16 @@ class Terrain{
         else if(m===4){if(type==='downtown'&&y>=H-131&&run<=5){r=58;g=60;b=66;if(run===3&&(x%60)<30){r=230;g=200;b=70;}}else{const tint=((Math.imul((x/240)|0,2654435761)>>>0)%3);const C=[[150,152,160],[132,142,156],[160,148,134]][tint];r=C[0];g=C[1];b=C[2];if(run<=2){r+=30;g+=30;b+=30;}if(x%40<1){r-=20;g-=20;b-=20;}}}
         else if(type==='fortress'||m===2){if(m===2){const bh=14,row=(y/bh)|0,bx=x+(row&1)*15,col=(bx/30)|0;if(y%bh<2||bx%30<2){r=88;g=82;b=72;}else{const v=(((row*73+col*151)>>>0)%28)-14;r=150+v;g=144+v;b=130+v;}if(run<=2){r=110;g=160;b=80;}}
           else{if(run<=2){r=150;g=220;b=96;}else if(run<=8){r=88;g=168;b=58;}else if(run<=18){r=122;g=85;b=50;}else{const bd=(((y+wob)/34)|0)&1;r=bd?102:92;g=bd?70:63;b=bd?41:38;}}}
+        else if(type==='islands'){const gr=3+(hs%5===0?3:0)+((Math.sin(x*.7)+1)*1.5|0);
+          if(run<=gr){const f=run/gr;r=196-f*70;g=246-f*50;b=120-f*40;if((hs%173)===0){const F=[[255,229,106],[255,154,200],[255,255,255]][hs%3];r=F[0];g=F[1];b=F[2];}}
+          else if(run<=gr+5){r=86;g=168;b=70;if((hs%7)===0){r=70;g=140;b=58;}}
+          else if(run<=26){const f=(run-gr)/26;r=156-f*30;g=112-f*24;b=72-f*10;if((hs%41)===0){r=104;g=84;b=70;}}
+          else{const bd=(((y+wob*1.4)/18)|0)%3;const C=[[118,108,128],[98,92,114],[132,118,128]][bd];r=C[0];g=C[1];b=C[2];if((hs%997)<2){r=170;g=190;b=230;}if(((x+(y>>1))%53)===0&&(hs%3)){r-=26;g-=26;b-=22;}}}
         else{if(run<=2){r=160;g=236;b=110;}else if(run<=8){r=92;g=192;b=74;}else if(run<=20){r=138;g=96;b=56;}else{r=109;g=104;b=122;}}
         const sh=1-Math.min(run,160)/160*.38;const o=i<<2;d[o]=r*sh+nz;d[o+1]=g*sh+nz;d[o+2]=b*sh+nz;d[o+3]=255;}}
+    if(type==='islands'){ // shade the undersides and hang roots, inside the rock only so nothing floats once carved
+      for(let x=0;x<W;x++){let ru=0;for(let y=H-1;y>=0;y--){const i=y*W+x;if(!S[i]||M[i]===9){ru=0;continue;}ru++;if(ru>22)continue;const o=i<<2,f=(1-ru/22)*.55,root=((Math.imul(x,2246822519)>>>0)%9===0)&&ru<16;
+        d[o]=d[o]*(1-f)+(root?60:24)*f;d[o+1]=d[o+1]*(1-f)+(root?44:18)*f;d[o+2]=d[o+2]*(1-f)+(root?36:40)*f;}}}
     this.ctx.putImageData(img,0,0);
   }
   isSolid(x,y){x=Math.floor(x);y=Math.floor(y);if(x<0||x>=W||y<0||y>=H)return false;return this.solid[y*W+x]===1;}
@@ -1794,6 +1802,100 @@ function drawCloud(c,x,y,s,P,seed,al){
   blob(7*s,mixc(P._.cloud,P._.far,.45,al));blob(0,mixc(P._.cloud,P._.cloud,0,al));
   c.fillStyle=mixc(P._.cloud,[255,255,255],.6,al*.55);c.beginPath();c.ellipse(x-10*s,y-20*s,30*s,9*s,0,0,Math.PI*2);c.fill();
 }
+// ===================== rich scenery: Sky Islands (prerendered sprites, tinted per weather) =====================
+const ART={cache:{},petals:[]};
+function mkCv(w,h){const cv=document.createElement('canvas');cv.width=w;cv.height=h;return[cv,cv.getContext('2d')];}
+function aHash(n){n=Math.imul(n^0x9e3779b9,2654435761)>>>0;n^=n>>>15;return(n%100000)/100000;}
+// floating rock: flat grassy top, jagged strata underside, vines and roots
+function paintIsland(c,cx,top,w,depth,seed,opt={}){
+  const pts=[],N=34;for(let k=0;k<=N;k++){const u=k/N,x=cx+w/2-u*w,prof=Math.pow(Math.sin(Math.PI*u),.75),j=.72+.28*aHash(seed*97+k)+(k%5===2?.12:0);pts.push([x+(aHash(seed+k*13)-.5)*w*.03,top+8+depth*prof*j]);}
+  const path=()=>{c.beginPath();c.moveTo(cx-w/2,top);for(let x=cx-w/2;x<=cx+w/2;x+=w/24)c.lineTo(x,top-Math.sin((x-cx)/w*9+seed)*2.5);for(let k=0;k<pts.length;k++)c.lineTo(pts[k][0],pts[k][1]);c.closePath();};
+  // rock body
+  path();const g=c.createLinearGradient(0,top,0,top+depth);g.addColorStop(0,opt.rock0||'#9a7655');g.addColorStop(.18,opt.rock1||'#7e6352');g.addColorStop(.55,opt.rock2||'#5b4d5a');g.addColorStop(1,opt.rock3||'#2f2a40');c.fillStyle=g;c.fill();
+  c.save();path();c.clip();
+  // strata bands and cracks
+  for(let k=0;k<9;k++){const yy=top+18+k*depth/9;c.strokeStyle=`rgba(30,20,30,${.18+.06*(k%2)})`;c.lineWidth=2+(k%3);c.beginPath();for(let x=cx-w/2;x<=cx+w/2;x+=10)c.lineTo(x,yy+Math.sin(x*.03+k*1.7+seed)*5+(x-cx)*.04*(k%2?1:-1));c.stroke();
+    c.strokeStyle='rgba(255,230,200,.10)';c.lineWidth=1;c.beginPath();for(let x=cx-w/2;x<=cx+w/2;x+=10)c.lineTo(x,yy-3+Math.sin(x*.03+k*1.7+seed)*5);c.stroke();}
+  for(let k=0;k<14;k++){const x=cx+(aHash(seed*7+k)-.5)*w*.85,y=top+20+aHash(seed*11+k)*depth*.6;c.strokeStyle='rgba(20,14,26,.35)';c.lineWidth=1.4;c.beginPath();c.moveTo(x,y);let xx=x,yy=y;for(let m=0;m<5;m++){xx+=(aHash(seed+k*5+m)-.5)*14;yy+=8+aHash(seed*3+k+m)*10;c.lineTo(xx,yy);}c.stroke();}
+  // rim light on the sunny side and deep shade on the other
+  const sg=c.createLinearGradient(cx-w/2,0,cx+w/2,0);sg.addColorStop(0,'rgba(255,220,170,.18)');sg.addColorStop(.35,'rgba(255,220,170,0)');sg.addColorStop(.7,'rgba(10,0,30,0)');sg.addColorStop(1,'rgba(10,0,30,.35)');c.fillStyle=sg;c.fillRect(cx-w/2,top,w,depth+20);
+  c.restore();
+  // hanging roots and vines
+  for(let k=0;k<Math.round(w/26);k++){const u=aHash(seed*5+k),x=cx-w/2+u*w,prof=Math.pow(Math.sin(Math.PI*u),.75),y0=top+6+depth*prof*.55,L=20+aHash(seed+k*3)*depth*.5;
+    c.strokeStyle=k%3?'rgba(60,46,40,.8)':'rgba(70,120,60,.85)';c.lineWidth=k%3?1.6:2.2;c.beginPath();c.moveTo(x,y0);c.bezierCurveTo(x+6,y0+L*.3,x-6,y0+L*.7,x+2,y0+L);c.stroke();
+    if(!(k%3)){c.fillStyle='#5f9e4c';for(let m=1;m<5;m++){const yy=y0+L*m/5;c.beginPath();c.ellipse(x+(m%2?4:-4),yy,4,2.2,m%2?.6:-.6,0,Math.PI*2);c.fill();}}}
+  // grass cap with drooping fringe
+  const gg=c.createLinearGradient(0,top-6,0,top+16);gg.addColorStop(0,opt.g0||'#b6f07a');gg.addColorStop(.5,opt.g1||'#6cc04e');gg.addColorStop(1,opt.g2||'#3d8a3a');c.fillStyle=gg;
+  c.beginPath();c.moveTo(cx-w/2-4,top+4);for(let x=cx-w/2;x<=cx+w/2;x+=w/24)c.lineTo(x,top-3-Math.sin((x-cx)/w*9+seed)*2.5);c.lineTo(cx+w/2+4,top+4);
+  for(let x=cx+w/2;x>=cx-w/2;x-=9)c.quadraticCurveTo(x-4,top+12+aHash(seed+x|0)*9,x-9,top+6);c.closePath();c.fill();
+  c.strokeStyle='rgba(220,255,170,.55)';c.lineWidth=1.2;for(let x=cx-w/2+3;x<cx+w/2;x+=5){const h=3+aHash(seed*31+x|0)*6;c.beginPath();c.moveTo(x,top-1);c.lineTo(x+1.5,top-1-h);c.stroke();}
+  if(opt.flowers!==false)for(let k=0;k<Math.round(w/30);k++){const x=cx-w/2+aHash(seed*41+k)*w;c.fillStyle=['#ffe56a','#ff9ac8','#ffffff','#9ad8ff'][k%4];c.beginPath();c.arc(x,top-3,1.8,0,Math.PI*2);c.fill();}
+}
+function paintTree(c,x,y,h,seed){c.fillStyle='#5b3d2a';c.beginPath();c.moveTo(x-h*.05,y);c.quadraticCurveTo(x-h*.02,y-h*.4,x-h*.08,y-h*.62);c.lineTo(x+h*.06,y-h*.62);c.quadraticCurveTo(x+h*.03,y-h*.4,x+h*.06,y);c.closePath();c.fill();
+  const bl=[[0,-.78,.34],[-.24,-.62,.26],[.25,-.64,.27],[-.1,-.95,.24],[.14,-.9,.22]];
+  for(const[k,col]of[[1,'#2f6e3a'],[0,'#4c9a46'],[-1,'#7fcb5c']])for(const[bx,by,br]of bl){c.fillStyle=col;c.beginPath();c.arc(x+bx*h+k*-2,y+by*h+k*3,br*h*(k===-1?.55:1),0,Math.PI*2);c.fill();}
+  if(aHash(seed)<.5){c.fillStyle='#ffd0e6';for(let k=0;k<7;k++){c.beginPath();c.arc(x+(aHash(seed+k)-.5)*h*.6,y-h*(.6+aHash(seed*2+k)*.4),2,0,Math.PI*2);c.fill();}}}
+// a white-and-gold sanctuary on terraces
+function paintTemple(c,cx,base){const st='#f2ede2',sh='#c8bca8',dk='#55688e',gd='#e2b850',gd2='#9c7426';
+  const tier=(w,h,y,cols)=>{c.fillStyle=sh;c.fillRect(cx-w/2-6,y-8,w+12,8);c.fillStyle=st;c.fillRect(cx-w/2-6,y-11,w+12,4);
+    c.fillStyle=dk;c.fillRect(cx-w/2,y-h,w,h-8);const cw=w/cols;
+    for(let k=0;k<=cols;k++){const x=cx-w/2+k*cw;const cg=c.createLinearGradient(x-4,0,x+5,0);cg.addColorStop(0,'#fffaf0');cg.addColorStop(.6,st);cg.addColorStop(1,sh);c.fillStyle=cg;c.fillRect(x-4,y-h,9,h-8);c.fillStyle=sh;c.fillRect(x-6,y-h,13,4);c.fillRect(x-6,y-12,13,4);}
+    c.fillStyle='rgba(255,210,120,.55)';for(let k=0;k<cols;k++){const x=cx-w/2+k*cw+cw/2;c.beginPath();c.moveTo(x-cw*.22,y-12);c.lineTo(x-cw*.22,y-h*.55);c.arc(x,y-h*.55,cw*.22,Math.PI,0);c.lineTo(x+cw*.22,y-12);c.closePath();c.fill();}
+    c.fillStyle=st;c.fillRect(cx-w/2-10,y-h-10,w+20,12);c.fillStyle=gd;c.fillRect(cx-w/2-10,y-h-13,w+20,4);c.fillStyle=gd2;c.fillRect(cx-w/2-10,y-h+1,w+20,2);};
+  // stairs
+  c.fillStyle=st;c.beginPath();c.moveTo(cx-40,base);c.lineTo(cx-70,base+40);c.lineTo(cx+70,base+40);c.lineTo(cx+40,base);c.closePath();c.fill();c.strokeStyle=sh;c.lineWidth=1.4;for(let k=1;k<8;k++){const y=base+k*5,hw=40+k*3.75;c.beginPath();c.moveTo(cx-hw,y);c.lineTo(cx+hw,y);c.stroke();}
+  c.fillStyle=sh;c.fillRect(cx-210,base-6,420,8);c.fillStyle=st;c.fillRect(cx-214,base-10,428,6);
+  tier(360,62,base-10,9);tier(250,56,base-82,7);tier(150,50,base-148,5);
+  // side towers
+  for(const sg of[-1,1]){const tx=cx+sg*196;c.fillStyle=st;c.fillRect(tx-17,base-120,34,110);c.fillStyle=sh;c.fillRect(tx+5*sg-3,base-120,8,110);c.fillStyle='rgba(255,210,120,.6)';c.fillRect(tx-5,base-100,10,16);c.fillRect(tx-5,base-70,10,16);
+    c.fillStyle=gd;c.beginPath();c.arc(tx,base-120,19,Math.PI,0);c.fill();c.fillStyle=gd2;c.fillRect(tx-20,base-122,40,3);c.strokeStyle=gd;c.lineWidth=2;c.beginPath();c.moveTo(tx,base-139);c.lineTo(tx,base-160);c.stroke();
+    c.fillStyle=sg<0?'#e04848':'#3a7be0';c.beginPath();c.moveTo(tx,base-160);c.lineTo(tx+sg*20,base-155);c.lineTo(tx,base-150);c.closePath();c.fill();}
+  // central keep, dome and spire
+  const ky=base-208;c.fillStyle=st;c.fillRect(cx-34,ky-70,68,72);c.fillStyle=sh;c.fillRect(cx+16,ky-70,18,72);
+  c.fillStyle='rgba(255,215,130,.75)';c.beginPath();c.moveTo(cx-10,ky-8);c.lineTo(cx-10,ky-40);c.arc(cx,ky-40,10,Math.PI,0);c.lineTo(cx+10,ky-8);c.closePath();c.fill();
+  const dg=c.createRadialGradient(cx-14,ky-96,4,cx,ky-80,48);dg.addColorStop(0,'#fff3c0');dg.addColorStop(.4,gd);dg.addColorStop(1,gd2);c.fillStyle=dg;c.beginPath();c.moveTo(cx-42,ky-68);c.bezierCurveTo(cx-42,ky-120,cx-8,ky-128,cx,ky-140);c.bezierCurveTo(cx+8,ky-128,cx+42,ky-120,cx+42,ky-68);c.closePath();c.fill();
+  c.fillStyle=gd2;c.fillRect(cx-46,ky-72,92,5);c.strokeStyle=gd;c.lineWidth=3;c.beginPath();c.moveTo(cx,ky-140);c.lineTo(cx,ky-178);c.stroke();c.fillStyle='#fff6d0';c.beginPath();c.arc(cx,ky-182,6,0,Math.PI*2);c.fill();}
+function artIslands(weather){const key='isl_'+weather;if(ART.cache[key])return ART.cache[key];
+  const P=PAL_RGB[weather]||PAL_RGB.clear,fog=[0,1,2].map(i=>P.skyBot[i]*.6+P.far[i]*.4),night=P.night||0,o={};
+  const tint=(c,w,h,a)=>{c.globalCompositeOperation='source-atop';c.fillStyle=`rgba(${fog[0]|0},${fog[1]|0},${fog[2]|0},${a})`;c.fillRect(0,0,w,h);if(night>0){c.fillStyle=`rgba(12,16,44,${night*.55})`;c.fillRect(0,0,w,h);}c.globalCompositeOperation='source-over';};
+  {const[cv,c]=mkCv(820,760);paintIsland(c,410,430,620,300,7);for(const[x,h,s]of[[150,58,1],[190,44,2],[640,62,3],[675,40,4],[118,36,5]])paintTree(c,x,432,h,s);paintTemple(c,410,430);tint(c,820,760,.46);o.temple=cv;}
+  o.mid=[];for(let k=0;k<3;k++){const[cv,c]=mkCv(420,300);const w=[300,240,340][k];paintIsland(c,210,90,w,[150,120,170][k],20+k*9);for(let m=0;m<2+k;m++)paintTree(c,210+(aHash(k*9+m)-.5)*w*.7,92,34+aHash(k+m*7)*26,k*10+m);tint(c,420,300,.36);o.mid.push(cv);}
+  o.far=[];for(let k=0;k<4;k++){const[cv,c]=mkCv(260,190);const w=[170,120,210,140][k];paintIsland(c,130,50,w,[100,80,120,90][k],50+k*7,{flowers:false});for(let m=0;m<2;m++)paintTree(c,130+(m?1:-1)*w*.25,52,22,k*3+m);tint(c,260,190,.62);o.far.push(cv);}
+  ART.cache[key]=o;return o;}
+function drawCloudBank(c,y,scale,off,P,al,seed){const Q=P._;const span=320*scale;for(let i=Math.floor(off/span)-1;i<=Math.floor((off+SW)/span)+1;i++){const h=aHash(i*7+seed),x=i*span-off+h*60*scale,yy=y+h*26*scale;
+  const r=(70+h*50)*scale;const g=c.createLinearGradient(0,yy-r,0,yy+r*.6);g.addColorStop(0,mixc(Q.cloud,[255,255,255],.5,al));g.addColorStop(.55,mixc(Q.cloud,Q.mist,.3,al));g.addColorStop(1,mixc(Q.mist,Q.far,.45,al));c.fillStyle=g;
+  c.beginPath();c.moveTo(x+r,yy);c.arc(x,yy,r,0,Math.PI*2);c.moveTo(x+r*1.6,yy+r*.15);c.arc(x+r*.9,yy+r*.15,r*.7,0,Math.PI*2);c.moveTo(x-r*.25,yy+r*.2);c.arc(x-r*.85,yy+r*.2,r*.6,0,Math.PI*2);c.fill();}
+  const bg=c.createLinearGradient(0,y,0,SH);bg.addColorStop(0,mixc(Q.cloud,Q.mist,.3,al));bg.addColorStop(1,mixc(Q.mist,Q.far,.35,al));c.fillStyle=bg;c.fillRect(0,y+30*scale,SW,SH);}
+function drawBgIslands(c,P,vOff){const Q=P._,T=G.time,sc=Math.max(.55,SH/950),cxw=cam.x+SW/cam.z/2,prev=artIslands(G.prevWeather),cur=artIslands(G.weather),bl=G.blend;
+  const blit=(get,x,y,s,a=1)=>{const A=get(prev),B=get(cur);if(bl<1){c.globalAlpha=a*(1-bl);c.drawImage(A,x,y,A.width*s,A.height*s);}c.globalAlpha=a*bl;c.drawImage(B,x,y,B.width*s,B.height*s);c.globalAlpha=1;};
+  // far cloud sea on the horizon
+  const hy=SH*.66+vOff*.04;const sea=c.createLinearGradient(0,hy-40,0,SH);sea.addColorStop(0,mixc(Q.mist,Q.skyBot,.4,0));sea.addColorStop(.18,mixc(Q.mist,Q.cloud,.4,.75));sea.addColorStop(1,mixc(Q.mist,Q.far,.3,.95));c.fillStyle=sea;c.fillRect(0,hy-40,SW,SH);
+  drawCloudBank(c,hy,sc*.6,cam.x*.03*cam.z,P,.7,3);
+  // distant islands
+  for(let k=0;k<6;k++){const s=sc*(.55+aHash(k*3)*.35),bx=((k*SW*.36+SW*.1-cxw*.05*cam.z)%(SW*2.1)+SW*2.1)%(SW*2.1)-SW*.4,by=SH*(.26+aHash(k*5)*.22)+vOff*.05+Math.sin(T*.3+k)*4;
+    blit(o=>o.far[k%4],bx,by,s,.9);const fx=bx+130*s+(aHash(k)-.5)*60*s;c.fillStyle=mixc(Q.mist,[255,255,255],.4,.35);c.fillRect(fx,by+60*s,2.5*s,90*s);}
+  // god rays
+  if(P.night<.6){c.save();c.globalCompositeOperation='lighter';for(let k=0;k<5;k++){const x=SW*(.18+k*.19)+Math.sin(T*.1+k)*20-cam.x*.02,w=SW*.05*(1+k%2);const g=c.createLinearGradient(0,0,0,SH*.9);g.addColorStop(0,mixc(Q.sun,Q.sun,0,.10*(1-P.night)*(P.sunA*.6+.4)));g.addColorStop(1,mixc(Q.sun,Q.sun,0,0));c.fillStyle=g;c.beginPath();c.moveTo(x,0);c.lineTo(x+w,0);c.lineTo(x+w*2.4+SW*.1,SH*.9);c.lineTo(x+SW*.1,SH*.9);c.closePath();c.fill();}c.restore();}
+  // the floating sanctuary (hero landmark): stays near the middle of the view, drifts slowly
+  {const s=sc*.74,tw=820*s,tx=SW*.5-tw/2+(W*.5-cxw)*.07*cam.z,ty=SH*.1+vOff*.07+Math.sin(T*.35)*6*s;
+    // light pillar onto the dome
+    c.save();c.globalCompositeOperation='lighter';const px=tx+410*s,pg=c.createLinearGradient(0,0,0,ty+250*s);const pc=P.night>.5?[150,190,255]:[255,240,190];pg.addColorStop(0,`rgba(${pc},0)`);pg.addColorStop(.6,`rgba(${pc},${.16+.05*Math.sin(T*1.4)})`);pg.addColorStop(1,`rgba(${pc},.05)`);c.fillStyle=pg;c.fillRect(px-40*s,0,80*s,ty+250*s);c.restore();
+    blit(o=>o.temple,tx,ty,s);
+    // waterfalls off the rim
+    for(const[fx,w]of[[150,12],[615,16],[260,8]]){const x=tx+fx*s,y0=ty+440*s,L=260*s;const g=c.createLinearGradient(0,y0,0,y0+L);g.addColorStop(0,mixc([235,248,255],Q.mist,.2,.85));g.addColorStop(1,mixc(Q.mist,Q.mist,0,0));c.fillStyle=g;c.fillRect(x-w*s/2,y0,w*s,L);
+      c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=1.2;for(let k=0;k<4;k++){const ph=((T*1.6+k*.27+fx)%1);c.beginPath();c.moveTo(x-w*s*.3+k*w*s*.2,y0+ph*L*.8);c.lineTo(x-w*s*.3+k*w*s*.2,y0+ph*L*.8+22*s);c.stroke();}
+      c.fillStyle=mixc(Q.mist,[255,255,255],.5,.35);c.beginPath();c.ellipse(x,y0+4*s,w*s,5*s,0,0,Math.PI*2);c.fill();}}
+  drawCloudBank(c,SH*.62+vOff*.1,sc*.85,cam.x*.12*cam.z,P,.55,11);
+  // mid islands with a gentle bob
+  for(let k=0;k<5;k++){const s=sc*(.7+aHash(k*13)*.3),span=SW*1.55,bx=((k*span*.42+120-cxw*.22*cam.z)%(span*2)+span*2)%(span*2)-span*.35,by=SH*(.34+aHash(k*17)*.2)+vOff*.14+Math.sin(T*.5+k*2)*8*s;
+    blit(o=>o.mid[k%3],bx,by,s);const fx=bx+210*s+(aHash(k*2)-.5)*120*s;if(k%2===0){const g=c.createLinearGradient(0,by+150*s,0,by+330*s);g.addColorStop(0,'rgba(235,248,255,.7)');g.addColorStop(1,'rgba(235,248,255,0)');c.fillStyle=g;c.fillRect(fx-4*s,by+120*s,8*s,210*s);}}
+  // near cloud bank and mist
+  drawCloudBank(c,SH*.86+vOff*.2,sc*1.2,cam.x*.36*cam.z,P,.9,23);
+  const mg=c.createLinearGradient(0,SH*.6,0,SH);mg.addColorStop(0,'rgba(0,0,0,0)');mg.addColorStop(1,mixc(Q.mist,Q.mist,0,.3));c.fillStyle=mg;c.fillRect(0,SH*.6,SW,SH*.4);
+  // drifting petals and motes
+  if(!ART.petals.length)for(let k=0;k<34;k++)ART.petals.push({x:Math.random(),y:Math.random(),s:.6+Math.random()*.8,ph:Math.random()*6,v:.02+Math.random()*.03,col:k%3});
+  for(const p of ART.petals){const x=((p.x+T*p.v*.6-cam.x*.0002*p.s*SW)%1+1)%1*SW,y=((p.y+T*p.v*.35)%1)*SH,r=3.2*p.s*sc;c.save();c.translate(x+Math.sin(T+p.ph)*14,y);c.rotate(T*1.3+p.ph);c.fillStyle=['rgba(255,180,210,.85)','rgba(255,255,255,.8)','rgba(255,230,140,.75)'][p.col];c.beginPath();c.ellipse(0,0,r,r*.45,0,0,Math.PI*2);c.fill();c.restore();}
+}
 function drawBackground(c){
   const P=palette(),T=G.time,Q=P._;
   const g=c.createLinearGradient(0,0,0,SH);g.addColorStop(0,P.skyTop);g.addColorStop(.62,mixc(Q.skyTop,Q.skyBot,.75));g.addColorStop(1,P.skyBot);c.fillStyle=g;c.fillRect(0,0,SW,SH);
@@ -1810,6 +1912,7 @@ function drawBackground(c){
   if(G.bolt&&G.bolt.life>0){c.save();c.strokeStyle=`rgba(230,240,255,${G.bolt.life})`;c.lineWidth=2.5;c.shadowColor='#bcd';c.shadowBlur=18;c.beginPath();G.bolt.pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke();c.restore();}
   // distant airship
   {const span=SW+700,ax=((T*9-cam.x*.05)%span+span)%span-350,ay=SH*.2+vOff*.03+Math.sin(T*.4)*6;drawAirship(c,ax,ay,Math.max(.6,SH/1000),P);}
+  if(G.terrain&&G.terrain.type==='islands'&&G.state!=='title'){drawBgIslands(c,P,vOff);return;}
   // 1) haze range (very far)
   const offH=cam.x*.06*cam.z,baseH=SH*.56+vOff*.04*cam.z;ridgePath(c,offH,baseH,SH*.28,460,NHAZE,4);c.fillStyle=mixc(Q.far,Q.skyBot,.55);c.fill();
   // 2) far snowy mountains with a shaded flank
