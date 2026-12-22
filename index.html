@@ -224,6 +224,7 @@ body.lefty:not(.compact) #panel{grid-template-areas:"fire angle move char" "fire
 .wbtn.on{border-color:var(--acc);background:rgba(255,204,51,.18)}
 .wbtn:disabled{opacity:.3;cursor:not-allowed}
 #fireBtn{min-width:92px;font-size:18px;font-weight:900;letter-spacing:.1em;border:none;border-radius:12px;background:linear-gradient(180deg,#ff6a3d,#d8321c);box-shadow:0 4px 0 #8a1c0e,0 0 18px rgba(255,90,60,.4);touch-action:none}
+#fireBtn .fbHint{display:block;font-size:.58em;font-weight:700;letter-spacing:0;opacity:.85;margin-top:2px}
 #fireBtn:active{transform:translateY(2px);box-shadow:0 2px 0 #8a1c0e}
 #banner{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%) scale(.9);text-align:center;pointer-events:none;opacity:0;transition:opacity .25s,transform .25s}
 #banner.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
@@ -322,7 +323,7 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
       <small>Space / 発射ボタン長押し→離して発射　ゲージを直接クリックでも発射</small>
     </div>
     <div class="grp" id="weapGrp"><div id="weapons"></div></div>
-    <button id="fireBtn">発射</button>
+    <button id="fireBtn">発射<small class="fbHint">（長押し）</small></button>
   </div>
   <div id="banner"><div id="bannerMain"></div><div id="bannerSub"></div></div>
   <div id="trainPanel" class="hidden">
