@@ -82,12 +82,12 @@ button:active{transform:scale(.96)}
 #wNext{font-size:10px;color:var(--acc);margin-left:auto;white-space:nowrap}
 #camBtns{display:flex;gap:4px}
 #camBtns button{padding:4px 10px;font-size:12px;background:var(--panel)}
-#panel{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:grid;grid-template-columns:auto auto auto auto auto;grid-template-areas:"char move angle wind fire" "pow pow pow weap fire";align-items:center;gap:8px 12px;padding:10px 14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(8px);max-width:calc(100vw - 20px);transition:opacity .2s}
+#panel{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:grid;grid-template-columns:auto auto auto auto;grid-template-areas:"char move angle fire" "pow pow weap fire";align-items:center;gap:8px 12px;padding:10px 14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(8px);max-width:calc(100vw - 20px);transition:opacity .2s}
 #charBadge{grid-area:char}.grp.move{grid-area:move}.grp.angle{grid-area:angle}#windGrp{grid-area:wind}.grp.power{grid-area:pow}#weapGrp{grid-area:weap}#fireBtn{grid-area:fire;align-self:stretch}
-#windGrp{align-items:center;gap:2px;min-width:112px;padding:2px 8px;border-left:1px solid var(--line);border-right:1px solid var(--line)}
-#windGrp .wl{display:flex;justify-content:space-between;width:100%;font-size:11px;color:var(--sub);font-weight:700}
+#windGrp{display:flex;align-items:center;gap:8px;margin-top:3px;padding-top:5px;border-top:1px solid var(--line);width:100%;justify-content:center}
+#windGrp .wl{font-size:11px;color:var(--sub);font-weight:700}#windW{font-size:11px;color:var(--sub);white-space:nowrap}
 #windCv{width:100px;height:32px;display:block}
-#windVal{font-size:15px;font-weight:900;font-variant-numeric:tabular-nums}
+#windVal{font-size:15px;font-weight:900;font-variant-numeric:tabular-nums;min-width:58px;text-align:center}
 #panel.off{opacity:.45}
 #panel.off button,#panel.off #gauge{pointer-events:none}
 .grp{display:flex;flex-direction:column;justify-content:center;gap:5px}
@@ -204,13 +204,13 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
 #netStatus{color:#ffb38a;font-weight:700}
 @media (max-width:900px){
   #cards{width:150px}.card{font-size:11px;padding:4px 6px}
-  #topCenter{top:auto;bottom:auto;min-width:0;padding:6px 10px;left:auto;right:10px;transform:none;top:150px}
+  #topCenter{top:auto;bottom:auto;min-width:0;padding:6px 10px;left:auto;right:10px;transform:none;top:186px}
   #topRight{transform:scale(.85);transform-origin:top right}
   #helpTip{display:none}
   .grp.power{min-width:180px}
   #weapons{grid-template-columns:repeat(3,72px)}
   #charBadge{min-width:0}
-  #panel{grid-template-columns:auto auto auto;grid-template-areas:"char wind fire" "move angle fire" "pow pow pow" "weap weap weap";padding:8px;gap:6px 8px}
+  #panel{grid-template-columns:auto auto auto;grid-template-areas:"char char fire" "move angle fire" "pow pow pow" "weap weap weap";padding:8px;gap:6px 8px}
   .wbtn{font-size:9px}
   #bannerMain{font-size:28px}
 }
@@ -224,6 +224,7 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
   <div id="topCenter">
     <div id="turnName"></div>
     <div id="turnSub"><span id="timer"></span><span id="turnInfo"></span></div>
+    <div id="windGrp"><span class="wl">風</span><canvas id="windCv" width="200" height="64"></canvas><b id="windVal"></b><span id="windW"></span></div>
   </div>
   <div id="topRight">
     <canvas id="minimap" width="480" height="180"></canvas>
@@ -241,7 +242,6 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
       <div class="col"><button class="hold" data-key="up" title="角度を上げる (↑/W)">▲</button><button class="hold" data-key="down" title="角度を下げる (↓/S)">▼</button></div>
       <div id="angleVal">45°<small>右向き</small></div>
     </div>
-    <div class="grp wind" id="windGrp"><div class="wl"><span>風</span><span id="windW"></span></div><canvas id="windCv" width="200" height="64"></canvas><b id="windVal"></b></div>
     <div class="grp power">
       <div class="plabel"><span>パワー</span><b id="powerVal">0</b></div>
       <div id="gauge"><div id="gFill"></div><div id="gTicks"></div><div id="gLast"></div><div id="gHover"></div></div>
