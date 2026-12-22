@@ -1704,11 +1704,16 @@ function drawShell(c,p){
 function drawTank(c,t,isCur){
   c.save();c.translate(t.x,t.y);
   if(isCur&&G.state==='aim'){c.fillStyle='rgba(255,220,80,.25)';c.beginPath();c.ellipse(0,0,34,8,0,0,Math.PI*2);c.fill();}
+  if(t.ss>=100){const T=G.time,pu=.55+.45*Math.sin(T*5+t.i);c.save();c.globalCompositeOperation='lighter';
+    const g=c.createRadialGradient(0,-HC,6,0,-HC,58+pu*10);g.addColorStop(0,`rgba(255,236,140,${.55*pu+.25})`);g.addColorStop(.45,`rgba(255,190,60,${.28*pu+.12})`);g.addColorStop(1,'rgba(255,160,40,0)');c.fillStyle=g;c.beginPath();c.arc(0,-HC,68+pu*10,0,Math.PI*2);c.fill();
+    c.strokeStyle=`rgba(255,230,120,${.5+.4*pu})`;c.lineWidth=2;c.beginPath();c.ellipse(0,2,40+pu*4,9,0,0,Math.PI*2);c.stroke();
+    for(let k=0;k<6;k++){const ph=(T*.9+k/6)%1,a=k*1.05+T*.6,rx=Math.cos(a)*30,ry=-ph*70;c.fillStyle=`rgba(255,240,170,${(1-ph)*.9})`;c.beginPath();c.arc(rx,ry,2.2*(1-ph)+.8,0,Math.PI*2);c.fill();}
+    c.restore();}
   if(t.knock&&t.spin){c.translate(0,-HC);c.rotate(t.spin);c.translate(0,HC);}
   c.save();c.scale(TS,TS);drawTankShape(c,t.ci,t.color,t.facing,t.tilt,worldAngle(t),t);c.restore();
   if(t.shield){c.strokeStyle=`rgba(143,211,255,${.55+.25*Math.sin(G.time*4)})`;c.fillStyle='rgba(143,211,255,.12)';c.lineWidth=2;c.beginPath();c.arc(0,-18,33,0,Math.PI*2);c.fill();c.stroke();}
   c.restore();
-  const ty=t.y-56;c.font='bold 11px system-ui,sans-serif';c.textAlign='center';c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.65)';const label=t.ch.icon+' '+t.name;c.strokeText(label,t.x,ty-6);c.fillStyle='#fff';c.fillText(label,t.x,ty-6);
+  const ty=t.y-56;c.font='bold 11px system-ui,sans-serif';c.textAlign='center';c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.65)';const label=t.ch.icon+' '+t.name+(t.ss>=100?'  ⚡SS':'');c.strokeText(label,t.x,ty-6);c.fillStyle='#fff';c.fillText(label,t.x,ty-6);
   c.fillStyle='rgba(0,0,0,.55)';c.fillRect(t.x-19,ty-1,38,7);c.fillStyle=t.hp>t.maxHp*.5?'#4ee06a':t.hp>t.maxHp*.25?'#ffc93c':'#ff4d4d';c.fillRect(t.x-18,ty,36*Math.max(0,t.hp)/t.maxHp,3);
   c.fillStyle=t.ss>=100?`rgba(255,210,60,${.7+.3*Math.sin(G.time*8)})`:'#c9a640';c.fillRect(t.x-18,ty+4,36*t.ss/100,1.6);
   if(t.boost){c.font='12px system-ui';c.fillText('💥',t.x+26,ty+4);}
