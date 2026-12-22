@@ -1172,7 +1172,9 @@ function meteorStep(idx,nn){if(G.training)return null;let fall=null;const w=G.me
 function announceMeteor(){const w=G.meteorWarn;if(!w||!w.fresh)return;w.fresh=0;const tg=G.tanks[w.tgt],sh=meteorShot(w.lv);
   addText(tg.x,tg.y-96,'☄ '+sh.name+'接近！','#ff5a3c',22);showBanner(`☄️ ${sh.name}接近！　規模 Lv.${w.lv||1}`,'#ff6a4a',`${tg.name} の付近・赤い地点に${w.xs.length}個落下（${tg.name}の番が終わると着弾）`,2.4);
   sfx.tone({f:880,f2:620,type:'square',dur:.18,vol:.05});sfx.tone({f:880,f2:620,type:'square',dur:.18,vol:.05,delay:.25});}
-function startTurnPhase(wChanged){const w=G.meteorWarn;
+function startTurnPhase(wChanged){
+  {const d=matchDone();if(d){if(!NET.on)gameOver(d.w);else if(NET.host)hostNextTurn();else G.state='waiting';return;}} // never hand out a turn once the match is decided
+  const w=G.meteorWarn;
   if(w&&w.fresh){announceMeteor();G.state='preview';G.previewT=2.6;G.afterPreview={w:wChanged};
     const xs=w.xs,x0=Math.min(...xs),x1=Math.max(...xs),ys=xs.map(x=>warnSurface(x).cy);cam.mode='point';cam.obj=null;cam.px=(x0+x1)/2;cam.py=ys.reduce((a,b)=>a+b,0)/ys.length-70;cam.tz=clamp(Math.min(SW/(x1-x0+520),SH/560),minZoom(),1.05);return;}
   enterTurn(wChanged);if(NET.on)scanActions();}
@@ -2067,6 +2069,7 @@ function update(dt){
   const t=current();
   if(NET.on&&!NET.host&&NET.pending&&(G.state==='waiting'||G.state==='aim'||G.turnCount===0&&G.state!=='flying'||performance.now()-NET.pendingAt>6000))applyTurn(NET.pending);
   if(NET.on&&G.state==='aim'){scanActions();const ct=current();if(ct&&ct.alive&&!isLocal(ct))updateRemoteActor(ct,dt);}
+  if(G.state==='aim'&&t&&!G.training&&(!NET.on||NET.host)&&matchDone()&&!G.tanks.some(o=>o.alive&&o.falling)){const d=matchDone();t.charging=false;G.cpu=null;if(NET.on)hostNextTurn();else gameOver(d.w);return;} // decided mid-turn (drowned, fell...)
   if(G.state==='aim'&&t){
     if(!t.alive){G.state='settling';G.settle=0;}
     else if(t.isCPU){if(!NET.on||NET.host)updateCPU(t,dt);else G.timer-=dt;}
