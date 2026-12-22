@@ -1650,7 +1650,9 @@ function setupMatch(seed,type,pl,diff,weather){
   G.tanks=[];G.deathOrder=[];G.projectiles=[];G.particles=[];G.texts=[];G.turnCount=0;G.round=0;G.roundSeen=new Set();G.roundFull=false;G.meteorWarn=null;G.meteorNext=4;G.cutin=null;G.hold=0;G.fields=[];G.beams=[];G.chain=[];G.waves=[];G.flood=null;G.floodPending=null;G.gimNext=3;G.plane=null;G.gimPending=null;G.gimWarn=null;G.afterMeteor=null;G.afterPreview=null;G.wind=0;G.cpu=null;G.crates=[];G.crateId=0;G.locks={};
   const rng=mulberry32(seed^0x5bd1e995),n=pl.length,slots=[...Array(n).keys()],placed=[];
   for(let i=n-1;i>0;i--){const j=Math.floor(rng()*(i+1));[slots[i],slots[j]]=[slots[j],slots[i]];}
-  pl.forEach((p,i)=>{const sp=G.terrain.findSpawn((slots[i]+.5)*W/n+(rng()-.5)*W/n*.3,placed);placed.push(sp.x);
+  // fewer players = closer together: a spacing per player count, packed into a band near the map centre (8 players still use the whole map)
+  const gap=[0,800,800,660,580,520,480,450,420][Math.min(8,n)],span=Math.min(W-160,gap*n),x0=(W-span)/2+(rng()-.5)*(W-span)*.6,sw=span/n;
+  pl.forEach((p,i)=>{const sp=G.terrain.findSpawn(x0+(slots[i]+.5)*sw+(rng()-.5)*sw*.3,placed);placed.push(sp.x);
     const t=new Tank(i,p.name,G.team?tcols[i]:COLORS[i],p.cpu,sp.x,sp.y,p.ci);t.team=G.team?p.tm:i;t.ownerPeer=p.owner||null;G.tanks.push(t);});
   spawnCrate(rng);spawnCrate(rng);
   if(weather){G.weather=weather;G.prevWeather=weather;G.blend=1;initWeatherParticles();}
