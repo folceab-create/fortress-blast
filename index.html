@@ -1450,7 +1450,10 @@ function aimCannon(x0,y0,tx){const e=env(),dir=tx>x0?1:-1;let best=null;
 function applyFloodBanner(ev){if(ev.k==='flood'){G.flood=G.flood||{add:num(ev.add,72),until:1e9};showBanner('🌊 鉄砲水！','#7fc8ff','水位が上がった（3ターン続く）',1.8);sfx.noise({dur:2,vol:.1,ft:'lowpass',f:700,brown:true});}else showBanner('🌊 水が引いた','#7fc8ff','',1.4);}
 // every stage gimmick frames where it happens
 function focusEvent(xs,dy){xs=xs.filter(x=>isFinite(x));if(!xs.length)return;const T=G.terrain,x0=Math.min(...xs),x1=Math.max(...xs),mx=(x0+x1)/2;let gy=T.surfaceY(Math.round(clamp(mx,0,W-1)));if(gy<0)gy=T.liquidY;
-  cam.mode='point';cam.obj=null;cam.px=mx;cam.py=Math.max(160,gy+dy);cam.tz=clamp(Math.min(SW/(x1-x0+640),SH/760),minZoom(),.8);}
+  const z=CAMZ&&!cam.allView?clamp(CAMZ,minZoom(),1.6):clamp(Math.min(SW/(x1-x0+640),SH/760),minZoom(),.8);cam.tz=z;
+  // put the ground low in the part of the screen the bottom panel leaves free, so the column rises into view (also on phones and when zoomed in)
+  const panel=document.body.classList.contains('compact')?(SW>SH?110:150):SW<900?270:200,gsy=70+(SH-panel-70)*.86;
+  cam.mode='point';cam.obj=null;cam.allView=false;cam.px=mx;cam.py=gy+SH/(2*z)-gsy/z;}
 function startEventShots(shots,w,cx,cy){G.projectiles=shots;G.state='flying';G.acc=0;G.afterMeteor={w};cam.mode='point';cam.obj=null;cam.px=cx;cam.py=cy;cam.tz=Math.max(minZoom(),.6);}
 function applyMapEvent(ev,w){const T=G.terrain;
   switch(ev.k){
@@ -1472,13 +1475,13 @@ function applyMapEvent(ev,w){const T=G.terrain;
         for(const t of G.tanks){if(!t.alive)continue;const off=(t.x-vx)/r;if(Math.abs(off)>1.18)continue;const th=clamp(off,-1,1)*50*RAD,v=920*(1-.15*Math.abs(clamp(off,-1,1)));
           t.knock=true;t.falling=true;t.kvx=Math.sin(th)*v;t.kvy=T_solidAbove(t)?-60:-Math.cos(th)*v;t.kacc=0;t.fallFrom=t.y;t.geyY=t.y;t.spin=0;t.spinV=Math.sign(off||1)*3;
           for(let m=0;m<26;m++)G.particles.push({type:'debris',x:t.x+rand(-16,16),y:t.y,vx:rand(-120,120),vy:rand(-520,-200),g:900,life:0,max:1,size:2+Math.random()*3,color:'#bfe6ff'});}});
-      sfx.noise({dur:1.6,vol:.16,ft:'lowpass',f:900,f2:300,brown:true,wet:.3});sfx.noise({dur:1.2,vol:.08,ft:'highpass',f:2500,wet:.4});G.shake=Math.max(G.shake,8);G.state='settling';G.settle=0;G.afterMeteor={w};return;}
+      sfx.noise({dur:1.6,vol:.16,ft:'lowpass',f:900,f2:300,brown:true,wet:.3});sfx.noise({dur:1.2,vol:.08,ft:'highpass',f:2500,wet:.4});G.shake=Math.max(G.shake,8);G.state='settling';G.settle=-1.8;G.afterMeteor={w};return;}
     case'steam':{G.gimWarn=null;showBanner('♨ 蒸気噴出！','#e8f4ff','予告地点から蒸気が噴き出した',1.6);focusEvent((ev.xs||[]).map(num),-220);
       (ev.xs||[]).slice(0,4).forEach((vx,k)=>{vx=num(vx);const gy=T.surfaceY(Math.round(clamp(vx,0,W-1)));for(let m=0;m<40;m++)G.particles.push({type:'smoke',x:vx+rand(-18,18),y:gy>0?gy:T.liquidY,vx:rand(-30,30),vy:rand(-560,-260),life:0,max:1.3,size:10+Math.random()*10,trail:false});
         for(const t of G.tanks){if(!t.alive||Math.abs(t.x-vx)>46)continue;const d=(ev.d||[])[k]===-1?-1:1;
         for(let m=0;m<36;m++)G.particles.push({type:'smoke',x:t.x+rand(-14,14),y:t.y,vx:rand(-30,30),vy:rand(-520,-260),life:0,max:1.2,size:10+Math.random()*10,trail:false});
         applyDamage(t,10,null);t.knock=true;t.falling=true;t.kvx=d*90;t.kvy=T_solidAbove(t)?-60:-620;t.kacc=0;t.fallFrom=t.y;t.spin=0;t.spinV=d*4;}});
-      sfx.noise({dur:1.2,vol:.12,ft:'highpass',f:1500,wet:.3});G.state='settling';G.settle=0;G.afterMeteor={w};return;}
+      sfx.noise({dur:1.2,vol:.12,ft:'highpass',f:1500,wet:.3});G.state='settling';G.settle=-1.1;G.afterMeteor={w};return;}
     case'floodwarn':showBanner('🌊 鉄砲水警報','#7fc8ff','次のターンから水位が上がる！高い場所へ',2.2);sfx.tone({f:660,f2:520,type:'square',dur:.25,vol:.05});sfx.tone({f:660,f2:520,type:'square',dur:.25,vol:.05,delay:.35});break;
     case'flood_':G.flood=G.flood||{add:num(ev.add,72),until:1e9};showBanner('🌊 鉄砲水！','#7fc8ff','水位が上がった（3ターン続く）',1.8);sfx.noise({dur:2,vol:.1,ft:'lowpass',f:700,brown:true});break;
     case'ebb_':break;
