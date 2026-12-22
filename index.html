@@ -1193,16 +1193,20 @@ const GIM_SHOTS={lava:{name:'溶岩弾',look:'meteor',r:30,dmg:20,size:7},cannon
 function gimStep(idx,nn){if(G.training)return null;const T=G.terrain,R=Math.random;
   if(G.flood&&nn>=G.flood.until){G.flood=null;return{k:'ebb'};}
   if(G.floodPending&&nn>=G.floodPending.at){G.flood={add:G.floodPending.add,until:nn+3};G.floodPending=null;return{k:'flood',add:G.flood.add};}
+  if(G.gimPending&&nn>=G.gimPending.at){let ev=G.gimPending.ev;G.gimPending=null;
+    if(ev.k==='cannon'){const b=aimCannon(ev.x0,ev.y0,ev.tx);ev=b?{k:'cannon',x0:ev.x0,y0:ev.y0,v:[[b.vx,b.vy],[Math.round(b.vx*.95),b.vy],[Math.round(b.vx*1.05),b.vy]]}:{k:'gclear'};}
+    return ev;}
   if(nn<(G.gimNext??3))return null;const al=G.tanks.filter(t=>t.alive);if(al.length<2)return null;G.gimNext=nn+5;const tg=al[Math.floor(R()*al.length)];
+  const later=(ev,warn)=>{G.gimPending={ev,at:nn+1};return Object.assign({k:'gwarn',of:ev.k},warn);};
   switch(T.type){
     case'islands':return{k:'twister',x:clamp(Math.round(tg.x+(R()*2-1)*280),80,W-80)};
     case'volcano':{const pk=[];for(let x=60;x<W-60;x+=20){const y=T.surfaceY(x);if(y>0&&(pk.length<1||Math.abs(pk[pk.length-1][0]-x)>0))pk.push([x,y]);}
       pk.sort((a,b)=>a[1]-b[1]);const tops=[];for(const q of pk){if(tops.every(t=>Math.abs(t[0]-q[0])>320))tops.push(q);if(tops.length>=3)break;}
-      const [vx0,vy0]=tops[Math.floor(R()*tops.length)];const v=[];for(let k=0;k<8;k++)v.push([Math.round((R()*2-1)*360),Math.round(-(560+R()*320))]);return{k:'erupt',x:vx0,y:vy0-14,v};}
+      const [vx0,vy0]=tops[Math.floor(R()*tops.length)];const v=[];for(let k=0;k<8;k++)v.push([Math.round((R()*2-1)*360),Math.round(-(560+R()*320))]);return later({k:'erupt',x:vx0,y:vy0-14,v},{xs:[vx0],r:60});}
     case'canyon':G.floodPending={add:72,at:nn+1};return{k:'floodwarn'};
-    case'fortress':{const side=tg.x>W/2?0:1,x0=side?W-24:24,y0=150,b=aimCannon(x0,y0,tg.x);if(!b)return null;return{k:'cannon',x0,y0,v:[[b.vx,b.vy],[Math.round(b.vx*.95),b.vy],[Math.round(b.vx*1.05),b.vy]]};}
-    case'factory':{const ids=[tg.i];const o=al.filter(t=>t!==tg);if(o.length&&R()<.6)ids.push(o[Math.floor(R()*o.length)].i);return{k:'steam',ids,d:ids.map(()=>R()<.5?-1:1)};}
-    case'downtown':{const dir=R()<.5?1:-1;return{k:'raid',x0:Math.round(clamp(tg.x-dir*230,40,W-40)),dir,n:9};}
+    case'fortress':{const side=tg.x>W/2?0:1,x0=side?W-24:24,tx=Math.round(tg.x);return later({k:'cannon',x0,y0:150,tx},{xs:[tx],r:70});}
+    case'factory':{const vs=[tg];const o=al.filter(t=>t!==tg);if(o.length&&R()<.6)vs.push(o[Math.floor(R()*o.length)]);const xs=vs.map(t=>Math.round(t.x));return later({k:'steam',xs,d:xs.map(()=>R()<.5?-1:1)},{xs,r:46});}
+    case'downtown':{const dir=R()<.5?1:-1,x0=Math.round(clamp(tg.x-dir*230,40,W-40)),n=9,xs=[];for(let k=0;k<n;k++)xs.push(Math.round(x0+dir*k*55+dir*30));return later({k:'raid',x0,dir,n},{xs,r:40});}
     case'candy':{for(let k=0;k<3;k++){const c=spawnCrate(R);if(c){c.type=0;announceCrate(c);}}return{k:'candy'};}}
   return null;}
 function aimCannon(x0,y0,tx){const e=env(),dir=tx>x0?1:-1;let best=null;
@@ -1216,23 +1220,31 @@ function applyMapEvent(ev,w){const T=G.terrain;
     case'twister':{G.fields=G.fields||[];const x=clamp(num(ev.x)|0,40,W-40),y=T.surfaceY(x)>0?T.surfaceY(x):T.liquidY;G.fields.push({k:'tornado',x,y,w:70,own:-1,left:5,ph:(x*.013)%6});
       showBanner('🌪 突風！','#cfeaff','竜巻が発生した。近くを通る弾が吸い込まれる',2);sfx.noise({dur:1.6,vol:.08,ft:'bandpass',f:500,q:.7,wet:.4});
       cam.mode='point';cam.obj=null;cam.px=x;cam.py=y-250;cam.tz=Math.max(minZoom(),.55);G.state='settling';G.settle=-.6;G.afterMeteor={w};return;}
-    case'erupt':{const x=num(ev.x),y=num(ev.y);showBanner('🌋 噴火！','#ff7a3c','溶岩弾が降ってくる',1.8);G.shake=Math.max(G.shake,22);G.flash=Math.max(G.flash,.35);
+    case'erupt':{G.gimWarn=null;const x=num(ev.x),y=num(ev.y);showBanner('🌋 噴火！','#ff7a3c','溶岩弾が降ってくる',1.8);G.shake=Math.max(G.shake,22);G.flash=Math.max(G.flash,.35);
       for(let k=0;k<40;k++)G.particles.push({type:'smoke',x:x+rand(-20,20),y,vx:rand(-60,60),vy:rand(-260,-120),life:0,max:1.8,size:14+Math.random()*12,trail:false});
       for(let k=0;k<30;k++)G.particles.push({type:'spark',x,y,vx:rand(-200,200),vy:rand(-500,-150),life:0,max:.8});
       sfx.noise({dur:1.6,vol:.16,ft:'lowpass',f:300,brown:true});
       startEventShots((ev.v||[]).slice(0,12).map(q=>newShell({x,y,vx:num(q[0]),vy:num(q[1]),gm:1,wm:.3,st:0,shot:GIM_SHOTS.lava,owner:null,mult:1})),w,x,y-200);return;}
-    case'cannon':{const x0=num(ev.x0),y0=num(ev.y0);showBanner('🏰 砦の大砲が火を噴いた！','#ffd27a','',1.6);sfx.tone({f:70,f2:30,type:'sawtooth',dur:.6,vol:.12});G.shake=Math.max(G.shake,10);
+    case'cannon':{G.gimWarn=null;const x0=num(ev.x0),y0=num(ev.y0);showBanner('🏰 砦の大砲が火を噴いた！','#ffd27a','',1.6);sfx.tone({f:70,f2:30,type:'sawtooth',dur:.6,vol:.12});G.shake=Math.max(G.shake,10);
       startEventShots((ev.v||[]).slice(0,5).map((q,k)=>newShell({x:x0,y:y0-k*6,vx:num(q[0]),vy:num(q[1]),gm:1,wm:0,st:0,shot:GIM_SHOTS.cannon,owner:null,mult:1})),w,x0,y0);cam.mode='follow';cam.obj=G.projectiles[0];return;}
-    case'raid':{const x0=num(ev.x0),dir=ev.dir===-1?-1:1,n=clamp(num(ev.n,9)|0,1,14);showBanner('✈ 空襲警報！','#ff8a6a','爆撃機が飛来した',1.8);
+    case'raid':{G.gimWarn=null;const x0=num(ev.x0),dir=ev.dir===-1?-1:1,n=clamp(num(ev.n,9)|0,1,14);showBanner('✈ 空襲警報！','#ff8a6a','爆撃機が飛来した',1.8);
       G.plane={x0:x0-dir*500,dir,born:G.time};sfx.tone({f:180,f2:160,type:'sawtooth',dur:2.5,vol:.04});
       const sh=[];for(let k=0;k<n;k++)sh.push(newShell({x:x0+dir*k*55,y:-120-k*34,vx:dir*60,vy:140,gm:1,wm:.2,st:0,shot:GIM_SHOTS.raid,owner:null,mult:1,bomb:1}));startEventShots(sh,w,x0+dir*n*27,T.surfaceY(Math.round(clamp(x0,0,W-1)))-150);return;}
-    case'steam':{showBanner('♨ 蒸気噴出！','#e8f4ff','足元から蒸気が噴き出した',1.6);(ev.ids||[]).forEach((i,k)=>{const t=G.tanks[i];if(!t||!t.alive)return;const d=(ev.d||[])[k]===-1?-1:1;
+    case'steam':{G.gimWarn=null;showBanner('♨ 蒸気噴出！','#e8f4ff','予告地点から蒸気が噴き出した',1.6);
+      (ev.xs||[]).slice(0,4).forEach((vx,k)=>{vx=num(vx);const gy=T.surfaceY(Math.round(clamp(vx,0,W-1)));for(let m=0;m<40;m++)G.particles.push({type:'smoke',x:vx+rand(-18,18),y:gy>0?gy:T.liquidY,vx:rand(-30,30),vy:rand(-560,-260),life:0,max:1.3,size:10+Math.random()*10,trail:false});
+        for(const t of G.tanks){if(!t.alive||Math.abs(t.x-vx)>46)continue;const d=(ev.d||[])[k]===-1?-1:1;
         for(let m=0;m<36;m++)G.particles.push({type:'smoke',x:t.x+rand(-14,14),y:t.y,vx:rand(-30,30),vy:rand(-520,-260),life:0,max:1.2,size:10+Math.random()*10,trail:false});
-        applyDamage(t,8,null);t.knock=true;t.falling=true;t.kvx=d*90;t.kvy=T_solidAbove(t)?-60:-600;t.kacc=0;t.fallFrom=t.y;t.spin=0;t.spinV=d*4;});
+        applyDamage(t,10,null);t.knock=true;t.falling=true;t.kvx=d*90;t.kvy=T_solidAbove(t)?-60:-620;t.kacc=0;t.fallFrom=t.y;t.spin=0;t.spinV=d*4;}});
       sfx.noise({dur:1.2,vol:.12,ft:'highpass',f:1500,wet:.3});G.state='settling';G.settle=0;G.afterMeteor={w};return;}
     case'floodwarn':showBanner('🌊 鉄砲水警報','#7fc8ff','次のターンから水位が上がる！高い場所へ',2.2);sfx.tone({f:660,f2:520,type:'square',dur:.25,vol:.05});sfx.tone({f:660,f2:520,type:'square',dur:.25,vol:.05,delay:.35});break;
     case'flood':G.flood=G.flood||{add:num(ev.add,72),until:1e9};showBanner('🌊 鉄砲水！','#7fc8ff','水位が上がった（3ターン続く）',1.8);sfx.noise({dur:2,vol:.1,ft:'lowpass',f:700,brown:true});break;
     case'ebb':showBanner('🌊 水が引いた','#7fc8ff','',1.4);break;
+    case'gwarn':{const xs=Array.isArray(ev.xs)?ev.xs.slice(0,12).map(v=>clamp(num(v)|0,0,W)):[];G.gimWarn={of:String(ev.of||''),xs,r:clamp(num(ev.r,50),10,120)};
+      const M={erupt:['🌋 噴火の兆候','火山がくすぶっている…次のターンに噴火！'],cannon:['🏰 砲撃予告','砦の大砲が狙いを定めた。次のターンに赤い地点へ着弾！'],steam:['♨ 蒸気注意','足元がゴロゴロ鳴っている。次のターンに赤い地点から蒸気が噴く！'],raid:['✈ 空襲予告','爆撃機が接近中。次のターンに赤い線に沿って爆撃！']}[G.gimWarn.of]||['⚠ 警告',''];
+      showBanner(M[0],'#ff9a6a',M[1],2.2);sfx.tone({f:740,f2:560,type:'square',dur:.2,vol:.05});sfx.tone({f:740,f2:560,type:'square',dur:.2,vol:.05,delay:.3});
+      if(xs.length){const x0=Math.min(...xs),x1=Math.max(...xs);cam.mode='point';cam.obj=null;cam.px=(x0+x1)/2;cam.py=Math.max(150,(T.surfaceY(Math.round((x0+x1)/2))||H/2)-120);cam.tz=clamp(Math.min(SW/(x1-x0+700),SH/600),minZoom(),.9);}
+      G.state='settling';G.settle=-1.4;G.afterMeteor={w};return;}
+    case'gclear':G.gimWarn=null;break;
     case'candy':showBanner('🍬 お菓子の差し入れ！','#ffb3d9','回復物資がたくさん降ってきた',1.8);break;}
   G.state='settling';G.settle=-.9;G.afterMeteor={w};} // let the banner be read before the turn starts
 function drawPlane(c){const p=G.plane;if(!p)return;const age=G.time-p.born;if(age>5){G.plane=null;return;}const x=p.x0+p.dir*age*420,y=-60;
@@ -1311,6 +1323,7 @@ function exposureAt(x,y,enemies){let e=0,ws=0;const T=G.terrain;
 function spotRisk(t,x,y,enemies,D){let r=exposureAt(x,y,enemies)*D.safety;
   for(const h of t.threats)if(G.turnCount-h.turn<=G.tanks.length*2){const d=Math.hypot(x-h.x,y-h.y);if(d<85)r+=(85-d)/85*D.safety*.8;} // enemies already have this spot dialled in
   if(t.firedFrom&&Math.abs(x-t.firedFrom.x)<20)r+=D.safety*.15;
+  if(G.gimWarn)for(const gx of G.gimWarn.xs){const d=Math.abs(x-gx),rr=G.gimWarn.r+TANK_R+20;if(d<rr)r+=30+(rr-d)*.5;}
   if(G.meteorWarn)for(const mx of G.meteorWarn.xs){const d=Math.abs(x-mx),mr=meteorR()+TANK_R+12;if(d<mr)r+=40+(mr-d)+meteorShot(G.meteorWarn.lv).dmg*.5;}
   const T=G.terrain,ly=(T.liquidY0??T.liquidY)-(G.flood?G.flood.add:G.floodPending?G.floodPending.add:0);if(T.liquid!=='clouds'&&ly-y<70)r+=8+(ly-y<10?40:0);
   for(let dx=-24;dx<=24;dx+=8){const sy=T.surfaceY(x+dx);if(sy<0||sy>T.liquidY-10){r+=3;break;}} // standing at a ledge
@@ -1463,7 +1476,7 @@ function setupMatch(seed,type,pl,diff,weather){
   G.terrain=new Terrain(seed,type);
   G.team=pl.length>=2&&pl.every(p=>p.tm===0||p.tm===1)&&new Set(pl.map(p=>p.tm)).size===2;G.teamLast=[-1,-1];
   const tcols=G.team?teamColors(pl.map(p=>p.tm)):null;
-  G.tanks=[];G.deathOrder=[];G.projectiles=[];G.particles=[];G.texts=[];G.turnCount=0;G.round=0;G.roundSeen=new Set();G.roundFull=false;G.meteorWarn=null;G.meteorNext=4;G.cutin=null;G.hold=0;G.fields=[];G.beams=[];G.chain=[];G.waves=[];G.flood=null;G.floodPending=null;G.gimNext=3;G.plane=null;G.afterMeteor=null;G.afterPreview=null;G.wind=0;G.cpu=null;G.crates=[];G.crateId=0;G.locks={};
+  G.tanks=[];G.deathOrder=[];G.projectiles=[];G.particles=[];G.texts=[];G.turnCount=0;G.round=0;G.roundSeen=new Set();G.roundFull=false;G.meteorWarn=null;G.meteorNext=4;G.cutin=null;G.hold=0;G.fields=[];G.beams=[];G.chain=[];G.waves=[];G.flood=null;G.floodPending=null;G.gimNext=3;G.plane=null;G.gimPending=null;G.gimWarn=null;G.afterMeteor=null;G.afterPreview=null;G.wind=0;G.cpu=null;G.crates=[];G.crateId=0;G.locks={};
   const rng=mulberry32(seed^0x5bd1e995),n=pl.length,slots=[...Array(n).keys()],placed=[];
   for(let i=n-1;i>0;i--){const j=Math.floor(rng()*(i+1));[slots[i],slots[j]]=[slots[j],slots[i]];}
   pl.forEach((p,i)=>{const sp=G.terrain.findSpawn((slots[i]+.5)*W/n+(rng()-.5)*W/n*.3,placed);placed.push(sp.x);
@@ -1910,6 +1923,16 @@ function drawFields(c){const T=G.time;
     for(let k=0;k<14;k++){const h=((T*90+k*67)%700),y=gy-h,wd=16+Math.min(130,h*.12),a=T*5+k*1.7,sw=Math.sin(T*2.6+y*.011+f.ph)*(6+h*.025);c.fillStyle=k%3?'rgba(120,95,70,.8)':'rgba(230,240,255,.8)';c.beginPath();c.arc(f.x+sw+Math.cos(a)*wd,y+Math.sin(a)*wd*.16,2+(k%3),0,Math.PI*2);c.fill();}
     c.font='800 15px system-ui';c.textAlign='center';c.fillStyle='rgba(255,255,255,.9)';c.strokeStyle='rgba(0,0,0,.5)';c.lineWidth=3;const lb=`🌪 あと${Math.ceil(f.left)}ターン`;c.strokeText(lb,f.x,gy-260);c.fillText(lb,f.x,gy-260);
     c.restore();}}
+function drawGimWarn(c){const w=G.gimWarn,T=G.time,pu=.55+.45*Math.sin(T*7),tr=G.terrain;
+  const lbl={erupt:'噴火注意',cannon:'砲撃予告',steam:'蒸気注意',raid:'爆撃予告'}[w.of]||'注意';
+  if(w.of==='raid'&&w.xs.length>1){c.save();c.strokeStyle=`rgba(255,80,60,${.5+.3*pu})`;c.lineWidth=3;c.setLineDash([14,10]);c.lineDashOffset=-T*40;c.beginPath();c.moveTo(w.xs[0],60);c.lineTo(w.xs[w.xs.length-1],60);c.stroke();c.restore();}
+  w.xs.forEach((x,xi)=>{let gy=tr.surfaceY(Math.round(clamp(x,0,W-1)));if(gy<0)gy=tr.liquidY;const R=w.r;c.save();const showLbl=w.of!=='raid'||xi===Math.floor(w.xs.length/2);
+    if(w.of==='erupt'){if(Math.random()<.25)G.particles.push({type:'smoke',x:x+rand(-20,20),y:gy-10,vx:rand(-10,10),vy:-40,life:0,max:2,size:14,trail:false});
+      c.fillStyle=`rgba(255,90,30,${.25+.2*pu})`;c.beginPath();c.ellipse(x,gy,R,R*.3,0,0,Math.PI*2);c.fill();}
+    else{const g=c.createLinearGradient(0,gy-420,0,gy);g.addColorStop(0,'rgba(255,60,40,0)');g.addColorStop(1,`rgba(255,60,40,${.16*pu+.1})`);c.fillStyle=g;c.fillRect(x-R*.5,gy-420,R,420);
+      c.strokeStyle=`rgba(255,90,70,${.6+.4*pu})`;c.lineWidth=2.6;c.setLineDash([7,5]);c.lineDashOffset=-T*24;c.beginPath();c.moveTo(x-R,gy);c.lineTo(x+R,gy);c.stroke();c.setLineDash([]);
+      if(w.of==='cannon'){c.lineWidth=2;c.beginPath();c.arc(x,gy-20,22+pu*4,0,Math.PI*2);c.moveTo(x-32,gy-20);c.lineTo(x+32,gy-20);c.moveTo(x,gy-52);c.lineTo(x,gy+12);c.stroke();}}
+    c.font='900 15px system-ui';c.textAlign='center';c.lineWidth=3;c.strokeStyle='rgba(90,0,0,.85)';const by=gy-62-Math.sin(T*5)*4;if(showLbl){c.strokeText('⚠ '+lbl,x,by);c.fillStyle='#ff6a4a';c.fillText('⚠ '+lbl,x,by);}c.restore();});}
 function drawMeteorWarn(c){const T=G.time,pu=.55+.45*Math.sin(T*7);
   for(const x of G.meteorWarn.xs){const{cy,pts}=warnSurface(x);const R=meteorR()+12;
     c.save();{const hw=R*.75,inb=pts.filter(q=>Math.abs(q[0]-x)<=hw+.1);
@@ -1941,6 +1964,7 @@ function drawWorld(c){
   if(ex>sx&&ey>sy)c.drawImage(tr.canvas,sx,sy,ex-sx,ey-sy,sx,sy,ex-sx,ey-sy);
   for(const cr of G.crates)drawCrate(c,cr);
   if(G.meteorWarn)drawMeteorWarn(c);
+  if(G.gimWarn)drawGimWarn(c);
   const cur=current();
   if(G.state==='aim'&&cur&&cur.alive&&!cur.isCPU&&isLocal(cur)){
     if(cur.lastTrail&&cur.lastTrail.length>1){c.save();c.setLineDash([3,7]);c.strokeStyle='rgba(255,255,255,.4)';c.lineWidth=2;c.beginPath();cur.lastTrail.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke();c.restore();}
