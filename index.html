@@ -447,7 +447,7 @@ Object.assign(CHARS[3].shots[1],{size:5,r:18,direct:30,ammo:6,pierce:360,tunnel:
  Object.assign(S(4),{name:'絨毯爆撃',air:14,airGap:48,sub:{r:46,dmg:24,look:'airbomb',size:8},desc:'信号弾の周りに14発の大型爆弾が降り注ぎ、一帯を更地にする'});
  Object.assign(S(5),{name:'爆裂ピンボール',bounces:8,elast:.92,boomFull:1,tankBounce:1,r:64,dmg:34,size:19,desc:'巨大な鉄球が8回跳ね回り、跳ねるたびに大爆発。戦車に当たっても止まらず跳ね返る'});
  Object.assign(S(6),{name:'大竜巻',r:114,dmg:30,push:160,tornado:1,desc:'爆発範囲2倍。縦一直線の竜巻が2ターン残り、近くを通る弾を吸い込んで曲げる'});
- Object.assign(S(7),{name:'要塞化',heal:50,shield:1,reflect:1,instant:1,dome:1,od:2,desc:'体力50回復＋被ダメ半減＆反射＋自機を囲む防壁＋2発分、透過する3連装砲で反撃。ターンは終わらない'});
+ Object.assign(S(7),{name:'要塞化',heal:25,shield:1,reflect:1,instant:1,dome:1,od:2,desc:'体力25回復＋被ダメ半減＆反射＋自機を囲む防壁＋2発分、透過する3連装砲で反撃。ターンは終わらない'});
  for(const ch of CHARS)ch.shots[2].ss=1;
  Object.assign(CHARS[1].shots[1],{name:'反射シールド',instant:1,reflect:1,desc:'次の番まで被ダメ半減＋受けたダメージの6割を撃った相手に返す。使ってもターンは終わらない'});}
 function bbSub(sh){return sh.boomFull?{r:46,dmg:20}:{r:Math.round(sh.r*.7),dmg:Math.round(sh.dmg*.6)};}
