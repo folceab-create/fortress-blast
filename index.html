@@ -434,7 +434,7 @@ const CHARS=[
 // easier aiming: ordinary shots are drawn about twice as big, get a slightly larger hit box and a wider blast; shots with 45+ damage stay as they are
 for(const ch of CHARS)for(const s0 of ch.shots)for(const q of[s0,s0.sub].filter(Boolean)){if(q.warp){q.size=6;continue;}if(q.heal||q.shield||(q.dmg||0)>=45)continue;q.size=Math.min(9.5,(q.size||4.5)*1.8);if(q.r&&!q.shape)q.r=Math.round(q.r*1.3);}
 CHARS[2].shots[0].size=11; // the drill bit is big
-{const M=CHARS.find(c=>c.id==='missile'),Gv=CHARS.find(c=>c.id==='grav');Object.assign(M.shots[0],{size:7,r:36});Object.assign(M.shots[1],{size:4.5,r:24,spread:1.8,home:3.2,homeR:210});M.shots[2].size=13;
+{const M=CHARS.find(c=>c.id==='missile'),Gv=CHARS.find(c=>c.id==='grav');Object.assign(M.shots[0],{size:7,r:36,home:2.4,homeR:340});Object.assign(M.shots[1],{size:4.5,r:24,spread:1.8,home:1.4,homeR:290});Object.assign(M.shots[2],{size:13,home:1.9,homeR:780});
  Object.assign(Gv.shots[0],{size:7});Object.assign(Gv.shots[1],{size:7});Object.assign(Gv.shots[2],{size:11,r:40});}
 Object.assign(CHARS[3].shots[0],{size:5,r:22,direct:24,powerDmg:1,desc:'小さく速い弾。パワーが強いほど威力アップ（最大1.6倍）。直撃すると＋24ダメージ'});
 Object.assign(CHARS[3].shots[1],{size:5,r:18,direct:30,ammo:6,pierce:360,tunnel:7,desc:'高速弾と同じ弾道で地形を深く貫き、細いトンネルを掘る。開けた穴は高速弾が通り抜けられる。直撃すると＋30ダメージ'});
@@ -780,8 +780,11 @@ function env(){const w=WEATHERS[G.weather];return{g:BASE_G*w.gMul,wind:G.wind*WI
 function stepBall(p,e,dt){if(p.st){p.x+=p.vx*dt;p.y+=p.vy*dt;return;}p.vx+=(e.wind*p.wm-e.drag*p.vx)*dt;p.vy+=(e.g*p.gm-e.drag*p.vy)*dt;
   if(p.hm&&p.owner&&(p.ht=(p.ht||0)+dt)>.25){let tg=null,bd=p.hr;for(const o of G.tanks){if(!o.alive||!foe(p.owner,o))continue;const d=Math.hypot(o.x-p.x,o.y-HC-p.y);if(d<bd){bd=d;tg=o;}}
     if(tg){const sp=Math.hypot(p.vx,p.vy)||1,cur=Math.atan2(p.vy,p.vx),want=Math.atan2(tg.y-HC-p.y,tg.x-p.x);let df=want-cur;while(df>Math.PI)df-=Math.PI*2;while(df<-Math.PI)df+=Math.PI*2;
-      const turn=clamp(df,-p.hm*dt,p.hm*dt)*(1-.5*bd/p.hr),na=cur+turn,ns=Math.max(sp,380);p.vx=Math.cos(na)*ns;p.vy=Math.sin(na)*ns;p.vy-=(e.g*p.gm)*dt*.85;}} /* missiles steer toward a nearby enemy and fight gravity while locked */
-  if(G.fields&&G.fields.length)for(const f of G.fields){if(f.k==='well'){const dx=f.x-p.x,dy=f.y-p.y,d=Math.hypot(dx,dy),R=f.w*3;if(d<R&&d>4){const k=1-d/R;p.vx+=dx/d*2100*k*dt;p.vy+=dy/d*2100*k*dt;p.vx*=1-.4*k*dt;p.vy*=1-.4*k*dt;}continue;}const dx=f.x-p.x,ax=Math.abs(dx),R=f.w*3.2;if(ax<R&&p.y<(f.y??1e9)+30){const k=1-ax/R;p.vx+=Math.sign(dx)*1700*k*dt;p.vx*=1-.55*k*dt;p.vy-=230*k*dt;}} /* tornado: pull in and lift */
+      const turn=clamp(df,-p.hm*dt,p.hm*dt)*(1-.5*bd/p.hr),na=cur+turn,ns=Math.max(sp,340);p.vx=Math.cos(na)*ns;p.vy=Math.sin(na)*ns;p.vy-=(e.g*p.gm)*dt*.35;}} /* missiles steer toward a nearby enemy and fight gravity while locked */
+  if(G.fields&&G.fields.length)for(const f of G.fields){if(f.k==='well'){const dx=f.x-p.x,dy=f.y-p.y,d=Math.hypot(dx,dy),R=f.w*3;if(d<R&&d>4){const k=1-d/R;p.vx+=dx/d*2100*k*dt;p.vy+=dy/d*2100*k*dt;p.vx*=1-.4*k*dt;p.vy*=1-.4*k*dt;}continue;}const dx=f.x-p.x,ax=Math.abs(dx),R=f.w*3.2,fy=f.y??H;if(ax<R&&p.y<fy+30&&p.y>fy-900){const k=1-ax/R;p.vx+=Math.sign(dx)*2600*k*dt;p.vx*=1-.4*k*dt;p.vy-=230*k*dt;
+      if(ax<f.w){const ck=1-ax/f.w,hi=clamp((fy-p.y)/900,0,1);p.tin=(p.tin||0)+dt;const held=p.tin;
+        p.vx*=1-2.6*ck*Math.max(0,1-held)*dt;if(p.vy>-480&&held<1)p.vy-=560*ck*(1-hi)*dt;
+        const sg=p.fling||(p.fling=Math.sign(Math.sin(p.y*.011+f.ph*3))||1);p.vx+=sg*2300*ck*(1+held*2.2)*dt;}}} /* tornado: pull in and lift */
   p.x+=p.vx*dt;p.y+=p.vy*dt;}
 function launch(sx,sy,a,pw,shot){const r=a*RAD,c=Math.cos(r),s=Math.sin(r),v=shot.rail?VMAX*2.6:pw/100*VMAX*(shot.speed||1);return{x:sx+c*MZ,y:sy-PIV-s*MZ,vx:c*v,vy:-s*v,gm:shot.gMul||1,wm:shot.windMul===undefined?1:shot.windMul,st:shot.straight?1:0,hm:shot.home||0,hr:shot.homeR||0,ht:0};}
 function outOfWorld(p){return p.x<-300||p.x>W+300||p.y>H+80||p.y<-4000;}
