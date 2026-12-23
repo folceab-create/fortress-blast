@@ -541,7 +541,7 @@ CHARS[2].shots[0].size=11; // the drill bit is big
 {const M=CHARS.find(c=>c.id==='missile'),Gv=CHARS.find(c=>c.id==='grav');Object.assign(M.shots[0],{size:7,r:36,home:1.85,homeR:290});Object.assign(M.shots[1],{size:4.5,r:24,spread:1.8,home:1.05,homeR:240});Object.assign(M.shots[2],{size:13,home:1.45,homeR:640});
  Object.assign(Gv.shots[0],{size:7,wob:1});Object.assign(Gv.shots[1],{size:7,wob:1.1});Object.assign(Gv.shots[2],{size:11,r:40,wob:.6});}
 Object.assign(CHARS[3].shots[0],{size:5,r:22,direct:24,powerDmg:1,desc:'小さく速い弾。パワーが強いほど威力アップ（最大1.6倍）。直撃すると＋24ダメージ'});
-Object.assign(CHARS[3].shots[1],{size:5,r:18,dmg:26,direct:12,ammo:6,pierce:360,tunnel:7,desc:'高速弾と同じ弾道で地形を深く貫き、細いトンネルを掘る（威力は控えめ）。開けた穴を高速弾が通り抜けてとどめを刺す。直撃すると＋12ダメージ'});
+Object.assign(CHARS[3].shots[1],{size:5,r:18,dmg:26,direct:12,ammo:6,pierce:180,tunnel:7,desc:'高速弾と同じ弾道で地形を貫き、細いトンネルを掘る（威力は控えめ）。開けた穴を高速弾が通り抜けてとどめを刺す。直撃すると＋12ダメージ'});
 // ---- SS overhaul: every special is big and flashy; defensive moves don't end the turn ----
 {const S=ci=>CHARS[ci].shots[2];
  Object.assign(S(0),{name:'ギガ砲弾',r:130,dmg:62,size:11,after:3,desc:'山ごと消し飛ぶ超巨大爆発。そこから左右へ外側に向かって爆発が6連鎖する'});
@@ -561,7 +561,7 @@ Object.assign(CHARS[3].shots[1],{size:5,r:18,dmg:26,direct:12,ammo:6,pierce:360,
  Object.assign(P[2],{inferno:1,r:80,desc:'着弾点が火山のように大噴火。真上と四方八方へ72個の火の海を噴き上げ、一帯を火の海に変える。半径300の戦車は炎上する'});
  const B=(id,o)=>Object.assign(CHARS.find(c=>c.id===id).shots[1],o);
  B('guard',{dmg:22,direct:5,ammo:4,desc:'3発を扇状に同時発射。1発ごとに直撃＋5。近い敵には3発まとめて当たって大ダメージ'});
- B('sniper',{direct:18,ap:1,desc:'高速弾と同じ弾道で地形を深く貫き、細いトンネルを掘る。開けた穴を高速弾が通り抜けてとどめを刺す。直撃＋18はシールドを無視する'});
+ B('sniper',{direct:18,ap:1,desc:'高速弾と同じ弾道で地形を貫き、細いトンネルを掘る。開けた穴を高速弾が通り抜けてとどめを刺す。直撃＋18はシールドを無視する'});
  B('bomber',{cluster:7,sub:{r:30,dmg:19,look:'bomblet',size:8},desc:'着弾すると7つの子爆弾に分裂し、周りに降り注ぐ。固まった敵や、穴の中の敵に強い'});
  B('bouncer',{dmg:30,grow:.25,desc:'よく弾んで5回跳ねる。1回跳ねるたびに威力が25％ずつ上がる（最大2.25倍）。壁や地面に当ててから狙うと強い'});
  B('missile',{desc:'9発の小型ミサイル。追尾は弱いが、まとまって当たると誘導ミサイルを大きく超える'});
@@ -581,7 +581,7 @@ const chgMul=t=>1+Math.min(24,t.chg||0)/40;
  S('guard',{eat:{k:'dent',add:9,n:'装甲粉砕'},desc:'標準的な砲弾。装甲が壊れた敵には、破損1つにつき＋9ダメージ'},{dmg:18,direct:3,put:{k:'dent',max:3,pv:6},desc:'3発を扇状に同時発射。当たった数だけ敵の装甲を壊す（最大3）。次の通常弾やギガ砲弾が大ダメージになる'},{eat:{k:'dent',add:10,n:'装甲粉砕'}},'3連拡散で装甲を壊す → 通常弾で粉砕');
  S('turtle',null,null,null,'反射シールドで受けたダメージをためる → 次の砲弾が最大1.6倍');
  CHARS[1].shots[1].desc='次の番まで被ダメ半減＋受けたダメージの6割を撃った相手に返す。さらに受けた分だけ力をため、次に撃つ弾が最大1.6倍になる。使ってもターンは終わらない';
- S('mole',{eat:{k:'flip',add:13,n:'腹ドリル'},desc:'地中を掘り進んで爆発。近くで当てるほど強く、至近距離なら1.4倍、遠いと0.75倍。直撃＋10。ひっくり返った敵には腹に決まって＋13ダメージ'},{put:{k:'flip',max:1,pv:24},desc:'自分がドリルごと突っ込む近接技。山も掘り抜く（盛り土やバリケードの中では、掘れる距離が1/3になる）。敵に触れると連続ドリルから突き上げ、近くから当てるほどヒット数が増える（3〜7回）。パワーで突進距離が決まり、外してもその場所へ移動できる'},{eat:{k:'flip',add:18,n:'腹ドリル'},desc:'超長距離のドリル突進。山も掘り抜いて敵をつかみ、空高く運んで真っ逆さまに地面へ叩き込む。落下点の周りも巻き込む。外しても突進先で爆発する'},'ドリルダッシュでひっくり返す → 目の前からドリルブローを腹に');
+ S('mole',{eat:{k:'flip',add:13,n:'腹ドリル'},desc:'地中を掘り進んで爆発。近くで当てるほど強く、至近距離なら1.4倍、遠いと0.75倍。直撃＋10。ひっくり返った敵には腹に決まって＋13ダメージ'},{put:{k:'flip',max:1,pv:24},desc:'自分がドリルごと突っ込む近接技。山も掘り抜く（盛り土やバリケードの中では、進む速さも距離も1/6になる）。敵に触れると連続ドリルから突き上げ、近くから当てるほどヒット数が増える（3〜7回）。パワーで突進距離が決まり、外してもその場所へ移動できる'},{eat:{k:'flip',add:18,n:'腹ドリル'},desc:'超長距離のドリル突進。山も掘り抜いて敵をつかみ、空高く運んで真っ逆さまに地面へ叩き込む。落下点の周りも巻き込む。外しても突進先で爆発する'},'ドリルダッシュでひっくり返す → 目の前からドリルブローを腹に');
  S('sniper',{eat:{k:'crack',add:11,n:'急所'}},{direct:12,put:{k:'crack',max:2,pv:8},desc:'地形を貫いて細いトンネルを掘り、当たった敵の装甲にひびを入れる（最大2）。シールドを無視する。開けた穴を通す高速弾が急所に入る'},{eat:{k:'crack',add:14,n:'急所'}},'徹甲弾で穴を開け、ひびを入れる → 高速弾で急所');
  S('bomber',{desc:'大きな爆発。地面に残った不発弾を巻き込むと次々と誘爆する'},{desc:'7つの子爆弾に分裂。うち3つは不発弾として地面に残り（3ターン）、次の爆発に巻き込むと誘爆する'},null,'クラスターで不発弾をまく → 大玉でまとめて誘爆');
  S('bouncer',{bh:1,dmg:34,direct:4,eat:{k:'ball',add:8,n:'ナイスショット'},desc:'地形で2回跳ねる。マーキングした敵がいると、跳ねたあとその敵めがけて飛ぶ'},{dmg:28,direct:5,put:{k:'ball',max:1,pv:13},desc:'5回跳ね、跳ねるたびに威力＋25％。当てた敵をマーキングし、次のバウンド弾が跳ね返って追いかけるようになる'},{bh:2},'スーパーボールで印を付ける → バウンド弾が跳ねて狙い撃ち');
@@ -601,8 +601,8 @@ function comboFx(o,txt,col){addText(o.x,o.y-126,txt,`rgb(${col})`,30);G.shake=Ma
 function chillHit(o,force){if(o.shatT===G.turnCount&&!force)return;if(!force){if(o.chT===G.turnCount)return;o.chT=G.turnCount;}if(o.frozen>0)return;{o.frozen=2;addText(o.x,o.y-100,'⛸️ ツルツル！','#bfe8ff',22);for(let k=0;k<20;k++)PT({type:'glow',x:o.x+rand(-30,30),y:o.y-rand(0,50),vx:rand(-60,60),vy:rand(-80,20),max:.9,col:'#dff6ff'});}}
 // after a bounce the ball flies at the marked enemy (same maths in the CPU's simulation)
 function markAim(p,e,o0){let b=null,bd=950;for(const o of G.tanks){if(!o.alive||!foe(o0,o)||!mkL(o,'ball'))continue;const d=Math.hypot(o.x-p.x,o.y-HC-p.y);if(d<bd){bd=d;b=o;}}if(!b||bd<20)return false;const T=clamp(bd/620,.38,1.2),g=e.g*(p.gm||1);p.vx=(b.x-p.x)/T;p.vy=(b.y-HC-p.y)/T-.5*g*T;return true;}
-const WALLK=3,RAILWALL=240,NOSE=28; // piercing through built earth uses up 3x the distance; the rail beam (no limit of its own) gets 240px of wall
-function wallTell(p){if(p.wt1)return;p.wt1=1;addText(p.x,p.y-34,'🧱 貫通力 1/3','#ffd9a0',18);for(let k=0;k<10;k++)PT({type:'spark',x:p.x,y:p.y,vx:rand(-200,200),vy:rand(-240,60),max:.3});sfx.tone({f:240,f2:120,type:'square',dur:.12,vol:.08});}
+const WALLK=6,RAILWALL=120,NOSE=28; // piercing through built earth uses up 6x the distance; the rail beam (no limit of its own) gets 120px of wall
+function wallTell(p){if(p.wt1)return;p.wt1=1;addText(p.x,p.y-34,'🧱 貫通力 1/6','#ffd9a0',18);for(let k=0;k<10;k++)PT({type:'spark',x:p.x,y:p.y,vx:rand(-200,200),vy:rand(-240,60),max:.3});sfx.tone({f:240,f2:120,type:'square',dur:.12,vol:.08});}
 // the charge digs with its nose: how much digging range this step uses (0 = open air). Shared by the shell and the CPU's simulation
 function noseCost(p,dl){const v=Math.hypot(p.vx,p.vy)||1,x=p.x+p.vx/v*NOSE,y=p.y+p.vy/v*NOSE;return G.terrain.isSolid(x,y)?dl*(builtAt(x,y)?WALLK:1):0;}
 function builtAt(x,y){const T=G.terrain;x=Math.floor(x);y=Math.floor(y);if(x<0||x>=W||y<0||y>=H)return false;const i=y*W+x;return T.solid[i]===1&&T.built[i]===1;}
@@ -1272,7 +1272,7 @@ function simulateShot0(t,sx,sy,a,pw,e,shot){
     const px=p.x,py=p.y;stepBall(p,e,DT);tt+=DT;if(shot.passBuilt&&!p.amp&&builtAt(p.x,p.y))p.amp=1;if(p.swal&&shot.collapse)return{x:p.swx,y:p.swy};if(p.swal&&!tankHitAt(p.x,p.y,t,tt,self,pr)||outOfWorld(p))return null;{const ht=tankHitAt(p.x,p.y,t,shot.dash?0:tt,self,pr);
       if(ht&&shot.tankBounce&&bn>0){if(!(cd>0&&lt===ht)){const cx=ht.x,cy=ht.y-HC;let nx=p.x-cx,ny=p.y-cy;const l=Math.hypot(nx,ny)||1;nx/=l;ny/=l;const dot=p.vx*nx+p.vy*ny;if(dot<0){p.vx=(p.vx-2*dot*nx)*.88;p.vy=(p.vy-2*dot*ny)*.88;}const R=TANK_R+pr+1;p.x=cx+nx*R;p.y=cy+ny*R;bn--;lt=ht;cd=.18;(bb=bb||[]).push([p.x,p.y]);(th=th||[]).push(ht);}}
       else if(ht)return{x:p.x,y:p.y,bb,th,hit:1,ht,dug,tp,used:(shot.bounces||0)-bn,amp:p.amp,run:p.run};}
-    if(shot.dash){const dl=Math.hypot(p.x-px,p.y-py),nc=noseCost(p,dl);if((p.run+=dl)>=p.lim||nc&&(pc-=nc)<=0)return{x:p.x,y:p.y};dug+=nc;continue;}
+    if(shot.dash){const dl=Math.hypot(p.x-px,p.y-py),nc=noseCost(p,dl);p.run+=dl;if((p.used=(p.used||0)+Math.max(dl,nc))>=p.lim||nc&&(pc-=nc)<=0)return{x:p.x,y:p.y};dug+=nc;continue;}
     if(cd>0)cd-=DT;
     if(shot.apex&&p.vy>0){const pts=apexSim(t,p,e,false,shot);return pts.length?{x:pts.reduce((a,q)=>a+q[0],0)/pts.length,y:pts.reduce((a,q)=>a+q[1],0)/pts.length,bb:pts,apex:1}:null;}
     if(simSolid(shot,p.x,p.y,pc>0||shot.drill&&!dd?0:pr)){
@@ -1780,6 +1780,7 @@ function stepProjectile(p,e){
   if(p.rolling){p.rt+=DT;rollStep(p,G.terrain);p.spin=(p.spin||0)+DT*30;if(Math.random()<.7)G.particles.push({type:'spark',x:p.x,y:p.y-4,vx:rand(-120,120)-p.rdir*80,vy:rand(-160,-20),life:0,max:.3});
     const th=tankHitAt(p.x,p.y-6,p.owner,1,null,4);if(p.rt>=p.rnext&&!th){explodeShot(p.x,p.y,p.shot.sub,p.owner,p.mult);p.rnext+=.3;}
     if(th||p.rt>=1.5||outOfWorld(p)){p.rolling=false;if(th&&p.shot.direct){let dm=p.shot.direct*p.mult;if(th.shield)dm*=.5;applyDamage(th,Math.round(dm),p.owner);addText(th.x,th.y-96,'直撃！','#ff5a3c',22);}finishProjectile(p,!outOfWorld(p));}return;}
+  if(p.shot.dash&&noseCost(p,1)>1&&(p.gw=(p.gw||0)+1)%WALLK){if(p.gw%WALLK===1){const v=Math.hypot(p.vx,p.vy)||1,c=p.vx/v,q=p.vy/v;for(let k=0;k<2;k++)PT({type:'debris',x:p.x+c*30,y:p.y+q*30,vx:-c*rand(60,260)+rand(-120,120),vy:-q*rand(60,260)-rand(20,220),g:900,max:.8,size:2+Math.random()*4,color:'#96683c'});G.shake=Math.max(G.shake,6);if(p.gw%15===1)sfx.drill();}return;} // grinds through a wall at 1/WALLK of the speed, on the same path
   const px=p.x,py=p.y;stepBall(p,e,DT);if(p.shot.dash)dashCarry(p);if(p.shot.passBuilt&&!p.amp&&builtAt(p.x,p.y)){p.amp=1;p.mult*=1.45;addText(p.x,p.y-26,'増幅！','#9fd8ff',18);for(let k=0;k<12;k++)PT({type:'glow',x:p.x,y:p.y,vx:rand(-140,140),vy:rand(-140,140),max:.4,col:k%2?'#9fd8ff':'#ffd84f'});}
   if(p.swal&&p.shot.collapse){p.x=p.swx;p.y=p.swy;finishProjectile(p,true);return;}
   if(p.swal&&!tankHitAt(p.x,p.y,p.owner,p.t,null,shotPR(p.shot))){if(p.main)addText(p.swx,p.swy-46,'◉ 吸収','#d6b4ff',18);for(let k=0;k<22;k++){const a=k/22*6.283,r=60;PT({type:'glow',x:p.swx+Math.cos(a)*r,y:p.swy+Math.sin(a)*r,vx:-Math.cos(a)*r*3.4,vy:-Math.sin(a)*r*3.4,max:.28,col:k%2?'#c79aff':'#ffffff'});}PT({type:'ring',x:p.swx,y:p.swy,R:74,inv:1,max:.3,col:'200,150,255'});sfx.tone({f:700,f2:70,dur:.28,vol:.14,wet:.5});finishProjectile(p,false);return;}
@@ -1794,7 +1795,7 @@ function stepProjectile(p,e){
         p.bounces--;p.lastTank=ht;p.tankCd=.18;sfx.bounce();{let dm=18*p.mult;if(ht.shield)dm*=.5;applyDamage(ht,Math.round(dm),p.owner);}explodeShot(p.x,p.y,bbSub(p.shot),p.owner,p.mult);G.shake=Math.max(G.shake,10);
         for(let i=0;i<14;i++)G.particles.push({type:'spark',x:p.x,y:p.y,vx:rand(-260,260),vy:rand(-300,40),life:0,max:.4});}}
     else if(ht){p.hitT=ht;if(p.shot.direct){let dm=p.shot.direct*p.mult*(p.shot.grow?1+p.shot.grow*(p.shot.bounces-p.bounces):1);if(ht.shield&&!p.shot.ap)dm*=.5;applyDamage(ht,Math.round(dm),p.owner);addText(ht.x,ht.y-96,'直撃！','#ff5a3c',22);G.shake=Math.max(G.shake,8);}if(p.shot.apex){p.y-=30;apexBurst(p);finishProjectile(p,false);return;}finishProjectile(p,true);return;}}
-  if(p.shot.dash){const dl=Math.hypot(p.x-px,p.y-py),nc=noseCost(p,dl);if(nc>dl*1.5)wallTell(p);if((p.run+=dl)>=p.lim||nc&&(p.pierce-=nc)<=0){finishProjectile(p,true);return;}
+  if(p.shot.dash){const dl=Math.hypot(p.x-px,p.y-py),nc=noseCost(p,dl);if(nc>dl*1.5)wallTell(p);p.run+=dl;if((p.used=(p.used||0)+Math.max(dl,nc))>=p.lim||nc&&(p.pierce-=nc)<=0){finishProjectile(p,true);return;}
     G.terrain.carve(p.x,p.y,p.shot.bore,false);return;}
   if(p.tankCd>0)p.tankCd-=DT;
   if((p.shot.passBuilt?solidNearPB:solidNear)(p.x,p.y,p.pierce>0||p.shot.drill?0:pr)){
@@ -3566,7 +3567,7 @@ function inField(p){if(!G.fields)return false;for(const f of G.fields){if(f.k===
 function drawGuide(c){if(!G.settings.beginner||G.state!=='aim')return;const t=current();if(!t||!t.alive||t.isCPU||!isLocal(t)||t.falling)return;
   const wi=canUse(t,t.weapon)?t.weapon:0,sh=shotOf(t,wi);if(sh.instant||sh.heal)return;const pw=t.charging?Math.max(5,t.chargePower):(t.lastPower||50);
   const e=env(),p=Object.assign(launch(t.x,t.y,worldAngle(t),pw,sh),{owner:t}),pr=shotPR(sh),pts=[[p.x,p.y]];let cut=false;
-  for(let i=0;i<1600;i++){const gx=p.x,gy=p.y;stepBall(p,e,DT);if(outOfWorld(p)||sh.apex&&p.vy>0)break;if(sh.dash&&(p.run+=Math.hypot(p.x-gx,p.y-gy))>=p.lim){pts.push([p.x,p.y]);break;}if(inField(p)){cut=true;pts.push([p.x,p.y]);break;}
+  for(let i=0;i<1600;i++){const gx=p.x,gy=p.y;stepBall(p,e,DT);if(outOfWorld(p)||sh.apex&&p.vy>0)break;if(sh.dash&&(p.run+=Math.max(Math.hypot(p.x-gx,p.y-gy),noseCost(p,Math.hypot(p.x-gx,p.y-gy))))>=p.lim){pts.push([p.x,p.y]);break;}if(inField(p)){cut=true;pts.push([p.x,p.y]);break;}
     if(tankHitAt(p.x,p.y,t,(i+1)*DT,null,pr)||(sh.rail||sh.dash?false:solidNear(p.x,p.y,pr))){pts.push([p.x,p.y]);break;}if(i%3===0)pts.push([p.x,p.y]);}
   const show=cut?pts.length:Math.max(2,Math.floor(pts.length*.55));c.save();
   for(let i=1;i<show;i++){const a=1-i/show*.75;c.fillStyle=`rgba(255,245,180,${.85*a})`;c.beginPath();c.arc(pts[i][0],pts[i][1],i%4===0?3.2:2,0,Math.PI*2);c.fill();}
