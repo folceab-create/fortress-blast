@@ -163,10 +163,10 @@ button:active{transform:scale(.96)}
 #windVal{font-size:15px;font-weight:900;font-variant-numeric:tabular-nums;min-width:58px;text-align:center}
 #wInfo{position:absolute;left:0;right:0;bottom:calc(100% + 6px);margin:0;display:block;text-align:left;font:500 12px/1.5 system-ui,sans-serif;color:#e9eefc;background:rgba(16,18,36,.86);border:1px solid rgba(255,216,110,.45);border-radius:10px;padding:6px 26px 7px 10px;cursor:pointer;white-space:normal}
 #wInfo b{color:#ffd86e;font-size:13px;margin-right:8px}#wInfo em{font-style:normal;color:#aab6d6;font-size:11px;margin-right:8px;white-space:nowrap}#wInfo i{font-style:normal;display:block;color:#9dffc4;font-weight:700}#wInfo p{margin:1px 0 0}#wInfo::after{content:'▾';position:absolute;right:9px;top:5px;color:#ffd86e}
-#wInfo.fold p,#wInfo.fold i{display:none}#wInfo.fold::after{content:'▴'}#wInfo.fold{right:auto;width:max-content;max-width:100%}#panel.off #wInfo{display:none}
+#wInfo.fold p,#wInfo.fold i{display:none}#wInfo.fold::after{content:'▴'}#wInfo.fold{right:auto;width:max-content;max-width:100%}#wInfo u{text-decoration:none;display:inline-block;font-size:11px;font-weight:700;color:#ffc2b0;margin-right:8px}#wInfo.foe{border-color:rgba(255,130,100,.6)}
 body.compact #wInfo{left:4px;right:4px;font-size:11.5px;padding:5px 24px 6px 9px}
-#panel.off{opacity:.45}
-#panel.off button,#panel.off #gauge{pointer-events:none}
+#panel.off{background:rgba(16,18,36,.4)}#panel.off>*:not(#wInfo){opacity:.45}
+#panel.off button:not(#wInfo),#panel.off #gauge{pointer-events:none}
 .grp{display:flex;flex-direction:column;justify-content:center;gap:5px}
 .grp .row{display:flex;gap:4px}
 .hold{width:48px;height:40px;font-size:17px;touch-action:none}
@@ -1751,6 +1751,7 @@ function fire(t,power,remote,wa){
     if(!remote)for(const o of G.tanks)if(!o.knock&&!o.falling){o.x=Math.round(o.x);o.y=Math.round(o.y);} // whole pixels, exactly what the others receive
     if(!remote)netSend({fire:{n:NET.turnN,P:G.tanks.map(o=>[Math.round(o.x),Math.round(o.y)]),x:t.x,y:t.y,a:wa,p:power,w:wi,r:+t.rel.toFixed(2),f:t.facing,pk:t.picked.slice(),ts:Math.round(performance.now())}});}
   followWells();t.weapon=wi;t.lastPower=power;t.charging=false;t.chargePower=power;t.turnsTaken++;G.cpu=null;t.firedFrom={x:t.x,y:t.y};if(!shot.heal&&!shot.shield)t.recoil=1;
+  G.shotW={n:G.turnCount,t,i:wi,sh:shot,until:0};
   if(shot===OD_SHOT)t.od--;
   if(shot.tunnel)t.apLane={rel:t.rel,f:t.facing,pw:power,x:t.x,y:t.y,turn:G.turnCount};
   if(wi===1)t.ammo2=Math.max(0,t.ammo2-1);if(wi===2){t.ss=0;t.ssCd=3;ssCutIn(t,shot);}
@@ -1774,7 +1775,7 @@ function buildDome(t){const T=G.terrain,cx=t.x,cy=t.y-20,R=138;
   for(let i=0;i<30;i++){const a=Math.random()*Math.PI;G.particles.push({type:'debris',x:cx+Math.cos(a)*R,y:cy-Math.sin(a)*R,vx:rand(-60,60),vy:rand(-160,-40),g:700,life:0,max:.8,size:2+Math.random()*3,color:'#c69a62'});}}
 const OD_SHOT={name:'反撃3連装',look:'shell',r:30,dmg:26,count:3,spread:3.5,passBuilt:1,size:8};
 function shotOf(t,wi){return wi===0&&t.od>0&&t.ch.id==='eng'?OD_SHOT:t.ch.shots[wi];}
-function instantAct(t,wi,remote){const sh=t.ch.shots[wi];t.ia=t.ia||[];if(t.ia.includes(wi))return;t.ia.push(wi);
+function instantAct(t,wi,remote){const sh=t.ch.shots[wi];t.ia=t.ia||[];if(t.ia.includes(wi))return;t.ia.push(wi);G.shotW={n:G.turnCount,t,i:wi,sh,until:G.time+2.5};
   if(wi===1)t.ammo2=Math.max(0,t.ammo2-1);if(wi===2){t.ss=0;t.ssCd=3;ssCutIn(t,sh);G.hold=0;}
   if(sh.heal){const h=Math.min(sh.heal,t.maxHp-t.hp);t.hp+=h;addText(t.x,t.y-70,'+'+Math.round(h)+' 修理','#4ee06a',24);sparkle(t.x,t.y-10,'#7dffa0',30);}
   if(sh.shield){t.shield=1;t.reflect=sh.reflect?1:0;addText(t.x,t.y-(sh.heal?96:70),sh.reflect?'反射シールド展開！':'シールド展開！','#8fd3ff',22);sparkle(t.x,t.y-10,'#8fd3ff',30);
@@ -2239,7 +2240,7 @@ function updateCPU(t,dt){
     if(!r.done)return;c.gen=null;const plan=r.value;
     if(plan.move){c.phase='move';c.dir=plan.move;c.toX=plan.toX;c.stuck=0;t.facing=plan.move;}
     else if(plan.util!==undefined){t.weapon=plan.util;updateWeapons();c.plan={power:40};c.phase='charge';t.charging=true;t.chargePower=0;c.wait=.4;}
-    else{c.plan=plan;c.phase='aim';}}
+    else{c.plan=plan;c.phase='aim';t.weapon=canUse(t,plan.weapon)?plan.weapon:0;updateWeapons();}}
   else if(c.phase==='move'){const x0=t.x;t.facing=c.dir;moveTank(t,c.dir,dt);checkPickup(t);if(t.x===x0)c.stuck+=dt;else c.stuck=0;cam.mode='follow';cam.obj=t;
     if((c.dir>0?t.x>=c.toX:t.x<=c.toX)||t.fuel<=0||c.stuck>.4){c.phase='think';c.timer=.3;c.allowMove=false;}}
   else if(c.phase==='aim'){t.facing=c.plan.facing;const d=c.plan.rel-t.rel,sp=70*dt;
@@ -3570,7 +3571,7 @@ function buildWeapons(){
   G.wsig='';updateWeapons();
 }
 function updateWeapons(){
-  const t=current();if(!t)return;const sig=[t.ci,t.weapon,t.ammo2,Math.floor(t.ss),t.boost,t.shield,canControl(),t.od,t.ssCd,[0,1,2].map(i=>comboReady(t,i)?1:0).join('')].join();if(sig===G.wsig)return;G.wsig=sig;
+  const t=current();if(!t)return;const sig=[t.ci,t.weapon,t.ammo2,Math.floor(t.ss),t.boost,t.shield,canControl(),t.od,t.ssCd,wView(t).k,[0,1,2].map(i=>comboReady(t,i)?1:0).join('')].join();if(sig===G.wsig)return;G.wsig=sig;
   const bs=$('weapons').children;
   for(let i=0;i<bs.length;i++){bs[i].querySelector('.am').textContent=i===0&&t.od>0?'3連×'+t.od:i===0||G.training?'∞':i===1?(t.ch.shots[1].ammo?t.ammo2:''):(t.ssCd>0&&!G.training?'あと'+t.ssCd+'T':Math.floor(t.ss)+'%');bs[i].disabled=!canUse(t,i);bs[i].classList.toggle('on',t.weapon===i);bs[i].classList.toggle('combo',canControl()&&canUse(t,i)&&comboReady(t,i));
     if(i===2){bs[i].querySelector('.ssbar i').style.width=t.ss+'%';bs[i].classList.toggle('ready',t.ss>=100);}}
@@ -3578,9 +3579,13 @@ function updateWeapons(){
   $('charBadge').innerHTML=`<span class="ci">${t.ch.icon}</span><span><b>${esc(t.ch.name)}</b><small>${esc(t.ch.role)}・射角${t.ch.aMin}〜${t.ch.aMax}°</small></span>`+(t.boost?'<em title="次の1発が1.5倍">💥</em>':'')+(t.shield?'<em title="被ダメージ半減">🛡</em>':'');
 }
 let wFold=(()=>{try{const v=localStorage.getItem('fb_winfo');return v===null?null:v==='0';}catch(e){return null;}})();
-function weaponInfo(){const t=current(),el=$('wInfo');if(!t||!el)return;const s=shotOf(t,t.weapon),i=t.weapon,ready=canUse(t,i)&&comboReady(t,i),fold=wFold===null?document.body.classList.contains('land'):wFold;
+// what the description bar talks about: the shell in flight, else the weapon selected by whoever's turn it is
+function wView(t){const q=G.shotW;if(q&&q.t===t&&q.n===G.turnCount&&(G.state!=='aim'||G.time<q.until))return{i:q.i,s:q.sh,k:'f'+q.i,fired:1};
+  if(t.isCPU&&(G.state!=='aim'||G.cpu&&(G.cpu.phase==='think'||G.cpu.phase==='move')))return{i:t.weapon,s:shotOf(t,t.weapon),k:'t',think:1};return{i:t.weapon,s:shotOf(t,t.weapon),k:'s'+t.weapon};}
+function weaponInfo(){const t=current(),el=$('wInfo');if(!t||!el)return;const v=wView(t),s=v.s,i=v.i,foe=t.isCPU||!isLocal(t),ready=!foe&&!v.fired&&canUse(t,i)&&comboReady(t,i),fold=wFold===null?document.body.classList.contains('land'):wFold;
+  el.classList.toggle('foe',foe);const who=foe?`<u>${t.ch.icon} ${esc(t.name)}${v.think?'':v.fired?' が発射':' が選択中'}</u>`:'';if(v.think){el.innerHTML=who+'<em>武器を選んでいます…</em>';el.classList.toggle('fold',fold);el.setAttribute('aria-expanded',String(!fold));return;}
   const m=[];if(s.dmg)m.push('威力 '+s.dmg+(s.count>1?'×'+s.count:'')+(s.direct?'＋直撃'+s.direct:''));if(s.r&&s.dmg)m.push('爆風 '+s.r);if(i===1&&t.ch.shots[1].ammo)m.push('残り '+(G.training?'∞':t.ammo2)+'発');if(i===2)m.push('必殺技');if(s.instant)m.push('押すとすぐ発動');
-  el.innerHTML=`<b>${shotIcon(s)} ${esc(s.name)}</b>${m.map(q=>`<em>${esc(q)}</em>`).join('')}<p>${esc(s.desc||'')}</p>${ready?'<i>🔗 今撃つとコンボが決まる！</i>':t.ch.combo?`<i>🔗 ${esc(t.ch.combo)}</i>`:''}`;el.classList.toggle('fold',fold);el.setAttribute('aria-expanded',String(!fold));}
+  el.innerHTML=who+`<b>${shotIcon(s)} ${esc(s.name)}</b>${m.map(q=>`<em>${esc(q)}</em>`).join('')}<p>${esc(s.desc||'')}</p>${ready?'<i>🔗 今撃つとコンボが決まる！</i>':t.ch.combo&&!foe&&!v.fired?`<i>🔗 ${esc(t.ch.combo)}</i>`:''}`;el.classList.toggle('fold',fold);el.setAttribute('aria-expanded',String(!fold));}
 $('wInfo').onclick=e=>{e.stopPropagation();wFold=!$('wInfo').classList.contains('fold');try{localStorage.setItem('fb_winfo',wFold?'0':'1');}catch(_){}weaponInfo();};
 function selectWeapon(i){const t=current();if(!canControl()||t.charging||!canUse(t,i))return;t.weapon=i;updateWeapons();sfx.tick();
   if(t.ch.shots[i].instant&&G.state==='aim')fire(t,50);} // nothing to aim: defensive moves fire the moment they're picked
