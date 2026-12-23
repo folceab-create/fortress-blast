@@ -506,9 +506,9 @@ const CHARS=[
    shots:[{name:'急降下弾',look:'wind',r:36,dmg:37,windMul:1.8,dive:1,desc:'風の影響が1.8倍。自分より低い所に落とすほど強くなり（最大1.8倍）、1.4倍を超えると突風で周りを吹き飛ばす。見上げて撃つと少し弱い'},
           {name:'ワープ弾',look:'warp',warp:1,r:0,dmg:0,ammo:3,desc:'着弾した地点へ自分がワープする'},
           {name:'竜巻弾',look:'tornado',r:44,dmg:26,push:120,size:7,desc:'周りの戦車を吹き飛ばす'}]},
-  {id:'eng',climb:54,icon:'🔧',name:'エンジニア',role:'支援',hp:105,aMin:20,aMax:70,move:1,desc:'盛り土の壁を張り、壁をすり抜ける透過弾で陰から撃つ。',
+  {id:'eng',ssk:1.5,climb:54,icon:'🔧',name:'エンジニア',role:'支援',hp:105,aMin:20,aMax:70,move:1,desc:'盛り土の壁を張り、壁をすり抜ける透過弾で陰から撃つ。',
    shots:[{name:'透過弾',r:32,look:'tech',dmg:30,passBuilt:1,desc:'盛り土の壁をすり抜けて飛ぶ。壁の陰から一方的に撃てる'},
-          {name:'盛り土弾',look:'dirt',r:74,build:1,ammo:5,desc:'着弾点に土の壁を盛る。敵の弾は防ぎ、自分の透過弾は通り抜ける'},
+          {name:'盛り土弾',look:'dirt',r:74,build:1,ammo:4,desc:'着弾点に土の壁を盛る。敵の弾は防ぎ、自分の透過弾は通り抜ける'},
           {name:'緊急修理',heal:45,desc:'体力を45回復（使うとターン終了）'}]},
   {id:'missile',climb:48,icon:'🚀',name:'ミサイラー',role:'誘導弾',hp:90,aMin:10,aMax:75,move:1,desc:'敵の近くで曲がって追いかける誘導ミサイルを撃つ。',
    shots:[{name:'誘導ミサイル',look:'missile',r:30,dmg:34,home:5.5,homeR:240,desc:'敵の近くに来ると強く追尾する1発のミサイル'},
@@ -1181,7 +1181,8 @@ function moveTank(t,dir,dt,maxPx=1e9){
 
 // ---------- damage / kills ----------
 // SS charges faster the more hurt you are: x1 at full HP up to x2.8 when nearly dead
-function ssGain(t,amt){if(!t)return 0;const k=1+1.4*clamp(1-t.hp/t.maxHp,0,1),before=t.ss;t.ss=Math.min(100,t.ss+amt*k);return t.ss-before;}
+const ssK=t=>t.ch.ssk||1; // how dear this character's special is
+function ssGain(t,amt){if(!t)return 0;amt/=ssK(t);const k=1+1.4*clamp(1-t.hp/t.maxHp,0,1),before=t.ss;t.ss=Math.min(100,t.ss+amt*k);return t.ss-before;}
 function applyDamage(t,dmg,src,silent){if(t.alive&&t.shield&&t.ch.id==='turtle'&&src&&src!==t&&src!=='status'&&dmg>0){t.chg=Math.min(24,(t.chg||0)+dmg*.9);addText(t.x+30,t.y-96,'💪 力をためた','#9affa0',15);}
   if(!t.alive||dmg<=0)return;if(src==='status')src=null;if(t.ch.id==='mole'&&src&&src!==t&&Math.hypot(src.x-t.x,src.y-t.y)<300){dmg=Math.max(1,Math.round(dmg*.8));if(!silent)addText(t.x-34,t.y-84,'接近装甲','#ffd9a0',13);}if(t.guard&&src&&src!==t){dmg=Math.max(1,Math.round(dmg*.7));if(!silent)addText(t.x+34,t.y-104,'🛡️ 突進装甲','#ffe08a',14);}t.hp-=dmg;t.hurt=1;{const g=ssGain(t,dmg*.9);if(!silent&&g>=2&&t.hp>0)addText(t.x+34,t.y-36,'SS+'+Math.round(g)+'%','#ffd23c',13);}
   if(G.training&&src&&src!==t&&!src.isCPU){G.trHit=(G.trHit||0)+dmg;}
@@ -1483,7 +1484,7 @@ function pickCrate(t,c){
   G.crates=G.crates.filter(o=>o!==c);if(!t.picked.includes(c.id))t.picked.push(c.id);
   const ty=CRATE_TYPES[c.type]||CRATE_TYPES[0];
   if(ty.id==='heal'){const h=Math.min(30,t.maxHp-t.hp);t.hp+=h;addText(t.x,t.y-64,'+'+Math.round(h)+' 回復','#4ee06a',20);}
-  else if(ty.id==='ss'){t.ss=Math.min(100,t.ss+50);addText(t.x,t.y-64,'SS +50','#ffd23c',20);}
+  else if(ty.id==='ss'){{const g=Math.round(50/ssK(t));t.ss=Math.min(100,t.ss+g);addText(t.x,t.y-64,'SS +'+g,'#ffd23c',20);}}
   else{t.boost=1;addText(t.x,t.y-64,'火力アップ！','#ff8a5c',20);}
   sparkle(t.x,t.y-10,ty.col);sfx.pickup();updateCards();updateWeapons();
 }
@@ -1932,7 +1933,7 @@ function enterTurn(wChanged){
     if(rods.length){G.strike={t:q,rods,tm:0,done:0};G.projectiles=[];const xs=rods.map(f=>f.x).concat(q.x),x0=Math.min(...xs),x1=Math.max(...xs);cam.mode='point';cam.obj=null;cam.px=(x0+x1)/2;cam.py=Math.min(q.y,...rods.map(f=>f.y))-90;fitCam(x0,x1);
       showBanner('⚡ 招雷針が反応！','#ffe35a',`${q.name} が射程内にいる`,1.3);G.state='settling';G.settle=-2;G.afterMeteor={w:wChanged};return;}}}
   if(G.gimWarn){const a=G.gimWarn.acted=G.gimWarn.acted||[];if(G.actPrev!=null&&!a.includes(G.actPrev)&&G.gimWarn.seen)a.push(G.actPrev);G.gimWarn.seen=1;}G.actPrev=G.current;
-  const t=current();t.fuel=100;t.charging=false;t.chargePower=0;t.shield=0;t.reflect=0;t.guard=0;t.ia=[];G.warpTurn=null;t.picked=[];t.ss=Math.min(100,t.ss+16);if(t.ssCd>0)t.ssCd--;if(!canUse(t,t.weapon))t.weapon=0;
+  const t=current();t.fuel=100;t.charging=false;t.chargePower=0;t.shield=0;t.reflect=0;t.guard=0;t.ia=[];G.warpTurn=null;t.picked=[];t.ss=Math.min(100,t.ss+16/ssK(t));if(t.ssCd>0)t.ssCd--;if(!canUse(t,t.weapon))t.weapon=0;
   G.timer=G.training?Infinity:TURN_TIME;G.state='aim';
   focusTank(t);cam.tz=clamp(Math.max(cam.tz,.8),minZoom(),1.6);if(!t.isCPU&&isLocal(t)&&lockOf(t))framePair(t,lockOf(t));
   const sub=t.isCPU?`${t.ch.icon} ${t.ch.name}　CPU（${DIFFS[G.settings.diff].name}）思考中…`:NET.on?(isLocal(t)?`${t.ch.icon} ${t.ch.name}　あなたの番です！`:'相手の操作を待っています'):(G.settings.humans>1?`${t.ch.icon} ${t.ch.name}　端末を交代してください`:`${t.ch.icon} ${t.ch.name}　角度とパワーを決めて発射！`);
@@ -2371,6 +2372,15 @@ function preloadPanos(){const q=Object.keys(PANO),pick=G.settings&&G.settings.ma
 const LAY={f:{par:.07,v:.36,zo:.03,sc:1,dy:0},m:{par:.26,v:.58,zo:.2,sc:1.02,dy:.015},i:{par:.4,v:.66,zo:.32,sc:1.06,dy:.03},n:{par:.62,v:.78,zo:.55,sc:1.16,dy:.05}};
 // the height the scenery stands at: the low ground (or water) of this map, so horizons line up with the field instead of sinking under it
 function groundRef(){const Tn=G.terrain;if(Tn.refY)return Tn.refY;if(['islands','factory','volcano','fortress','downtown'].includes(Tn.type))return Tn.refY=Tn.liquidY-(Tn.type==='fortress'||Tn.type==='downtown'?50:10);const a=[];for(let x=20;x<W;x+=40){const y=Tn.surfaceY(x);a.push(y<0?Tn.liquidY:Math.min(y,Tn.liquidY));}a.sort((p,q)=>p-q);return Tn.refY=Math.min(H-60,a[Math.floor(a.length*.72)]);}
+// The forest's cut-outs are planted at world positions: [layer, source x, source width, soft edges (left, right), world x, mirrored].
+// near ones keep almost exactly to the ground they stand on, the big trees behind lag a little
+const PROPS={forest:[{par:.76,v:.86,zo:.85,sc:.8,dy:.03,it:[['m',752,690,30,60,640,0],['m',752,690,30,60,1660,1],['m',752,690,30,60,2640,0]]},
+  {par:.95,v:.96,zo:.95,sc:.6,dy:.035,it:[['n',0,752,110,0,210,0],['n',1440,264,0,0,880,0],['n',1910,562,0,110,1240,0],['n',0,752,110,0,1960,1],['n',1440,264,0,0,2330,1],['n',1910,562,0,110,2960,0]]}]};
+const PCUT={};
+function propCut(im,D,q){const key=im.src.slice(-40)+q[0]+q[1];if(PCUT[key])return PCUT[key];const r=im.naturalWidth/D.w,v=im.naturalHeight/D.h,w=Math.round(q[2]*r),h=im.naturalHeight,cv=document.createElement('canvas');cv.width=w;cv.height=h;const c=cv.getContext('2d');c.drawImage(im,q[1]*r,0,w,h,0,0,w,h);
+  c.globalCompositeOperation='destination-in';for(const[e,x0,x1]of[[q[3]*r,0,1],[q[4]*r,w,-1]])if(e){const g=c.createLinearGradient(x0,0,x0+x1*e,0);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'#000');c.fillStyle=g;c.fillRect(0,0,w,h);}{const g=c.createLinearGradient(0,h,0,h*.93);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'#000');c.fillStyle=g;c.fillRect(0,0,w,h);}return PCUT[key]=cv;}
+function drawProps(c,o,D,g,h0,zz,ry,R0){const z=cam.z,s=h0/D.h*g.sc*Math.pow(zz,g.zo)*(SW<SH?.8:1),by=R0+g.v*(ry-R0)+SH*g.dy,h=D.h*s,cx=cam.x+SW/z/2;
+  for(const q of g.it){const im=o[q[0]];if(!im||!im.naturalWidth)continue;const w=q[2]*s,x=SW/2+(q[5]-cx)*z*g.par-w/2;if(x>SW||x+w<0||by-h>SH)continue;const cv=propCut(im,D,q);c.save();c.translate(x+w/2,by);if(q[6])c.scale(-1,1);c.drawImage(cv,-w/2,-h,w,h);c.restore();}}
 function drawPano(c,k,o,P,vOff){const D=PANO[k],Q=P._,T=G.time,z=cam.z,moon=k==='moon';
   const A=WTINT[moon?'clear':G.prevWeather]||WTINT.clear,B=WTINT[moon?'clear':G.weather]||WTINT.clear,t=G.blend,w=A.map((v,i)=>lerp(v,B[i],t));
   const ry=(groundRef()-cam.y)*z,R0=SH*.72,h0=Math.max(SH*D.hk,SW*1.16*D.h/D.w),u=clamp((cam.x+SW/z/2)/W-.5,-.5,.5),zz=clamp(z/Math.max(.42,SW/W),.6,2.6);
@@ -2383,8 +2393,9 @@ function drawPano(c,k,o,P,vOff){const D=PANO[k],Q=P._,T=G.time,z=cam.z,moon=k===
   if(cl&&o.cok)for(let i=0;i<7;i++){const near=i%2,r=cl[i%cl.length],s=(near?1.25:.75)*(.85+aHash(i*7+3)*.4)*Math.max(.7,SH/900)*Math.pow(zz,near?.2:.08),span=SW+r[2]*s+260,par=near?.19:.12;
     const x=((aHash(i*13+1)*span*3+T*(near?11:5)*(G.wind<0?-1:1)-(u*W*z)*par)%span+span)%span-r[2]*s-60,y=SH*(near?.03+aHash(i*5)*.16:.12+aHash(i*5)*.2)+vOff*(near?.08:.05)*z;c.globalAlpha=Math.min(1,(performance.now()-o.cAt)/900)*(near?.92:.7)*(k==='volcano'?.38:k==='canyon'||k==='factory'?.6:1);c.drawImage(o.c,r[0],r[1],r[2],r[3],x,y,r[2]*s,r[3]*s);}
   c.globalAlpha=1;
-  c.drawImage(o.m,M.x,M.y,M.iw,M.h);foot(o.m,M);veil(.3);if(o.i){const I=place('i');c.drawImage(o.i,I.x,I.y,I.iw,I.h);}veil(.14);
-  if(k==='cove'){c.drawImage(o.n,Nn.x,Nn.y,Nn.iw,Nn.h);foot(o.n,Nn);}
+  const pr=PROPS[k];if(pr)drawProps(c,o,D,pr[0],h0,zz,ry,R0);else{c.drawImage(o.m,M.x,M.y,M.iw,M.h);foot(o.m,M);}veil(.3);if(o.i){const I=place('i');c.drawImage(o.i,I.x,I.y,I.iw,I.h);}veil(.14);
+  if(pr)drawProps(c,o,D,pr[1],h0,zz,ry,R0);
+  else if(k==='cove'){c.drawImage(o.n,Nn.x,Nn.y,Nn.iw,Nn.h);foot(o.n,Nn);}
   else{ // the left and right halves frame the view: pulled together so both show up as you travel, never quicker than the ground itself
     const cut=k==='candy'?1000:D.w/2,room=Math.max(0,W*z-SW),full=clamp(SW+room*LAY.n.par,Nn.iw*.58,Nn.iw),x0=-(full-SW)*(u+.5>0&&room>1?clamp(cam.x*z/room,0,1):.5),wl=cut*Nn.s;
     cutOf(o.n,0,0,cut,D.h,x0,Nn.y,wl,Nn.h);cutOf(o.n,cut,0,D.w-cut,D.h,x0+full-(Nn.iw-wl),Nn.y,Nn.iw-wl,Nn.h);foot(o.n,Nn,0,cut,x0,wl);foot(o.n,Nn,cut,D.w-cut,x0+full-(Nn.iw-wl),Nn.iw-wl);}
