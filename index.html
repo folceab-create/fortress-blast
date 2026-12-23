@@ -582,7 +582,7 @@ const chgMul=t=>1+Math.min(24,t.chg||0)/40;
  S('guard',{eat:{k:'dent',add:9,n:'装甲粉砕'},desc:'標準的な砲弾。装甲が壊れた敵には、破損1つにつき＋9ダメージ'},{dmg:18,direct:3,put:{k:'dent',max:3,pv:6},desc:'3発を扇状に同時発射。当たった数だけ敵の装甲を壊す（最大3）。次の通常弾やギガ砲弾が大ダメージになる'},{eat:{k:'dent',add:10,n:'装甲粉砕'}},'3連拡散で装甲を壊す → 通常弾で粉砕');
  S('turtle',null,null,null,'反射シールドで受けたダメージをためる → 次の重砲弾が最大1.6倍');
  CHARS[1].shots[1].desc='張った瞬間、周囲の敵をはじき飛ばす。次の番まで被ダメ30%減＋受けたダメージの6割を撃った相手に返す。さらに受けた分だけ力をため、次の重砲弾が最大1.6倍になる。使ってもターンは終わらない';
- S('mole',{eat:{k:'flip',add:13,n:'腹ドリル'},desc:'地中を掘り進んで爆発。近くで当てるほど強く、至近距離なら1.4倍、遠いと0.75倍。直撃＋10。ひっくり返った敵には腹に決まって＋13ダメージ'},{put:{k:'flip',max:1,pv:24},desc:'自分がドリルごと突っ込む近接技。山も掘り抜く（盛り土やバリケードの中では、進む速さも距離も1/6になる）。敵に触れると連続ドリルから突き上げ、近くから当てるほどヒット数が増える（3〜7回）。パワーで突進距離が決まり、誰にも当たらなければターンは終わらず、着いた場所からもう一度撃てる（突進は1ターンに1回）'},{eat:{k:'flip',add:18,n:'腹ドリル'},desc:'超長距離のドリル突進。山も掘り抜いて敵をつかみ、空高く運んで真っ逆さまに地面へ叩き込む。落下点の周りも巻き込む。外しても突進先で爆発する'},'ドリルダッシュでひっくり返す → 目の前からドリルブローを腹に');
+ S('mole',{eat:{k:'flip',add:13,n:'腹ドリル'},desc:'地中を掘り進んで爆発。近くで当てるほど強く、至近距離なら1.4倍、遠いと0.75倍。直撃＋10。ひっくり返った敵には腹に決まって＋13ダメージ'},{put:{k:'flip',max:1,pv:24},desc:'自分がドリルごと突っ込む近接技。山も掘り抜く（盛り土やバリケードの中では、進む速さも距離も1/6になる）。敵に触れると連続ドリルから突き上げ、近くから当てるほどヒット数が増える（3〜7回）。パワーで突進距離が決まり、誰にも当たらなければターンは終わらず、着いた場所からもう一度撃てる（突進は1ターンに1回）。突進したあとは次の自分の番まで、受けるダメージが3割減る'},{eat:{k:'flip',add:18,n:'腹ドリル'},desc:'超長距離のドリル突進。山も掘り抜いて敵をつかみ、空高く運んで真っ逆さまに地面へ叩き込む。落下点の周りも巻き込む。外しても突進先で爆発する'},'ドリルダッシュでひっくり返す → 目の前からドリルブローを腹に');
  S('sniper',{eat:{k:'crack',add:11,n:'急所'}},{direct:12,put:{k:'crack',max:2,pv:8},desc:'地形を貫いて細いトンネルを掘り、当たった敵の装甲にひびを入れる（最大2）。シールドを無視する。開けた穴を通す高速弾が急所に入る'},{eat:{k:'crack',add:14,n:'急所'}},'徹甲弾で穴を開け、ひびを入れる → 高速弾で急所');
  S('bomber',{desc:'大きな爆発。地面に残った不発弾を巻き込むと次々と誘爆する'},{desc:'7つの子爆弾に分裂。うち3つは不発弾として地面に残り（3ターン）、次の爆発に巻き込むと誘爆する'},null,'クラスターで不発弾をまく → 大玉でまとめて誘爆');
  S('bouncer',{bh:1,dmg:34,direct:4,eat:{k:'ball',add:8,n:'ナイスショット'},desc:'地形で2回跳ねる。マーキングした敵がいると、跳ねたあとその敵めがけて飛ぶ'},{dmg:28,direct:5,put:{k:'ball',max:1,pv:13},desc:'5回跳ね、跳ねるたびに威力＋25％。当てた敵をマーキングし、次のバウンド弾が跳ね返って追いかけるようになる'},{bh:2},'スーパーボールで印を付ける → バウンド弾が跳ねて狙い撃ち');
@@ -613,7 +613,11 @@ function comboReady(t,i){const sh=shotOf(t,i),en=G.tanks.filter(o=>o.alive&&foe(
   if(sh.chain||sh.smite)return F.some(f=>f.k==='rod'&&f.own===t.i);if(t.ch.id==='bomber'&&i!==1)return F.some(f=>f.k==='mine'&&f.own===t.i);if(t.ch.id==='grav'&&i!==1)return F.some(f=>f.k==='well'&&(i===2||f.own===t.i&&f.side===1));return false;}
 // an engineer's wall can't be bored through: drill, AP and rail shells stop and go off on its face
 const recoilOf=(pw,wa)=>(70+pw*3)*(.35+.65*Math.abs(Math.cos(wa*RAD)));
-function recoilRisk(t,sx,sy,wa,pw){const c=Math.cos(wa*RAD);if(Math.abs(c)<.08)return 0;const T=G.terrain,d=recoilOf(pw,wa)**2/460,x=sx-Math.sign(c)*d;if(x<20||x>W-20)return 10;for(let q=.35;q<=1.01;q+=.325){const X=Math.round(sx-Math.sign(c)*d*q),y=T.surfaceY(X);if(y<0||y>T.liquidY-16)return 60;}const y=T.surfaceY(Math.round(x));return y-sy>120?Math.min(30,(y-sy)*.12):0;} // CPUs think twice about sliding into the water
+let slideMemo={k:''};
+function slideEnd(sx,sy,v){const T=G.terrain,lim=dryLine();let x=sx,y=sy,sl=v,tm=0,rest=0;for(let i=0;i<300;i++){const dt=1/60;tm+=dt;const th=tiltAt(x,y),mu=(230+Math.max(0,tm-1.6)*260)*Math.cos(th),ax=760*Math.sin(th);sl+=ax*dt;const f=mu*dt;sl=Math.abs(sl)<=f?0:sl-Math.sign(sl)*f;if(Math.abs(sl)<9&&Math.abs(ax)<=mu)return{x,y};
+    let m=Math.abs(sl)*dt*Math.max(.55,Math.cos(th))+rest;const d=Math.sign(sl);rest=m%1;for(let k=Math.floor(m);k>0;k--){const q=stepFrom(x,y,d,86);if(!q){sl*=-.38;break;}x=q[0];y=q[1];if(y>lim)return null;if(!supported(x,y)){const g=groundRow(x,y);if(g>y&&g-y<=5&&supported(x,g)){y=g;continue;}return hopEnd(x,y,sl,Math.max(-40,Math.abs(sl)*Math.sin(th*d)*.9));}}}
+  return{x,y};}
+function recoilRisk(t,sx,sy,wa,pw){const c=Math.cos(wa*RAD);if(Math.abs(c)<.08)return 0;const v=-Math.sign(c)*Math.ceil(recoilOf(pw,wa)/25)*25,key=G.turnCount+','+t.i+','+sx+','+sy+','+G.terrain.version;if(slideMemo.k!==key)slideMemo={k:key};let r=slideMemo[v];if(r===undefined){const bad=[1,1.12].map(q=>slideEnd(sx,sy,v*q));r=bad.some(q=>!q)?160:Math.min(30,Math.max(0,bad[0].y-sy-120)*.12);slideMemo[v]=r;}return r;} // CPUs look where the kick would take them
 function slideTank(t,dir,v){if(!t.alive||t.ride)return;t.sl=clamp((t.sl||0)+dir*v,-560,560);t.slT=0;t.slA=0;t.slHit=null;t.falling=true;t.fallFrom=t.y;sfx.noise({dur:.5,vol:.12,ft:'highpass',f:3600,f2:1800,a:.03});}
 // one fixed step along the ground: slopes speed it up, ice barely slows it, walls bounce it, ledges launch it, other tanks take the momentum
 function stepSlide(t){const T=G.terrain;t.slT+=DT;const th=tiltAt(t.x,t.y),mu=(230+Math.max(0,t.slT-1.6)*260)*Math.cos(th),ax=760*Math.sin(th);t.sl+=ax*DT;const f=mu*DT;t.sl=Math.abs(t.sl)<=f?0:t.sl-Math.sign(t.sl)*f;
@@ -1351,10 +1355,10 @@ function stepFrom(x,y,dir,climb){
   return[nx,ny];
 }
 function stepTank(t,dir){const r=stepFrom(t.x,t.y,dir,t.ch.climb||50);if(!r)return false;t.x=r[0];t.y=r[1];return true;}
-function moveTank(t,dir,dt){
+function moveTank(t,dir,dt,maxPx=1e9){
   if(t.fuel<=0||t.falling||t.charging)return false;
   t.moveAcc+=MOVE_SPEED*t.ch.move*dt;let moved=false;
-  while(t.moveAcc>=1){t.moveAcc-=1;if(!stepTank(t,dir))break;t.fuel=Math.max(0,t.fuel-FUEL_PER_PX/t.ch.move*(t.frozen>0?.5:1));moved=true;if(t.fuel<=0)break;}
+  while(t.moveAcc>=1){if(maxPx--<=0){t.moveAcc=0;break;}t.moveAcc-=1;if(!stepTank(t,dir))break;t.fuel=Math.max(0,t.fuel-FUEL_PER_PX/t.ch.move*(t.frozen>0?.5:1));moved=true;if(t.fuel<=0)break;}
   return moved;
 }
 
@@ -1362,7 +1366,7 @@ function moveTank(t,dir,dt){
 // SS charges faster the more hurt you are: x1 at full HP up to x2.8 when nearly dead
 function ssGain(t,amt){if(!t)return 0;const k=1+1.4*clamp(1-t.hp/t.maxHp,0,1),before=t.ss;t.ss=Math.min(100,t.ss+amt*k);return t.ss-before;}
 function applyDamage(t,dmg,src,silent){if(t.alive&&t.shield&&t.ch.id==='turtle'&&src&&src!==t&&src!=='status'&&dmg>0){t.chg=Math.min(24,(t.chg||0)+dmg*.9);addText(t.x+30,t.y-96,'💪 力をためた','#9affa0',15);}
-  if(!t.alive||dmg<=0)return;if(src==='status')src=null;if(t.ch.id==='mole'&&src&&src!==t&&Math.hypot(src.x-t.x,src.y-t.y)<300){dmg=Math.max(1,Math.round(dmg*.8));if(!silent)addText(t.x-34,t.y-84,'接近装甲','#ffd9a0',13);}t.hp-=dmg;t.hurt=1;{const g=ssGain(t,dmg*.9);if(!silent&&g>=2&&t.hp>0)addText(t.x+34,t.y-36,'SS+'+Math.round(g)+'%','#ffd23c',13);}
+  if(!t.alive||dmg<=0)return;if(src==='status')src=null;if(t.ch.id==='mole'&&src&&src!==t&&Math.hypot(src.x-t.x,src.y-t.y)<300){dmg=Math.max(1,Math.round(dmg*.8));if(!silent)addText(t.x-34,t.y-84,'接近装甲','#ffd9a0',13);}if(t.guard&&src&&src!==t){dmg=Math.max(1,Math.round(dmg*.7));if(!silent)addText(t.x+34,t.y-104,'🛡️ 突進装甲','#ffe08a',14);}t.hp-=dmg;t.hurt=1;{const g=ssGain(t,dmg*.9);if(!silent&&g>=2&&t.hp>0)addText(t.x+34,t.y-36,'SS+'+Math.round(g)+'%','#ffd23c',13);}
   if(G.training&&src&&src!==t&&!src.isCPU){G.trHit=(G.trHit||0)+dmg;}
   if(src&&src!==t){src.dmgDealt+=dmg;ssGain(src,dmg*.45);t.lastHitBy=src;}
   if(!silent){addText(t.x,t.y-58,'-'+dmg,dmg>=40?'#ff5a3c':'#ffd23c',dmg>=40?26:20);sfx.hit(dmg);}
@@ -1711,7 +1715,7 @@ function dashCarry(p){const t=p.owner;if(!t.alive)return;const u=Math.min(1,p.t/
   if(p.dq%2===0)PT({type:'spark',x:p.x+c*46,y:p.y+q*46,vx:-c*rand(100,360)-q*rand(-220,220),vy:-q*rand(100,360)+c*rand(-220,220),max:.28,col:'255,220,140'});if(p.dq%5===0)PT({type:'smoke',x:p.x-c*26,y:p.y-q*26,vx:0,vy:-14,max:.6,size:8,trail:true});
   if(dig&&p.dq%2===0){for(let k=0;k<3;k++)PT({type:'debris',x:p.x+c*30,y:p.y+q*30,vx:-c*rand(60,300)+rand(-160,160),vy:-q*rand(60,300)-rand(20,260),g:900,max:1,size:2+Math.random()*5,color:debrisColor()});G.shake=Math.max(G.shake,5);}
   if(p.dq%8===0)sfx.drill();}
-function dashEnd(p){const t=p.owner,o=p.hitT&&p.hitT.alive&&p.hitT!==t?p.hitT:null,T=G.terrain,sg=p.vx>=0?1:-1;if(!t.alive){t.ride=0;t.dash=null;return;}
+function dashEnd(p){const t=p.owner;if(t.alive)t.guard=1;const o=p.hitT&&p.hitT.alive&&p.hitT!==t?p.hitT:null,T=G.terrain,sg=p.vx>=0?1:-1;if(!t.alive){t.ride=0;t.dash=null;return;}
   if(!o){t.x=Math.round(clamp(p.x,16,W-16));t.y=Math.round(p.y+HC);T.carve(t.x,t.y-HC,26,false);if(p.shot.slam)explodeShot(t.x+sg*30,t.y-HC,{r:72,dmg:27,safe:1,ss:1,look:'drill'},t,p.mult);dashDrop(t,clamp(p.vx*.22,-110,110),-70);return;}
   if(!p.shot.slam){G.warpTurn=null;t.turnsTaken++;if(NET.on)NET.firedN=NET.turnN;} // it connected: that was the attack for this turn
   if(p.shot.slam){slamStart(p,t,o,sg);return;}
@@ -2111,7 +2115,7 @@ function enterTurn(wChanged){
     if(rods.length){G.strike={t:q,rods,tm:0,done:0};G.projectiles=[];const xs=rods.map(f=>f.x).concat(q.x),x0=Math.min(...xs),x1=Math.max(...xs);cam.mode='point';cam.obj=null;cam.px=(x0+x1)/2;cam.py=Math.min(q.y,...rods.map(f=>f.y))-90;fitCam(x0,x1);
       showBanner('⚡ 招雷針が反応！','#ffe35a',`${q.name} が射程内にいる`,1.3);G.state='settling';G.settle=-2;G.afterMeteor={w:wChanged};return;}}}
   if(G.gimWarn){const a=G.gimWarn.acted=G.gimWarn.acted||[];if(G.actPrev!=null&&!a.includes(G.actPrev)&&G.gimWarn.seen)a.push(G.actPrev);G.gimWarn.seen=1;}G.actPrev=G.current;
-  const t=current();t.fuel=100;t.charging=false;t.chargePower=0;t.shield=0;t.reflect=0;t.ia=[];G.warpTurn=null;t.picked=[];t.ss=Math.min(100,t.ss+16);if(t.ssCd>0)t.ssCd--;if(!canUse(t,t.weapon))t.weapon=0;
+  const t=current();t.fuel=100;t.charging=false;t.chargePower=0;t.shield=0;t.reflect=0;t.guard=0;t.ia=[];G.warpTurn=null;t.picked=[];t.ss=Math.min(100,t.ss+16);if(t.ssCd>0)t.ssCd--;if(!canUse(t,t.weapon))t.weapon=0;
   G.timer=G.training?Infinity:TURN_TIME;G.state='aim';
   focusTank(t);cam.tz=clamp(Math.max(cam.tz,.8),minZoom(),1.6);if(!t.isCPU&&isLocal(t)&&lockOf(t))framePair(t,lockOf(t));
   const sub=t.isCPU?`${t.ch.icon} ${t.ch.name}　CPU（${DIFFS[G.settings.diff].name}）思考中…`:NET.on?(isLocal(t)?`${t.ch.icon} ${t.ch.name}　あなたの番です！`:'相手の操作を待っています'):(G.settings.humans>1?`${t.ch.icon} ${t.ch.name}　端末を交代してください`:`${t.ch.icon} ${t.ch.name}　角度とパワーを決めて発射！`);
@@ -2197,10 +2201,18 @@ function portalFx(x,y,side){const col=side?'255,170,80':'120,220,255';for(let k=
 function portalTouch(t){if(!t.alive||t.knock||t.sl||t.ride||t.falling||!(G.fields||[]).length)return false;const f=portalAt(t.x,t.y);if(!f)return false;const e=portalExit(t,f,t.facing||1);if(!e)return false;
   portalFx(t.x,t.y,f.side);t.x=e.x;t.y=e.y;t.fallFrom=e.y;t.vy=0;t.fallAcc=0;t.moveAcc=0;t.tilt=t.tiltT=tiltAt(e.x,e.y);portalFx(e.x,e.y,f.side?0:1);addText(e.x,e.y-84,'🌀 ワームホール通過！','#e0c4ff',20);G.flash=Math.max(G.flash,.25);sfx.tone({f:220,f2:1300,type:'sine',dur:.4,vol:.09,wet:.6});sfx.tone({f:1300,f2:420,type:'triangle',dur:.35,vol:.07,delay:.2,wet:.6});
   if(G.state==='aim'&&t===current()){focusTank(t);checkPickup(t);if(G.cpu&&t.isCPU&&G.cpu.phase==='move'){G.cpu.phase='think';G.cpu.timer=.3;G.cpu.allowMove=false;}}return true;}
-function walkPath(t,dir,maxPx){
+function dryLine(){const T=G.terrain;return T.liquid==='clouds'?H-46:Math.min(T.liquidY,(T.liquidY0??T.liquidY)-(G.flood?G.flood.add:G.floodPending?G.floodPending.add:0))-12;} // CPUs never plan to stand lower than this
+// where a tank thrown from (x,y) comes to rest; null = in the water or off the map
+function hopEnd(x,y,vx,vy){const T=G.terrain,lim=dryLine();for(let i=0;i<260;i++){vy+=820/60;x+=vx/60;if(x<16||x>W-16){x=clamp(x,16,W-16);vx*=-.25;}if(T.isSolid(Math.round(x+Math.sign(vx)*12),Math.round(y-14)))vx*=-.25;const n=Math.max(1,Math.ceil(Math.abs(vy)/60));for(let k=0;k<n;k++){y+=vy/60/n;if(y>lim)return null;if(vy>0&&supported(Math.round(x),Math.round(y)))return{x,y};}}return null;}
+// would this dash or slam leave me in the water? checked with the exact angle and power about to be used
+function dashSafe(t,wi,rel,f,pw){const sh=t.ch.shots[wi],wa=worldAngleOf(rel,f,tiltAt(t.x,t.y)),r=simulateShot(t,t.x,t.y,wa,pw,env(),sh),lim=dryLine();if(!r)return false;const o=r.ht&&r.ht!==t?r.ht:null;
+  if(o){const sd=o.x>=r.x?1:-1;if(lim-o.y<(sh.slam?115:62))return false;return!!hopEnd(o.x-sd*42,o.y-(sh.slam?44:0),-sd*(sh.slam?130:62),-430);}
+  const c=Math.cos(wa*RAD)>=0?1:-1;return[.35,1].every(k=>hopEnd(r.x,r.y+HC-3,c*110*k,-70));}
+function walkPath(t,dir,maxPx){const lim=dryLine();
   const pts=[];pts.via=null;let x=t.x,y=t.y;
   for(let i=0;i<maxPx;i++){const r=stepFrom(x,y,dir,t.ch.climb||50);if(!r)break;let[nx,ny]=r;
     if(!supported(nx,ny)){let g=null;for(let yy=ny+1;yy<=ny+40;yy++)if(supported(nx,yy)){g=yy;break;}if(g===null)break;ny=g;} // small drops only
+    if(ny>lim&&ny>=y)break; // that way leads into the water
     x=nx;y=ny;const f=(G.fields||[]).length?portalAt(x,y):null;if(f){const e=portalExit(t,f,dir);if(e){pts.via={x:e.x,y:e.y,dist:i+1,dir,toX:x+dir*10};break;}}pts.push([x,y]);}
   return pts;
 }
@@ -2301,6 +2313,7 @@ function elemValue(t,r,sh,enemies){let v=0;const hitBy=o=>calcDamage(o.x-r.x,(o.
 function* cpuEval(t,sx,sy,e,D,coarse){
   const tilt=tiltAt(sx,sy),enemies=G.tanks.filter(o=>foe(t,o)),s1=t.ch.shots[1],s2=t.ch.shots[2];
   const wl=[0];if(coarse&&s1.dash&&canUse(t,1))wl.push(1);if(!coarse){if(canUse(t,1)&&!s1.shield&&!s1.build&&!s1.warp&&!s1.instant&&!(s1.well&&(!D.smart||(G.fields||[]).some(f=>f.k==='well'&&f.own===t.i&&f.side===1))))wl.push(1);if(D.smart&&canUse(t,2)&&!s2.heal&&!s2.instant)wl.push(2);}
+  if(t.noDash===G.turnCount)for(let k=wl.length-1;k>=0;k--)if(t.ch.shots[wl[k]].dash)wl.splice(k,1);
   const groups={};for(const wi of wl){const sh=shotOf(t,wi);const key=[sh.gMul||1,sh.windMul===undefined?1:sh.windMul,sh.speed||1,sh.straight?1:0,sh.bounces||0,sh.elast||0,sh.bounceBoom?1:0,sh.rail?1:0,sh.home||0,sh.homeR||0,sh.passBuilt?1:0,sh.pierce||0,sh.drill||0,sh.apex||0,sh.roll?1:0,sh.wob||0,sh.bh||0,sh.dash||0].join();(groups[key]=groups[key]||[]).push(wi);}
   const lag=(G.planMs||0)>1500?2:(G.planMs||0)>700?1.5:1,aS=(coarse?Math.max(5,D.aStep*2):D.aStep)*lag,pS=(coarse?4:D.pStep)*lag; // a slow device searches a coarser grid instead of freezing
   let best={s:-1e9},close={d:1e9},n=0,bestNo={s:-1e9},nrm=-1e9;
@@ -2353,7 +2366,7 @@ function* planGen(t,allowMove){
   if(allowMove&&t.fuel>15){
     const reach=Math.floor(t.fuel/(FUEL_PER_PX/t.ch.move*(t.frozen>0?.5:1))),cands=[{x:t.x,y:t.y,dist:0,dir:1}];
     for(const dir of[1,-1]){const path=walkPath(t,dir,reach);if(path.via)cands.push(path.via);
-      if(G.twOn&&t.ch.shots[0].close){const L=path.length,add=i=>{if(i>40&&i<=L)cands.push({x:path[i-1][0],y:path[i-1][1],dist:i,dir});};add(L);if(L>420)add(Math.round(L*.6));for(const o of G.tanks)if(foe(t,o)){const i=path.findIndex(([x,y])=>Math.hypot(x-o.x,y-o.y)<120);if(i>0)add(i+1);}
+      if(G.twOn&&t.ch.shots[0].close){const L=path.length-14,add=i=>{if(i>40&&i<=L)cands.push({x:path[i-1][0],y:path[i-1][1],dist:i,dir});};add(L);if(L>420)add(Math.round(L*.6));for(const o of G.tanks)if(foe(t,o)){const i=path.findIndex(([x,y])=>Math.hypot(x-o.x,y-o.y)<120);if(i>0)add(i+1);}
         for(const q of dropSpots(t,dir,reach,13).slice(0,2))cands.push(q);}
       for(const st of D.cand)if(path.length>=st)cands.push({x:path[st-1][0],y:path[st-1][1],dist:st,dir});
       for(const c of G.crates){if(c.falling)continue;const i=path.findIndex(([x,y])=>Math.abs(x-c.x)<16&&Math.abs(y-c.y)<26);if(i>=0)cands.push({x:path[i][0],y:path[i][1],dist:i+1,dir,crate:c});}}
@@ -2374,21 +2387,23 @@ function* planGen(t,allowMove){
       if(wp){const gain=wp.v-stay;
         if(gain>need)return{rel:clamp(wp.rel+gauss()*D.angErr*.5,t.ch.aMin,t.ch.aMax),facing:wp.f,power:clamp(wp.pw+gauss()*D.powErr*.5,5,100),weapon:1};}}}
   if(b.s<=2){
-    if(s1.shield&&canUse(t,1)&&t.hp<t.maxHp*.7)return{util:1};
+    if(s1.shield&&canUse(t,1)&&!t.shield&&!(t.ia||[]).includes(1)&&t.hp<t.maxHp*.7)return{util:1};
     b=ev.close.d<1e9?{rel:ev.close.rel,f:ev.close.f,pw:ev.close.pw,wi:0}:{rel:(t.ch.aMin+t.ch.aMax)/2,f:t.facing,pw:70,wi:0};
   }
-  const ns=b.lane?0:1;
-  return{rel:clamp(b.rel+gauss()*D.angErr*ns,t.ch.aMin,t.ch.aMax),facing:b.f,power:clamp(b.pw+gauss()*D.powErr*ns,5,100),weapon:b.wi};
+  const ns=b.lane?0:1,roll=()=>({rel:clamp(b.rel+gauss()*D.angErr*ns,t.ch.aMin,t.ch.aMax),facing:b.f,power:clamp(b.pw+gauss()*D.powErr*ns,5,100),weapon:b.wi});
+  if(D.smart&&t.ch.shots[b.wi].dash){for(let k=0;k<5;k++){const q=roll();if(dashSafe(t,q.weapon,q.rel,q.facing,q.power))return q;}t.noDash=G.turnCount;return yield* planGen(t,false);} // it would end in the water: do something else
+  return roll();
 }
 function updateCPU(t,dt){
-  const c=G.cpu;if(!c||t.falling||tumbling())return;
+  const c=G.cpu;if(!c)return;c.life=(c.life||0)+dt;if(c.life>20&&!t.falling){t.weapon=0;t.charging=false;fire(t,c.plan&&c.plan.power||55);return;} // whatever went wrong, the match goes on
+  if(t.falling||tumbling())return;
   if(c.phase==='think'){c.timer-=dt;if(c.timer>0)return;
     if(!c.gen){c.gen=planGen(t,c.allowMove);if(c.allowMove!==false)G.planMs=0;}const t0=performance.now();if(t0-(G.planAt||0)<13)return;let r;do{r=c.gen.next();}while(!r.done&&performance.now()-t0<8);G.planAt=performance.now();G.planMs=(G.planMs||0)+G.planAt-t0;
     if(!r.done)return;c.gen=null;const plan=r.value;
     if(plan.move){c.phase='move';c.dir=plan.move;c.toX=plan.toX;c.stuck=0;t.facing=plan.move;}
     else if(plan.util!==undefined){t.weapon=plan.util;updateWeapons();c.plan={power:40};c.phase='charge';t.charging=true;t.chargePower=0;c.wait=.4;}
     else{c.plan=plan;c.phase='aim';t.weapon=canUse(t,plan.weapon)?plan.weapon:0;updateWeapons();}}
-  else if(c.phase==='move'){const x0=t.x;t.facing=c.dir;moveTank(t,c.dir,dt);checkPickup(t);if(t.x===x0)c.stuck+=dt;else c.stuck=0;cam.mode='follow';cam.obj=t;
+  else if(c.phase==='move'){const x0=t.x;t.facing=c.dir;moveTank(t,c.dir,dt,Math.max(0,Math.ceil((c.toX-t.x)*c.dir)));checkPickup(t);if(t.x===x0)c.stuck+=dt;else c.stuck=0;cam.mode='follow';cam.obj=t;
     if((c.dir>0?t.x>=c.toX:t.x<=c.toX)||t.fuel<=0||c.stuck>.4){c.phase='think';c.timer=.3;c.allowMove=false;}}
   else if(c.phase==='aim'){t.facing=c.plan.facing;const d=c.plan.rel-t.rel,sp=70*dt;
     if(Math.abs(d)<=sp){t.rel=c.plan.rel;t.weapon=canUse(t,c.plan.weapon)?c.plan.weapon:0;updateWeapons();c.phase='charge';t.charging=true;t.chargePower=0;c.wait=.15;}else t.rel+=Math.sign(d)*sp;}
@@ -3399,7 +3414,7 @@ function drawTank(c,t,isCur){
   if(t.burn>0){const T=G.time;c.save();c.globalCompositeOperation='lighter';for(let k=0;k<5;k++){const x=-16+k*8,h=12+6*Math.sin(T*11+k*2);c.fillStyle=`rgba(255,${130+k*20},40,.55)`;c.beginPath();c.moveTo(x-4,-6);c.quadraticCurveTo(x,-6-h,x+Math.sin(T*7+k)*2,-10-h);c.quadraticCurveTo(x+2,-6-h*.5,x+4,-6);c.fill();}c.restore();}
   if(t.shield){c.strokeStyle=`rgba(143,211,255,${.55+.25*Math.sin(G.time*4)})`;c.fillStyle='rgba(143,211,255,.12)';c.lineWidth=2;c.beginPath();c.arc(0,-18,33,0,Math.PI*2);c.fill();c.stroke();}
   c.restore();
-  {const L=Object.entries(t.mk||{}).map(([k,v])=>MARKS[k].ic+(v[0]>1?'×'+v[0]:''));if(t.frozen>0)L.push('⛸️');if(t.chg>0)L.push('💪');if(L.length){const tx=L.join(' '),yy=t.y-104+Math.sin(G.time*3+t.i)*1.5;c.font='bold 15px system-ui';c.textAlign='center';const w=c.measureText(tx).width+12;c.fillStyle='rgba(20,16,34,.78)';c.strokeStyle='rgba(255,226,130,.9)';c.lineWidth=1.4;c.beginPath();if(c.roundRect)c.roundRect(t.x-w/2,yy-14,w,20,9);else c.rect(t.x-w/2,yy-14,w,20);c.fill();c.stroke();c.fillStyle='#fff';c.fillText(tx,t.x,yy+1.5);}}
+  {const L=Object.entries(t.mk||{}).map(([k,v])=>MARKS[k].ic+(v[0]>1?'×'+v[0]:''));if(t.frozen>0)L.push('⛸️');if(t.guard)L.push('🛡️');if(t.chg>0)L.push('💪');if(L.length){const tx=L.join(' '),yy=t.y-104+Math.sin(G.time*3+t.i)*1.5;c.font='bold 15px system-ui';c.textAlign='center';const w=c.measureText(tx).width+12;c.fillStyle='rgba(20,16,34,.78)';c.strokeStyle='rgba(255,226,130,.9)';c.lineWidth=1.4;c.beginPath();if(c.roundRect)c.roundRect(t.x-w/2,yy-14,w,20,9);else c.rect(t.x-w/2,yy-14,w,20);c.fill();c.stroke();c.fillStyle='#fff';c.fillText(tx,t.x,yy+1.5);}}
   const ty=t.y-80;c.font='bold 11px system-ui,sans-serif';c.textAlign='center';c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.65)';const label=t.ch.icon+' '+t.name+(t.ss>=100&&!(t.ssCd>0)?'  ⚡SS':'');c.strokeText(label,t.x,ty-6);c.fillStyle='#fff';c.fillText(label,t.x,ty-6);
   c.fillStyle='rgba(0,0,0,.55)';c.fillRect(t.x-19,ty-1,38,7);c.fillStyle=t.hp>t.maxHp*.5?'#4ee06a':t.hp>t.maxHp*.25?'#ffc93c':'#ff4d4d';c.fillRect(t.x-18,ty,36*Math.max(0,t.hp)/t.maxHp,3);
   c.fillStyle=t.ss>=100?`rgba(255,210,60,${.7+.3*Math.sin(G.time*8)})`:'#c9a640';c.fillRect(t.x-18,ty+4,36*t.ss/100,1.6);
