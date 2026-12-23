@@ -2221,7 +2221,8 @@ function exposureAt(x,y,enemies){let e=0,ws=0;const T=G.terrain;
     e+=open/n*w;ws+=w;}
   return ws?e/ws:0;}
 function wellPull(t,x,y){let r=0;for(const f of G.fields||[])if(f.k==='well'&&!(f.side===1&&f.pid===t.i)){const R=f.w*3+20,d=Math.hypot(x-f.x,y-HC-f.y);if(d<R)r=Math.max(r,30+60*(1-d/R));}return r;} // inside a black hole's reach my own shells never get out
-function spotRisk(t,x,y,enemies,D){let r=exposureAt(x,y,enemies)*D.safety+wellPull(t,x,y);
+function spotRisk(t,x,y,enemies,D){const care=G.twOn?1+.9*(1-t.hp/t.maxHp)+(enemies.some(o=>o.ss>=84&&!o.ch.shots[2].heal)?.35:0)+(enemies.length===1&&t.hp>enemies[0].hp*1.8&&t.ss>=60?.5:0):1; // weak, facing a loaded special, or far ahead: stay in cover
+  let r=exposureAt(x,y,enemies)*D.safety*care+wellPull(t,x,y);
   for(const h of t.threats)if(G.turnCount-h.turn<=G.tanks.length*2){const d=Math.hypot(x-h.x,y-h.y);if(d<85)r+=(85-d)/85*D.safety*.8;} // enemies already have this spot dialled in
   if(t.firedFrom&&Math.abs(x-t.firedFrom.x)<20)r+=D.safety*.15;
   if(G.gimWarn&&G.gimWarn.of==='wave'&&y>G.gimWarn.wy-30)r+=34+Math.min(30,(y-G.gimWarn.wy)*.1);
@@ -2231,29 +2232,40 @@ function spotRisk(t,x,y,enemies,D){let r=exposureAt(x,y,enemies)*D.safety+wellPu
   const T=G.terrain,ly=(T.liquidY0??T.liquidY)-(G.flood?G.flood.add:G.floodPending?G.floodPending.add:0);if(T.liquid!=='clouds'&&ly-y<70)r+=8+(ly-y<10?40:0);
   for(let dx=-24;dx<=24;dx+=8){const sy=T.surfaceY(x+dx);if(sy<0||sy>T.liquidY-10){r+=3;break;}} // standing at a ledge
   return r;}
-function crateValue(t,c){const ty=CRATE_TYPES[c.type].id;return ty==='heal'?Math.min(30,t.maxHp-t.hp)*.9+4:ty==='ss'?(t.ss>=100?3:22):(t.boost?3:18);}
+function crateValue(t,c){const ty=CRATE_TYPES[c.type].id;return ty==='heal'?(Math.min(30,t.maxHp-t.hp)*.9+4)*(G.twOn&&lowHp(t)?1.5:1):ty==='ss'?(t.ss>=100?3:22):(t.boost?3:18);}
+// ---- who is worth shooting: judged like a person would, not only by the damage of this one shot ----
+function lowHp(t){return t.hp<=28||t.hp<t.maxHp*.3;}
+function threatOf(t,o,foes){const n=foes.length;if(n<2)return 1;const N=G.tanks.length,avg=foes.reduce((a,q)=>a+q.hp,0)/n,s0=o.ch.shots[0],s1=o.ch.shots[1];let v=1;
+  v+=clamp((o.hp/avg-1)*.55,-.25,.5);                                              // nobody should be left to coast to the end untouched
+  v+=clamp((((s0.dmg||0)+(s0.direct||0))/36-1)*.25,-.12,.2);                       // hard hitters
+  if(o.ss>=84)v+=.3;                                                               // its special is ready next turn
+  let k=0;for(let q=1;q<N;q++){const z=G.tanks[(t.i+q)%N];if(z===o)break;if(z.alive&&foe(t,z))k++;}v+=.18*(1-k/(n-1||1)); // acts before the others
+  if(s1.shield&&!o.shield&&o.ammo2>0)v+=.3;                                        // hit it while the shield is still down
+  return clamp(v,.7,1.8);}
+function setThreats(t,D){const f=G.tanks.filter(o=>foe(t,o));for(const o of G.tanks)o.tw=D.smart&&!t.oldAI&&f.includes(o)?threatOf(t,o,f):1;G.twOn=D.smart&&!t.oldAI;}
+function killV(o,dm){return G.twOn?40*clamp(.75+.65*(o.tw-1),.6,1.35)*(dm>=o.hp+5?1:.7):40;} // a kill that only just works out on paper is not certain
 function scoreImpact(t,sx,sy,r,sh,wi,enemies){
   if(sh.dash){const o=r.ht,m=(t.boost?1.5:1)*chgMul(t);if(!o||!foe(t,o))return-500; // the charge: only worth it when it connects
-    const n=r.run<150?7:r.run<270?5:r.run<390?4:3,fl=mkL(o,'flip'),dm=((sh.slam?0:n*3.2)+sh.dmg*(sh.slam?1.05:.95)+(sh.slam&&fl?18:0))*m*(o.shield?.5:1);let v=dm+(dm>=o.hp?42:0)+(sh.put&&!fl?sh.put.pv*.6:0);if(sh.slam)for(const q of G.tanks)if(q!==o&&q!==t&&q.alive){const d=calcDamage(q.x-o.x,q.y-HC-o.y,sh)*m;v+=foe(t,q)?d:ally(t,q)?-d*2:0;}const sd=o.x>=r.x?1:-1,lq=x=>{const q=groundAt(x,o.y-10);return!G.terrain.isSolid(Math.round(clamp(x,0,W-1)),q)||q>G.terrain.liquidY-6;};if(lq(o.x-sd*100))v-=90;if(lq(o.x+sd*150))v+=30;if(t.hp<26)v-=10;return v;}
+    const n=r.run<150?7:r.run<270?5:r.run<390?4:3,fl=mkL(o,'flip'),dm=((sh.slam?0:n*3.2)+sh.dmg*(sh.slam?1.05:.95)+(sh.slam&&fl?18:0))*m*(o.shield?.5:1);let v=dm*(o.tw||1)+(dm>=o.hp?killV(o,dm):0)+(sh.put&&!fl?sh.put.pv*.6:0);if(sh.slam)for(const q of G.tanks)if(q!==o&&q!==t&&q.alive){const d=calcDamage(q.x-o.x,q.y-HC-o.y,sh)*m;v+=foe(t,q)?d:ally(t,q)?-d*2:0;}const sd=o.x>=r.x?1:-1,lq=x=>{const q=groundAt(x,o.y-10);return!G.terrain.isSolid(Math.round(clamp(x,0,W-1)),q)||q>G.terrain.liquidY-6;};if(lq(o.x-sd*100))v-=90;if(lq(o.x+sd*150))v+=30;if(t.hp<26)v-=10;return v;}
   let s=0;const mult=(t.boost?1.5:1)*(r.pm||1)*chgMul(t),k=sh.spray?8:sh.count?(sh.count>4?sh.count*.5:sh.count*.8):sh.air?2:1;
-  if(r.rh){for(const o of r.rh){const dm=sh.dmg*mult*(o.shield?.5:1);if(o===t)s-=dm*2.5;else if(ally(t,o))s-=dm*2.2;else if(foe(t,o)){s+=dm;if(dm>=o.hp)s+=40;}}return s;}
-  if(sh.quake)for(const o of G.tanks){if(!o.alive||o===t)continue;const d=Math.abs(o.x-r.x);if(d>=sh.quake)continue;const dm=sh.qdmg*2.5*(1-d/sh.quake)*quakeFeel(o,r.y)*mult*(o.shield?.5:1);s+=foe(t,o)?dm:ally(t,o)?-dm*2.2:0;}
+  if(r.rh){for(const o of r.rh){const dm=sh.dmg*mult*(o.shield?.5:1);if(o===t)s-=dm*2.5;else if(ally(t,o))s-=dm*2.2;else if(foe(t,o)){s+=dm*(o.tw||1);if(dm>=o.hp)s+=killV(o,dm);}}return s;}
+  if(sh.quake)for(const o of G.tanks){if(!o.alive||o===t)continue;const d=Math.abs(o.x-r.x);if(d>=sh.quake)continue;const dm=sh.qdmg*2.5*(1-d/sh.quake)*quakeFeel(o,r.y)*mult*(o.shield?.5:1);s+=foe(t,o)?dm*(o.tw||1):ally(t,o)?-dm*2.2:0;}
   const extra=[];if(sh.after)for(const sg of[-1,1])for(let q=1;q<=sh.after;q++)extra.push([r.x+sg*sh.r*(.8+q*.55),r.y+10,{r:Math.round(sh.r*(.62-q*.08)),dmg:24-q*3}]);
   if(sh.fissure)for(let q=-sh.fissure;q<=sh.fissure;q++)if(q)extra.push([r.x+q*70,r.y,{r:sh.fisR||40,dmg:22,shape:'crack'}]);
-  for(const[ex,ey,es]of extra){for(const o of enemies)s+=calcDamage(o.x-ex,(o.y-HC)-ey,es)*mult*(o.shield?.5:1);if(G.team)for(const o of G.tanks)if(ally(t,o))s-=calcDamage(o.x-ex,(o.y-HC)-ey,es)*mult*2.2;s-=calcDamage(sx-ex,(sy-9)-ey,es)*mult*2.5;}
+  for(const[ex,ey,es]of extra){for(const o of enemies)s+=calcDamage(o.x-ex,(o.y-HC)-ey,es)*mult*(o.shield?.5:1)*(o.tw||1);if(G.team)for(const o of G.tanks)if(ally(t,o))s-=calcDamage(o.x-ex,(o.y-HC)-ey,es)*mult*2.2;s-=calcDamage(sx-ex,(sy-9)-ey,es)*mult*2.5;}
   if(G.team)for(const o of G.tanks)if(ally(t,o)){let dm=calcDamage(o.x-r.x,(o.y-HC)-r.y,sh)*mult*k;if(o.shield)dm*=.5;s-=dm*2.2;if(dm>=o.hp)s-=60;}
-  for(const o of enemies){let dm=calcDamage(o.x-r.x,(o.y-HC)-r.y,sh)*mult*k;if(o.shield)dm*=.5;s+=dm;if(dm>=o.hp)s+=40;
+  for(const o of enemies){let dm=calcDamage(o.x-r.x,(o.y-HC)-r.y,sh)*mult*k;if(o.shield)dm*=.5;s+=dm*(o.tw||1);if(dm>=o.hp)s+=killV(o,dm);
     if(sh.push&&Math.hypot(o.x-r.x,o.y-9-r.y)<sh.r*2.4)s+=12;if((sh.shape==='crack'||sh.shape==='deep')&&Math.abs(o.x-r.x)<22)s+=14;}
   if(!sh.safe)s-=calcDamage(sx-r.x,(sy-9)-r.y,sh)*mult*2.5;if(sh.push&&Math.hypot(sx-r.x,sy-HC-r.y)<sh.r*2.4)s-=15;
-  if(sh.collapse){const sg=wellNear(r.x,r.y),CR=sg?SING.R:sh.collapse,CD=sg?SING.dmg:36;for(const o of G.tanks){if(!o.alive||o===t)continue;const d=Math.hypot(o.x-r.x,o.y-HC-r.y);if(d>=CR)continue;const dm=CD*mult*(.55+.45*(1-d/CR))*(o.shield?.5:1);s+=foe(t,o)?dm:ally(t,o)?-dm*2.2:0;}if(sg&&Math.hypot(t.x-r.x,t.y-HC-r.y)<SING.r+30)s-=60;}
+  if(sh.collapse){const sg=wellNear(r.x,r.y),CR=sg?SING.R:sh.collapse,CD=sg?SING.dmg:36;for(const o of G.tanks){if(!o.alive||o===t)continue;const d=Math.hypot(o.x-r.x,o.y-HC-r.y);if(d>=CR)continue;const dm=CD*mult*(.55+.45*(1-d/CR))*(o.shield?.5:1);s+=foe(t,o)?dm*(o.tw||1):ally(t,o)?-dm*2.2:0;}if(sg&&Math.hypot(t.x-r.x,t.y-HC-r.y)<SING.r+30)s-=60;}
   if(sh.tunnel&&r.dug>18){let near=1e9;for(const o of enemies)near=Math.min(near,Math.hypot(o.x-r.x,o.y-HC-r.y));if(near<90)s+=14*(1-near/90)+6;}
-  if(r.ht&&sh.direct){const o=r.ht,dm=sh.direct*mult*(o.shield?.5:1);s+=foe(t,o)?dm+(dm>=o.hp?40:0):(o===t||ally(t,o))?-dm*2.5:0;}
-  if(r.th)for(const o of r.th){const dm=18*mult*(o.shield?.5:1);s+=foe(t,o)?dm:(o===t||ally(t,o))?-dm*2.2:0;}
+  if(r.ht&&sh.direct){const o=r.ht,dm=sh.direct*mult*(o.shield?.5:1);s+=foe(t,o)?dm*(o.tw||1)+(dm>=o.hp?killV(o,dm):0):(o===t||ally(t,o))?-dm*2.5:0;}
+  if(r.th)for(const o of r.th){const dm=18*mult*(o.shield?.5:1);s+=foe(t,o)?dm*(o.tw||1):(o===t||ally(t,o))?-dm*2.2:0;}
   if(r.bb&&sh.bounceBoom){const sub=bbSub(sh);for(const q of r.bb){const rr={x:q[0],y:q[1]};
-    for(const o of enemies){let dm=calcDamage(o.x-rr.x,(o.y-HC)-rr.y,sub)*mult;if(o.shield)dm*=.5;s+=dm;}
+    for(const o of enemies){let dm=calcDamage(o.x-rr.x,(o.y-HC)-rr.y,sub)*mult;if(o.shield)dm*=.5;s+=dm*(o.tw||1);}
     if(G.team)for(const o of G.tanks)if(ally(t,o))s-=calcDamage(o.x-rr.x,(o.y-HC)-rr.y,sub)*mult*2.2;
     s-=calcDamage(sx-rr.x,(sy-9)-rr.y,sub)*mult*2.5;}}
-  if(r.bb&&(sh.apex||sh.roll)&&sh.sub){const sub=sh.sub;for(const q of r.bb){for(const o of G.tanks){if(!o.alive)continue;let dm=calcDamage(o.x-q[0],(o.y-HC)-q[1],q[2]||sub)*mult*(q[3]||1);if(o.shield)dm*=.5;s+=foe(t,o)?dm:(o===t||ally(t,o))?-dm*2.5:0;}}}
+  if(r.bb&&(sh.apex||sh.roll)&&sh.sub){const sub=sh.sub;for(const q of r.bb){for(const o of G.tanks){if(!o.alive)continue;let dm=calcDamage(o.x-q[0],(o.y-HC)-q[1],q[2]||sub)*mult*(q[3]||1);if(o.shield)dm*=.5;s+=foe(t,o)?dm*(o.tw||1):(o===t||ally(t,o))?-dm*2.5:0;}}}
   s+=elemValue(t,r,sh,enemies);
   { // combos: what this shot cashes in now, and what it prepares for the next one
     const eat=sh.eat||sh.sub&&sh.sub.eat||sh.sub&&sh.sub.sub&&sh.sub.sub.eat,subs=r.bb&&sh.sub;
@@ -2262,9 +2274,10 @@ function scoreImpact(t,sx,sy,r,sh,wi,enemies){
     if(sh.chain)for(const f of G.fields||[])if(f.k==='rod'&&f.own===t.i&&Math.hypot(r.x-f.x,r.y-f.y)<f.w)for(const o of enemies)if(Math.hypot(o.x-f.x,o.y-f.y)<f.w)s+=16*mult;
     if((sh.r||0)>=20)for(const f of minesNear(r.x,r.y,sh.r)){for(const o of enemies)if(Math.hypot(o.x-f.x,o.y-HC-f.y)<84)s+=15;if(Math.hypot(sx-f.x,sy-HC-f.y)<95)s-=32;}
     if(sh.cluster)s+=7;}
-  if(sh.cluster)for(const o of G.tanks){if(!o.alive)continue;const d=Math.hypot(o.x-r.x,(o.y-HC-r.y)*.7);if(d<150){const dm=sh.sub.dmg*.6*(d<70?2.4:1.4)*mult*(o.shield?.5:1);s+=foe(t,o)?dm:-dm*2.2;}}
+  if(sh.cluster)for(const o of G.tanks){if(!o.alive)continue;const d=Math.hypot(o.x-r.x,(o.y-HC-r.y)*.7);if(d<150){const dm=sh.sub.dmg*.6*(d<70?2.4:1.4)*mult*(o.shield?.5:1);s+=foe(t,o)?dm*(o.tw||1):-dm*2.2;}}
   if(sh.well){let near=null,nd=80;for(const o of enemies){const d=Math.hypot(o.x-r.x,o.y-HC-r.y);if(d<nd){nd=d;near=o;}}if(near&&near.hp>24)s+=r.ht===near?34:26;if(Math.hypot(sx-r.x,sy-HC-r.y)<330)s-=30;if(G.team)for(const o of G.tanks)if(ally(t,o)&&Math.hypot(o.x-r.x,o.y-r.y)<330)s-=20;}
   if(sh.shape==='deep'){const T=G.terrain;for(const o of enemies)if(Math.abs(o.x-r.x)<26&&Math.abs(o.y-r.y)<70)s+=T.liquidY-r.y<sh.r*1.5?34:6;}
+  if(wi===2&&s>4&&G.twOn&&lowHp(t))s+=12; // no point in dying with a loaded special
   if(wi===1&&s>0)s=s*(t.spMood||.8)-3;return s;
 }
 function elemValue(t,r,sh,enemies){let v=0;const hitBy=o=>calcDamage(o.x-r.x,(o.y-HC)-r.y,sh)>0;
@@ -2322,8 +2335,8 @@ function aimBuild(t,tx,e){const sh=t.ch.shots[1],tilt=tiltAt(t.x,t.y);let best=n
     const d=Math.abs(r.x-tx)+Math.max(0,(t.y-80)-r.y)*2+Math.max(0,r.y-(t.y+40));if(Math.abs(r.x-t.x)<40)continue;if(!best||d<best.d)best={d,rel,f,pw};}
   return best&&best.d<40?{rel:best.rel,facing:best.f,power:best.pw,weapon:1}:null;}
 function* planGen(t,allowMove){
-  const e=env(),D=DIFFS[G.settings.diff],s1=t.ch.shots[1],s2=t.ch.shots[2];t.spMood=.42+Math.random()*.62; // sometimes saves the limited shells, sometimes spends them
-  if(canUse(t,2)&&s2.freezeAll&&!(t.ia||[]).includes(2)&&G.tanks.reduce((a,o)=>a+(foe(t,o)?o.frozen>0?(o.hp<=20?60:26):8:0),0)>=24)return{util:2};
+  const e=env(),D=DIFFS[G.settings.diff],s1=t.ch.shots[1],s2=t.ch.shots[2];setThreats(t,D);t.spMood=.42+Math.random()*.62; // sometimes saves the limited shells, sometimes spends them
+  if(canUse(t,2)&&s2.freezeAll&&!(t.ia||[]).includes(2)&&G.tanks.reduce((a,o)=>a+(foe(t,o)?o.frozen>0?(o.hp<=20?60:26):8:0),0)>=(G.twOn&&lowHp(t)?1:24))return{util:2};
   if(canUse(t,2)&&s2.heal&&!(t.ia||[]).includes(2)&&(t.hp<t.maxHp*.8||s2.dome&&spotRisk(t,t.x,t.y,G.tanks.filter(o=>foe(t,o)),D)>D.safety*.3))return{util:2};
   if(s1.shield&&canUse(t,1)&&!t.shield&&!(t.ia||[]).includes(1)){const en=G.tanks.filter(o=>foe(t,o));const rk=spotRisk(t,t.x,t.y,en,D);if(t.hp<t.maxHp*.8||rk>D.safety*.45||en.some(o=>Math.abs(o.x-t.x)<500))return{util:1};}
   if(s1.build&&canUse(t,1)){const en=G.tanks.filter(o=>foe(t,o));if(en.length){const th=en.reduce((a,o)=>Math.abs(o.x-t.x)<Math.abs(a.x-t.x)?o:a),dir=th.x>t.x?1:-1;
