@@ -3004,24 +3004,41 @@ forest:{build(P){const o={};
 });
 const PANO={candy:{w:2472,h:547,top:[112,150,226],join:[195,191,224],bot:[239,164,165],hk:0.68,by:0.95,hz:[255,240,248,.16]},canyon:{w:2472,h:481,top:[196,150,120],join:[232,202,165],bot:[173,120,74],hk:0.68,by:0.95,hz:[250,226,196,.30]},islands:{w:2472,h:571,top:[30,98,186],join:[97,158,210],bot:[157,196,213],hk:0.68,by:0.95,hz:[206,232,255,.36]},volcano:{w:2472,h:512,top:[36,24,30],join:[79,52,53],bot:[55,36,32],hk:0.7,by:0.95,noSun:1,hz:[128,88,84,.26]},fortress:{w:2472,h:490,top:[62,132,206],join:[158,199,227],bot:[102,113,70],hk:0.68,by:0.95,hz:[214,232,246,.22]},factory:{w:2472,h:463,top:[74,70,72],join:[150,132,115],bot:[66,59,53],hk:0.66,by:0.94,noSun:1,hz:[196,176,150,.24]},downtown:{w:2472,h:516,top:[44,70,124],join:[106,134,174],bot:[85,98,114],hk:0.68,by:0.95,noSun:1,hz:[190,180,200,.16]},cove:{w:2472,h:417,top:[34,116,196],join:[92,172,222],bot:[76,144,159],hk:0.6,by:0.93,hz:[214,238,250,.16]},peak:{w:2472,h:572,top:[60,122,192],join:[135,182,217],bot:[184,205,219],hk:0.68,by:0.95,hz:[226,238,250,.18]},moon:{w:2472,h:531,top:[4,6,14],join:[11,19,30],bot:[94,101,110],hk:0.72,by:0.95,noSun:1,hz:[70,80,104,.14]},forest:{w:2472,h:529,top:[26,52,40],join:[62,91,59],bot:[74,98,53],hk:0.86,by:0.98,noSun:1,hz:[176,214,190,.24]}};
 const WTINT={clear:[255,255,255,0],storm:[255,206,184,0],rain:[150,164,186,.05],snow:[238,244,255,.16],calm:[98,112,170,0]};
-const PIMG={};function panoOf(k){let o=PIMG[k];if(!o){o=PIMG[k]={ok:0,a:0};const im=o.im=new Image();im.onload=()=>{o.ok=1;};im.onerror=()=>{o.bad=1;setTimeout(()=>{delete PIMG[k];},8000);};im.src='img/'+k+'.webp';}return o;}
 function drawSkyLights(c,P,T,vOff,L,sun){const Q=P._;
   if(P.night>.04){const yb=L.y+L.h*.3;c.fillStyle='#fff';for(const s of G.stars){const y=s.y*SH*.8+vOff*.02,f=clamp((yb-y)/(L.h*.2),0,1),a=P.night*(.45+.55*Math.sin(T*s.tw+s.ph))*f;if(a<=0)continue;c.globalAlpha=a;const x=((s.x*SW*1.3-cam.x*.02)%SW+SW)%SW;c.fillRect(x,y,s.s,s.s);}c.globalAlpha=1;}
   const sx=SW*P.sunX-cam.x*.01,sy=Math.min(SH*P.sunY,Math.max(L.y,SH*.09))+vOff*.03;
   if(sun&&P.sunA>.02){c.save();c.globalAlpha=P.sunA;const sg=c.createRadialGradient(sx,sy,0,sx,sy,P.sunR*5);sg.addColorStop(0,P.sun);sg.addColorStop(.2,'rgba(255,240,200,.35)');sg.addColorStop(1,'rgba(255,240,200,0)');c.fillStyle=sg;c.fillRect(sx-P.sunR*5,sy-P.sunR*5,P.sunR*10,P.sunR*10);c.fillStyle=P.sun;c.beginPath();c.arc(sx,sy,P.sunR*.8,0,Math.PI*2);c.fill();c.restore();}
   if(P.moonA>.02){c.save();c.globalAlpha=P.moonA;const mg=c.createRadialGradient(sx,sy,0,sx,sy,120);mg.addColorStop(0,'rgba(220,230,255,.4)');mg.addColorStop(1,'rgba(220,230,255,0)');c.fillStyle=mg;c.fillRect(sx-120,sy-120,240,240);c.fillStyle='#f1f0e2';c.beginPath();c.arc(sx,sy,26,0,Math.PI*2);c.fill();c.restore();}
   if(G.bolt&&G.bolt.life>0){c.save();c.strokeStyle=`rgba(230,240,255,${G.bolt.life})`;c.lineWidth=2.5;c.shadowColor='#bcd';c.shadowBlur=18;c.beginPath();G.bolt.pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke();c.restore();}}
-// painted backdrop: one wide picture over a matching sky, coloured by the weather and time of day
+// each stage's picture is cut into depth layers: f far scenery and sky, m the landmark, n the nearest rocks and trees, plus loose clouds
+const CLOUDS={candy:[[0,0,220,93],[0,97,214,96],[0,197,143,56]],islands:[[0,0,237,80],[0,84,208,77],[0,165,147,48]],volcano:[[0,0,378,124],[26,128,212,72]],factory:[[0,0,258,91]],peak:[[0,0,247,78],[0,82,242,78]],canyon:[[0,0,244,80]]},CLOUDOF={fortress:'islands',cove:'islands'};
+const PIMG={};
+function panoOf(k){let o=PIMG[k];if(!o){o=PIMG[k]={ok:0,cnt:0};const get=(key,file,need)=>{const im=o[key]=new Image();im.onload=()=>{if(need&&++o.cnt===o.need)o.ok=1;else if(!need)o.cok=1;};if(need)im.onerror=()=>{setTimeout(()=>{delete PIMG[k];},8000);};im.src='img/'+file+'.webp';};
+    const LS=k==='islands'?'fmin':'fmn';o.need=LS.length;for(const t of LS)get(t,k+'_'+t,1);const ck=CLOUDOF[k]||k;if(CLOUDS[ck])get('c',ck+'_c',0);o.ready=()=>Promise.all([o.f,o.m,o.n].map(im=>im.decode()));}return o;}
+// how each layer answers the camera: par = share of the world's sideways speed, v = up and down, zo = how much it grows as you zoom in
+const LAY={f:{par:.07,v:.03,zo:.03,sc:1,dy:0},m:{par:.26,v:.1,zo:.2,sc:1.02,dy:.012},i:{par:.4,v:.15,zo:.32,sc:1.06,dy:.03},n:{par:.62,v:.24,zo:.55,sc:1.16,dy:.06}};
 function drawPano(c,k,o,P,vOff){const D=PANO[k],Q=P._,T=G.time,z=cam.z,moon=k==='moon';
   const A=WTINT[moon?'clear':G.prevWeather]||WTINT.clear,B=WTINT[moon?'clear':G.weather]||WTINT.clear,t=G.blend,w=A.map((v,i)=>lerp(v,B[i],t));
-  const h=Math.max(SH*D.hk,SW*1.16*D.h/D.w),iw=h*D.w/D.h,by=SH*D.by+vOff*.07*z,y=by-h,pan=Math.min(iw-SW,W*z*.3),x=-(iw-SW)/2-clamp((cam.x+SW/z/2)/W-.5,-.5,.5)*pan;
-  const g=c.createLinearGradient(0,0,0,Math.max(40,y+h*.22));g.addColorStop(0,`rgb(${D.top})`);g.addColorStop(1,`rgb(${D.join})`);c.fillStyle=g;c.fillRect(0,0,SW,SH);
-  if(by-h*.06<SH){c.fillStyle=`rgb(${D.bot})`;c.fillRect(0,by-h*.06,SW,SH-by+h*.06+1);}
-  c.drawImage(o.im,x,y,iw,h);
-  if(D.hz){c.fillStyle=`rgba(${D.hz})`;c.fillRect(0,0,SW,SH);} // a veil of air, so the scenery never reads as ground to stand on
+  const h0=Math.max(SH*D.hk,SW*1.16*D.h/D.w),u=clamp((cam.x+SW/z/2)/W-.5,-.5,.5),zz=clamp(z/Math.max(.42,SW/W),.6,2.6);
+  const place=q=>{const L=LAY[q];let s=h0/D.h*L.sc*Math.pow(zz,L.zo)*(q==='n'&&SW<SH?.78:1);s=Math.max(s,SW*1.03/D.w);const iw=D.w*s,h=D.h*s,by=Math.max(q==='f'?0:SH*(q==='n'?1.01:.985),SH*(D.by+L.dy)+vOff*L.v*z),pan=Math.min(iw-SW,W*z*L.par);return{x:-(iw-SW)/2-u*pan,y:by-h,iw,h,by,s};};
+  const F=place('f'),M=place('m'),Nn=place('n'),hz=D.hz,veil=a=>{if(hz){c.fillStyle=`rgba(${hz[0]},${hz[1]},${hz[2]},${hz[3]*a})`;c.fillRect(0,0,SW,SH);}};
+  const g=c.createLinearGradient(0,0,0,Math.max(40,F.y+F.h*.22));g.addColorStop(0,`rgb(${D.top})`);g.addColorStop(1,`rgb(${D.join})`);c.fillStyle=g;c.fillRect(0,0,SW,SH);
+  if(F.by-F.h*.05<SH){c.fillStyle=`rgb(${D.bot})`;c.fillRect(0,F.by-F.h*.05,SW,SH-F.by+F.h*.05+1);}
+  c.drawImage(o.f,F.x,F.y,F.iw,F.h);veil(.55);const lights=!moon&&k!=='forest',day=P.night<.5;if(lights&&day)drawSkyLights(c,P,T,vOff,F,!D.noSun&&!(k==='canyon'&&P.sunY>.25));
+  const cl=CLOUDS[CLOUDOF[k]||k];
+  if(cl&&o.cok)for(let i=0;i<7;i++){const near=i%2,r=cl[i%cl.length],s=(near?1.25:.75)*(.85+aHash(i*7+3)*.4)*Math.max(.7,SH/900)*Math.pow(zz,near?.2:.08),span=SW+r[2]*s+260,par=near?.19:.12;
+    const x=((aHash(i*13+1)*span*3+T*(near?11:5)*(G.wind<0?-1:1)-(u*W*z)*par)%span+span)%span-r[2]*s-60,y=SH*(near?.03+aHash(i*5)*.16:.12+aHash(i*5)*.2)+vOff*(near?.08:.05)*z;c.globalAlpha=(near?.92:.7)*(k==='volcano'?.38:k==='canyon'||k==='factory'?.6:1);c.drawImage(o.c,r[0],r[1],r[2],r[3],x,y,r[2]*s,r[3]*s);}
+  c.globalAlpha=1;
+  c.drawImage(o.m,M.x,M.y,M.iw,M.h);veil(.3);if(o.i){const I=place('i');c.drawImage(o.i,I.x,I.y,I.iw,I.h);}veil(.14);
+  if(k==='cove')c.drawImage(o.n,Nn.x,Nn.y,Nn.iw,Nn.h);
+  else{ // the left and right halves frame the view: pulled together so both show up as you travel, never quicker than the ground itself
+    const cut=k==='candy'?1000:D.w/2,room=Math.max(0,W*z-SW),full=clamp(SW+room*LAY.n.par,Nn.iw*.58,Nn.iw),x0=-(full-SW)*(u+.5>0&&room>1?clamp(cam.x*z/room,0,1):.5),wl=cut*Nn.s;
+    c.drawImage(o.n,0,0,cut,D.h,x0,Nn.y,wl,Nn.h);c.drawImage(o.n,cut,0,D.w-cut,D.h,x0+full-(Nn.iw-wl),Nn.y,Nn.iw-wl,Nn.h);}
+  if(Nn.by<SH){c.fillStyle=`rgb(${D.bot})`;c.fillRect(0,Nn.by-1,SW,SH-Nn.by+2);}veil(k==='islands'?.8:.3);
   if(w[0]<254||w[1]<254||w[2]<254){c.save();c.globalCompositeOperation='multiply';c.fillStyle=`rgb(${w[0]|0},${w[1]|0},${w[2]|0})`;c.fillRect(0,0,SW,SH);c.restore();}
   if(w[3]>.01){c.fillStyle=mixc(Q.mist,Q.mist,0,w[3]);c.fillRect(0,0,SW,SH);}
-  return{x,y,h,iw,by,s:h/D.h};}
+  if(lights&&!day)drawSkyLights(c,P,T,vOff,F,false);
+  return F;}
 function panoLife(c,k,L,P){const T=G.time,H={c};
   if(k==='volcano'){const gx=L.x+1240*L.s,gy=L.y+165*L.s,r=150*L.s*(1+.12*Math.sin(T*2.3));c.save();c.globalCompositeOperation='lighter';const g=c.createRadialGradient(gx,gy,0,gx,gy,r);g.addColorStop(0,`rgba(255,120,30,${.3+.12*Math.sin(T*5)})`);g.addColorStop(1,'rgba(255,60,0,0)');c.fillStyle=g;c.fillRect(gx-r,gy-r,r*2,r*2);c.restore();
     motes(H,'embers2',40,p=>{const x=((p.x+Math.sin(T*.4+p.ph)*.02+T*.006*p.v)%1+1)%1*SW,y=SH*(1-((p.y+T*.05*p.v)%1));c.fillStyle=`rgba(255,${130+p.s*60|0},50,${.4+.4*Math.sin(T*3+p.ph)})`;c.beginPath();c.arc(x,y,1+p.s,0,Math.PI*2);c.fill();});}
@@ -3032,7 +3049,7 @@ function drawBackground(c){
   const P=palette(),T=G.time,Q=P._;
   const ty0=G.terrain&&G.state!=='title'?(G.terrain.type==='training'?'fortress':G.terrain.type):'',pk=PANO[ty0]?ty0:'',po=pk?panoOf(pk):null;
   if(po&&po.ok){const vO=H*.5-(cam.y+SH/cam.z/2),L=drawPano(c,pk,po,P,vO);
-    if(pk!=='moon'&&pk!=='forest')drawSkyLights(c,P,T,vO,L,!PANO[pk].noSun);panoLife(c,pk,L,P);return;}
+    panoLife(c,pk,L,P);return;}
   const g=c.createLinearGradient(0,0,0,SH);g.addColorStop(0,P.skyTop);g.addColorStop(.62,mixc(Q.skyTop,Q.skyBot,.75));g.addColorStop(1,P.skyBot);c.fillStyle=g;c.fillRect(0,0,SW,SH);
   const cyN=cam.y+SH/cam.z/2,vOff=(H*.5-cyN);
   if(P.night>.04){c.fillStyle='#fff';for(const s of G.stars){const a=P.night*(.45+.55*Math.sin(T*s.tw+s.ph));if(a<=0)continue;c.globalAlpha=a;const x=((s.x*SW*1.3-cam.x*.02)%SW+SW)%SW;c.fillRect(x,s.y*SH+vOff*.02,s.s,s.s);}c.globalAlpha=1;}
