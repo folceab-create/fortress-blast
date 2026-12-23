@@ -1480,7 +1480,42 @@ function pullTank(t,x,y,time){const dx=x-t.x,dy=(y+HC*.5)-t.y;t.knock=true;t.fal
 function spawnWell(x,y,owner){G.fields=G.fields||[];let h=G.hitTank;if(!h||!h.alive||h===owner){h=null;let bd=78;for(const t of G.tanks){if(!t.alive||t===owner)continue;const d=Math.hypot(t.x-x,t.y-HC-y);if(d<bd){bd=d;h=t;}}}
   if(h)G.fields=G.fields.filter(f=>!(f.k==='well'&&f.side===1&&f.pid===h.i));
   G.fields.push({k:'well',x:Math.round(clamp(h?h.x:x,20,W-20)),y:Math.round(h?h.y-HC:y-30),w:h?125:95,own:owner.i,left:2,ph:(x*.013)%6,pid:h?h.i:0,side:h?1:0});
-  addText(x,y-90,h?'◉ 取り付いた！弾が吸い寄せられる':'◉ ブラックホール','#d6b4ff',22);sfx.tone({f:120,f2:60,type:'sine',dur:1.2,vol:.1,wet:.5});}
+  wellBirth(G.fields[G.fields.length-1],!!h);}
+// birth of a black hole (visual only): space cracks and is sucked to a point -> the point bursts open -> the disk unfurls and it settles down
+const BIRTH={a:.55,D:2.1};
+function wellBirth(f,held){const x=f.x,y=f.y,A=BIRTH.a,cr=[];for(let k=0;k<11;k++){const a=k/11*6.283+rand(-.2,.2),L=rand(110,250),p=[[0,0]];for(let m=1;m<=6;m++){const r=L*m/6,b=a+rand(-.16,.16);p.push([Math.cos(b)*r,Math.sin(b)*r]);}cr.push(p);}
+  G.birth={x,y,t0:G.time,held,cr};G.bgDark=Math.max(G.bgDark||0,G.time+1.7);cam.mode='point';cam.obj=null;cam.px=x;cam.py=y+45;fitCam(x-330,x+330,520);
+  sfx.noise({dur:A,vol:.3,ft:'bandpass',f:200,f2:3800,q:1.2,a:A*.92,wet:.4});sfx.tone({f:90,f2:1500,dur:A,vol:.1,a:A*.92,wet:.5});for(let k=0;k<3;k++)sfx.tone({f:2300+k*640,f2:900,type:'triangle',dur:.12+k*.07,vol:.05,wet:.6});
+  emitFx(1.6,(dt,t,e)=>{const now=t<A;
+    if(now||t<1.25)for(let k=0;k<(now?6:3);k++){const a=Math.random()*6.283,r=rand(110,now?330:230),l=rand(.2,.36);PT({type:k%2?'glow':'spark',x:x+Math.cos(a)*r,y:y+Math.sin(a)*r*.75,vx:(-Math.cos(a)-Math.sin(a)*.6)*r/l*.9,vy:(-Math.sin(a)+Math.cos(a)*.6)*r/l*.68,max:l,col:k%2?['#c79aff','#ffffff','#8ab4ff'][k%3]:'214,180,255'});}
+    if(now&&Math.random()<.5){const gx=x+rand(-190,190),gy=G.terrain.surfaceY(clamp(Math.round(gx),0,W-1));if(gy>0&&Math.abs(gy-y)<240){const l=.5;PT({type:'debris',x:gx,y:gy,vx:(x-gx)/l,vy:(y-gy)/l-40,g:0,max:l,size:2+Math.random()*4,color:debrisColor()});}}
+    if(now&&!(e.r>t)){e.r=t+.13;PT({type:'ring',x,y,R:260,inv:1,max:.26,col:'190,130,255'});}
+    if(!now&&!e.b){e.b=1;G.flash=Math.max(G.flash,.5);G.shake=Math.max(G.shake,20);
+      PT({type:'ring',x,y,R:430,max:.6,col:'235,220,255'});PT({type:'ring',x,y,R:300,sx:1,sy:.26,max:.75,col:'190,130,255'});PT({type:'ring',x,y,R:560,sx:1,sy:.2,max:.9,col:'130,180,255'});PT({type:'flash',x,y,R:300,max:.3,col:'205,170,255'});
+      for(let k=0;k<44;k++){const a=k/44*6.283,v=rand(200,560);PT({type:k%4?'glow':'shard',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v*.7,g:k%4?0:380,max:rand(.4,.8),size:5,w:rand(-9,9),col:['#ffffff','#d9b0ff','#9ac2ff'][k%3],color:'#b58cff'});}
+      for(let k=0;k<8;k++)zig(x,y,k/8*6.283,rand(80,170),'222,186,255');
+      addText(x,y-120,held?'◉ 取り付いた！弾が吸い寄せられる':'◉ ブラックホール発生！','#e2c4ff',held?22:28);
+      sfx.tone({f:88,f2:26,dur:1.3,vol:.6});sfx.noise({dur:1.2,vol:.5,ft:'lowpass',f:1200,f2:60,brown:true,wet:.6});sfx.tone({f:1900,f2:140,type:'sawtooth',dur:.4,vol:.06,wet:.6});sfx.tone({f:110,f2:64,dur:1.6,vol:.12,wet:.6});}
+    if(held&&t>1.13&&!e.c){e.c=1;G.shake=Math.max(G.shake,7);PT({type:'ring',x,y,R:80,max:.3,col:'230,200,255'});sfx.tone({f:420,f2:170,type:'square',dur:.12,vol:.06,wet:.3});}});}
+function birthOf(f){const b=G.birth;return b&&Math.abs(b.x-f.x)<60&&Math.abs(b.y-f.y)<60&&G.time-b.t0<BIRTH.D?b:null;}
+let LENS=null;
+// twists the picture that is already on the canvas around (x,y): nested discs, each turned and pulled a little further
+function lensWarp(c,x,y,R,tw,pull){const m=c.getTransform(),px=m.a*x+m.c*y+m.e,py=m.b*x+m.d*y+m.f,r=Math.min(R*m.a,420);if(r<20||px<-r||py<-r||px>c.canvas.width+r||py>c.canvas.height+r)return;
+  const n=Math.ceil(r);if(!LENS)LENS=mkCv(420,420);const[lv,q]=LENS;q.setTransform(1,0,0,1,0,0);q.globalCompositeOperation='copy';q.drawImage(c.canvas,px-r,py-r,2*r,2*r,0,0,n,n);
+  c.save();c.setTransform(1,0,0,1,px,py);c.globalAlpha=1;for(let k=1;k<10;k++){const v=k/10,ro=r*(1-v);c.save();c.beginPath();c.arc(0,0,ro,0,6.283);c.clip();c.rotate(tw*v*v);const z=1-pull*v*(1-v*.3);c.scale(z,z);c.drawImage(lv,0,0,n,n,-r,-r,2*r,2*r);c.restore();}c.restore();}
+function drawBirth(c){const b=G.birth;if(!b)return;const t=G.time-b.t0,A=BIRTH.a,D=BIRTH.D;if(t>=D||t<0){G.birth=null;return;}const T=G.time;
+  const pn=performance.now();if(b.ln&&pn-b.ln>45)b.slow=(b.slow||0)+1;b.ln=pn; // slow device: drop the warp, keep the rest
+  if(t<A+.35&&!(b.slow>2)){const u=t<A?Math.pow(t/A,1.6):Math.pow(1-(t-A)/.35,2);lensWarp(c,b.x,b.y,270,2.1*u*(t<A?1:-.8),.42*u*(t<A?-1:1));}
+  c.save();c.translate(b.x,b.y);c.globalCompositeOperation='lighter';
+  if(t<A){const u=t/A;for(const[w,al,col]of[[9,.22,'150,90,255'],[3.4,.6,'205,160,255'],[1.3,1,'255,255,255']]){c.strokeStyle=`rgba(${col},${al})`;c.lineWidth=w*(1-u*.4);c.beginPath();const g=Math.min(1,u*3.2),z=u<.6?1:1-Math.pow((u-.6)/.4,2);for(const p of b.cr)p.forEach(([X,Y],i)=>{if(i/6<=g)i?c.lineTo(X*z,Y*z):c.moveTo(0,0);});c.stroke();} // space cracks, then the cracks are swallowed
+    const r=6+26*u,g=c.createRadialGradient(0,0,0,0,0,r*3);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.3,'rgba(215,180,255,.7)');g.addColorStop(1,'rgba(120,60,255,0)');c.fillStyle=g;c.beginPath();c.arc(0,0,r*3,0,6.283);c.fill();}
+  else{const v=(t-A)/(D-A),k=Math.pow(1-v,1.7);
+    const beam=(L,w,al,col)=>{c.fillStyle=`rgba(${col},${al})`;c.beginPath();c.moveTo(-L,0);c.quadraticCurveTo(0,-w,L,0);c.quadraticCurveTo(0,w,-L,0);c.fill();};
+    const j=Math.max(0,1-(t-A)/.95);if(j>0){c.save();c.rotate(-.16);beam(560*Math.sqrt(j),18*j,.5*j,'170,130,255');beam(430*Math.sqrt(j),6*j,j,'255,255,255');c.rotate(Math.PI/2);beam(330+90*(1-j),44*j,.35*j,'120,150,255');beam(300+90*(1-j),18*j,.8*j,'225,215,255');c.restore();} // lens streak + polar jets
+    for(let q=0;q<5;q++){c.save();c.rotate(T*(3.2+q*.5)*(.5+k)+q*1.26);c.strokeStyle=`rgba(${q%2?'160,195,255':'210,150,255'},${.65*k})`;c.lineWidth=5-q*.5;c.beginPath();for(let m=0;m<20;m++){const a=m*.17,r=(26+m*9)*(.5+1.1*Math.sqrt(1-k));c.lineTo(Math.cos(a)*r,Math.sin(a)*r*.6);}c.stroke();c.restore();}
+    {const e=t-A,hr=52*Math.min(1,e/.12)*Math.max(b.held?0:.23,1-Math.pow(Math.max(0,e-.12)/.62,2))*(b.held||e<1?1:0);if(hr>2){const hh=Math.min(1,hr/40);wellDisk(c,hr,hh,Math.PI,Math.PI*2);c.globalCompositeOperation='source-over';c.fillStyle='#05000c';c.beginPath();c.arc(0,0,hr,0,6.283);c.fill();c.strokeStyle='rgba(225,190,255,.95)';c.lineWidth=3;c.stroke();c.globalCompositeOperation='lighter';wellDisk(c,hr,hh,0,Math.PI);} // the tank is swallowed for a moment, then the hole shrinks behind it
+    if(b.held){const u=Math.min(1,Math.max(0,(t-.85)/.28)),al=t<.85?0:t<1.18?1:Math.max(0,1-(t-1.18)/.6),r=150-98*u*u;if(al>0)for(const an of[-.6,.6,1.57]){c.strokeStyle=`rgba(222,190,255,${al})`;c.lineWidth=3;c.beginPath();c.ellipse(0,0,r,r*.3,an+(1-u)*2,0,6.283);c.stroke();}}}} // shackles close on the tank it caught
+  c.restore();}
 const SING={R:1000,r:165,dmg:42,t:1.7};
 function wellNear(x,y){let b=null,bd=150;for(const f of G.fields||[])if(f.k==='well'){const d=Math.hypot(f.x-x,f.y-y);if(d<bd){bd=d;b=f;}}return b;}
 // collapse shell + black hole: the hole swells into a singularity, drags in everything for 1000px around, then blows
@@ -2288,7 +2323,7 @@ function setupMatch(seed,type,pl,diff,weather){if(type==='moon'&&weather!=='calm
   G.terrain=new Terrain(seed,type);
   G.team=pl.length>=2&&pl.every(p=>p.tm===0||p.tm===1)&&new Set(pl.map(p=>p.tm)).size===2;G.teamLast=[-1,-1];
   const tcols=G.team?teamColors(pl.map(p=>p.tm)):null;
-  G.tanks=[];G.deathOrder=[];G.projectiles=[];G.particles=[];G.texts=[];G.turnCount=0;G.round=0;G.roundSeen=new Set();G.roundFull=false;G.meteorWarn=null;G.meteorNext=4;G.cutin=null;G.hold=0;G.fields=[];G.beams=[];G.chain=[];G.waves=[];G.flood=null;G.floodPending=null;G.gimNext=3;G.plane=null;G.jets=[];G.wave=G.aval=G.timber=G.strike=null;G.actPrev=null;G.fwDark=G.bgDark=0;G.emit=[];G.raijin=null;G.singu=null;G.revive=null;G.ice=[];G.gimPending=null;G.gimWarn=null;G.afterMeteor=null;G.afterPreview=null;G.wind=0;G.cpu=null;G.crates=[];G.crateId=0;G.locks={};
+  G.tanks=[];G.deathOrder=[];G.projectiles=[];G.particles=[];G.texts=[];G.turnCount=0;G.round=0;G.roundSeen=new Set();G.roundFull=false;G.meteorWarn=null;G.meteorNext=4;G.cutin=null;G.hold=0;G.fields=[];G.beams=[];G.chain=[];G.waves=[];G.flood=null;G.floodPending=null;G.gimNext=3;G.plane=null;G.jets=[];G.wave=G.aval=G.timber=G.strike=null;G.actPrev=null;G.fwDark=G.bgDark=0;G.emit=[];G.raijin=null;G.singu=null;G.birth=null;G.revive=null;G.ice=[];G.gimPending=null;G.gimWarn=null;G.afterMeteor=null;G.afterPreview=null;G.wind=0;G.cpu=null;G.crates=[];G.crateId=0;G.locks={};
   const rng=mulberry32(seed^0x5bd1e995),n=pl.length,slots=[...Array(n).keys()],placed=[];
   for(let i=n-1;i>0;i--){const j=Math.floor(rng()*(i+1));[slots[i],slots[j]]=[slots[j],slots[i]];}
   // fewer players = closer together: a spacing per player count, packed into a band near the map centre (8 players still use the whole map)
@@ -3265,11 +3300,12 @@ function drawRodShape(c,T,live){ // drawn along +x, the point at x=0
   c.fillStyle='#d8a030';for(const x of[-24,-40,-54]){c.fillRect(x,-6,4,12);c.strokeRect(x,-6,4,12);}c.fillStyle='#ffe35a';c.beginPath();c.arc(-71,0,6.5,0,Math.PI*2);c.fill();c.stroke();
   if(live){c.save();c.globalCompositeOperation='lighter';c.fillStyle=`rgba(255,240,150,${.3+.15*Math.sin(T*12)})`;c.beginPath();c.arc(-71,0,15,0,Math.PI*2);c.fill();c.strokeStyle='rgba(255,252,210,.9)';c.lineWidth=1.4;for(let k=0;k<2;k++){let x=-71,y=0;c.beginPath();c.moveTo(x,y);for(let m=0;m<4;m++){x+=rand(-4,14);y+=rand(-9,9);c.lineTo(x,y);}c.stroke();}c.restore();}}
 function drawRod(c,f,T){c.save();c.strokeStyle=`rgba(255,230,120,${.2+.1*Math.sin(T*3)})`;c.setLineDash([6,8]);c.lineWidth=2;c.beginPath();c.arc(f.x,f.y,f.w,0,Math.PI*2);c.stroke();c.setLineDash([]);c.translate(f.x,f.y);c.rotate(f.ang??Math.PI/2);drawRodShape(c,T,true);c.restore();}
-function drawWell(c,f,T){const R=f.w*3;c.save();c.translate(f.x,f.y);
+function wellDisk(c,r,hot,a0,a1){c.save();c.globalCompositeOperation='lighter';for(const[w,al,col]of[[.5,.3,'255,140,90'],[.26,.65,'255,205,160'],[.09,1,'255,250,240']]){c.strokeStyle=`rgba(${col},${al*Math.min(1,hot*1.6)})`;c.lineWidth=r*w;c.beginPath();c.ellipse(0,0,r*2.2,r*.46,-.16,a0,a1);c.stroke();}c.restore();}
+function drawWell(c,f,T){const R=f.w*3;const B=birthOf(f);let big=1,hot=0;if(B){const t=T-B.t0-BIRTH.a;if(t<0)return;const v=Math.min(1,t/(BIRTH.D-BIRTH.a));hot=Math.pow(1-v,1.3);big=1+3*hot*Math.min(1,t/.13);}c.save();c.translate(f.x,f.y);if(B){const z=Math.min(1,.25+(1-hot)*1.1);c.scale(z,z);big/=z;}
   const g=c.createRadialGradient(0,0,4,0,0,R);g.addColorStop(0,'rgba(10,0,25,.95)');g.addColorStop(.12,'rgba(40,10,80,.8)');g.addColorStop(.4,'rgba(120,60,220,.18)');g.addColorStop(1,'rgba(120,60,220,0)');c.fillStyle=g;c.beginPath();c.arc(0,0,R,0,Math.PI*2);c.fill();
   c.globalCompositeOperation='lighter';for(let k=0;k<4;k++){const rr=R*(.2+k*.18),ph=T*(2.2-k*.4)+k;c.strokeStyle=`rgba(190,140,255,${.5-k*.1})`;c.lineWidth=2;c.beginPath();c.ellipse(0,0,rr,rr*.42,.3,ph,ph+Math.PI*1.3);c.stroke();}
   for(let k=0;k<16;k++){const a=T*3+k*.9,rr=R*(((T*.35+k*.13)%1)*.9+.08);c.fillStyle='rgba(230,210,255,.8)';c.beginPath();c.arc(Math.cos(-a)*rr,Math.sin(-a)*rr*.42,1.6,0,Math.PI*2);c.fill();}
-  c.globalCompositeOperation='source-over';c.fillStyle='#05000c';c.beginPath();c.arc(0,0,12,0,Math.PI*2);c.fill();c.strokeStyle='rgba(220,180,255,.9)';c.lineWidth=2;c.stroke();
+  c.globalCompositeOperation='source-over';c.fillStyle='#05000c';if(hot>0)wellDisk(c,12*big,hot,Math.PI,Math.PI*2);c.fillStyle='#05000c';c.beginPath();c.arc(0,0,12*big,0,Math.PI*2);c.fill();c.strokeStyle='rgba(220,180,255,.9)';c.lineWidth=2+2*hot;c.stroke();if(hot>0){wellDisk(c,12*big,hot,0,Math.PI);if(hot>.35){c.restore();return;}}
   c.font='800 14px system-ui';c.textAlign='center';c.fillStyle='rgba(235,220,255,.95)';c.strokeStyle='rgba(0,0,0,.6)';c.lineWidth=3;const lb=`◉ あと${Math.ceil(f.left)}ターン`;c.strokeText(lb,0,-R*.5-6);c.fillText(lb,0,-R*.5-6);c.restore();}
 function drawFields(c){const T=G.time;
   for(const f of G.fields){if(f.k==='well'){drawWell(c,f,T);continue;}if(f.k==='fire'){drawFirePool(c,f,T);continue;}if(f.k==='portal'){drawPortal(c,f,T);continue;}if(f.k==='rod'){drawRod(c,f,T);continue;}if(f.k==='mine'){drawMine(c,f,T);continue;}let gy=f.y??G.terrain.surfaceY(Math.round(f.x));if(gy<0)gy=G.terrain.liquidY;const top=gy-1100;c.save();
@@ -3526,7 +3562,7 @@ function drawWorld(c){
   c.globalCompositeOperation='lighter';for(const p of G.projectiles){if(p.dead)continue;const lk=p.shot.look;if(lk==='mist'||lk==='rod'||lk==='oil'||lk==='rifle'||lk==='ap'||lk==='dirt'||lk==='tornado')continue;const r=Math.min(p.shot.size||4.5,6)*(p.shot.size>6?1.2:1);const g=c.createRadialGradient(p.x,p.y,0,p.x,p.y,r*3.5);const hc=lk==='spark'?null:HALO[fxOf(p.shot)];if(lk==='spark')continue;g.addColorStop(0,p.st?'rgba(170,240,255,.95)':hc?`rgba(${hc},.75)`:'rgba(255,240,180,.9)');g.addColorStop(1,p.st?'rgba(60,160,255,0)':hc?`rgba(${hc},0)`:'rgba(255,140,40,0)');c.fillStyle=g;c.beginPath();c.arc(p.x,p.y,r*3.5,0,Math.PI*2);c.fill();}
   c.restore();
   if(G.fwDark>G.time){c.fillStyle=`rgba(4,6,30,${.55*Math.min(1,(G.fwDark-G.time)/.8)})`;c.fillRect(cam.x-50,cam.y-50,SW/cam.z+100,SH/cam.z+100);}
-  drawSingu(c);drawRaijin(c);drawPillars(c);drawStars(c);sparkTails(c);
+  drawBirth(c);drawSingu(c);drawRaijin(c);drawPillars(c);drawStars(c);sparkTails(c);
   for(const p of G.projectiles)if(!p.dead)drawShell(c,p);
   drawGuide(c);drawBolts(c);
   drawLiquid(c,true);
@@ -3669,7 +3705,7 @@ function update(dt){
   if(G.state==='flying'&&G.hold>0){G.hold=Math.max(0,G.hold-dt);G.acc=0;}
   else if(G.state==='flying'){const e=env();G.acc+=dt;let n=0;while(G.acc>=DT&&n<40){G.acc-=DT;n++;for(const p of G.projectiles)stepProjectile(p,e);stepChain();}
     G.projectiles=G.projectiles.filter(p=>!p.dead);if(!G.projectiles.length&&!(G.chain&&G.chain.length)){G.state='settling';G.settle=0;G.acc=0;}}
-  if(G.state==='settling'){G.settle+=dt;if(G.tanks.some(o=>o.alive&&o.falling)||G.wave||G.aval&&!G.aval.done||G.timber&&!G.timber.done||G.strike||G.revive||(G.fields||[]).some(f=>f.fly))G.settle=Math.min(G.settle,.4);if(G.settle>.75&&G.afterMeteor){const am=G.afterMeteor;G.afterMeteor=null;const ct=current();if(ct&&(ct.alive||canRevive(ct)))startTurnPhase(am.w);else G.settle=0;}
+  if(G.state==='settling'){G.settle+=dt;if(G.tanks.some(o=>o.alive&&o.falling)||G.wave||G.aval&&!G.aval.done||G.timber&&!G.timber.done||G.strike||G.revive||G.birth&&G.time-G.birth.t0<1.5||(G.fields||[]).some(f=>f.fly))G.settle=Math.min(G.settle,.4);if(G.settle>.75&&G.afterMeteor){const am=G.afterMeteor;G.afterMeteor=null;const ct=current();if(ct&&(ct.alive||canRevive(ct)))startTurnPhase(am.w);else G.settle=0;}
     else if(G.settle>.75){if(NET.on){if(NET.host)hostNextTurn();else G.state='waiting';}else if(G.turnCount===0)beginTurn();else endTurn();}}
   if(NET.on&&G.state==='aim'&&t&&t.alive&&isLocal(t)){NET.aimT-=dt;if(NET.aimT<=0){NET.aimT=1/15;
     const a={n:NET.turnN,x:t.x,y:t.y,r:Math.round(t.rel*10)/10,f:t.facing,w:t.weapon,ch:t.charging?1:0,cp:Math.round(t.chargePower*10)/10,pk:t.picked.slice(),ia:(t.ia||[]).slice()};
