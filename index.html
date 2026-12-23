@@ -1270,7 +1270,7 @@ function simulateShot0(t,sx,sy,a,pw,e,shot){
   // plain ballistic flight through open sky: same arithmetic as stepBall, without the collision tests that cannot succeed there
   const sky=!G.slowSim&&!p.st&&!p.wb&&!p.hm&&!shot.dash&&!(G.fields||[]).some(f=>f.k!=='fire'&&f.k!=='rod'&&f.k!=='mine')?skyLine():null,ax=sky?e.wind*p.wm:0,ay=sky?e.g*p.gm:0,dg=e.drag,own=sy-HC-TANK_R-28;
   for(let i=0;i<2400;i++){if(sky){let x=p.x,y=p.y,vx=p.vx,vy=p.vy;for(;i<2399;i++){const ux=vx+(ax-dg*vx)*DT,uy=vy+(ay-dg*vy)*DT,X=x+ux*DT,Y=y+uy*DT;if(X<0||X>=W||Y<-3900||Y>=sky[X>>6]||Y>=own&&X>sx-80&&X<sx+80||shot.apex&&uy>0)break;x=X;y=Y;vx=ux;vy=uy;tt+=DT;if(cd>0)cd-=DT;}p.x=x;p.y=y;p.vx=vx;p.vy=vy;}
-    const px=p.x,py=p.y;stepBall(p,e,DT);tt+=DT;if(shot.passBuilt&&!p.amp&&builtAt(p.x,p.y))p.amp=1;if(p.swal&&shot.collapse)return{x:p.swx,y:p.swy};if(p.swal&&!tankHitAt(p.x,p.y,t,tt,self,pr)||outOfWorld(p))return null;{const ht=tankHitAt(p.x,p.y,t,shot.dash?0:tt,self,pr);
+    const px=p.x,py=p.y;stepBall(p,e,DT);tt+=DT;G.simT=tt;if(shot.passBuilt&&!p.amp&&builtAt(p.x,p.y))p.amp=1;if(p.swal&&shot.collapse)return{x:p.swx,y:p.swy};if(p.swal&&!tankHitAt(p.x,p.y,t,tt,self,pr)||outOfWorld(p))return null;{const ht=tankHitAt(p.x,p.y,t,shot.dash?0:tt,self,pr);
       if(ht&&shot.tankBounce&&bn>0){if(!(cd>0&&lt===ht)){const cx=ht.x,cy=ht.y-HC;let nx=p.x-cx,ny=p.y-cy;const l=Math.hypot(nx,ny)||1;nx/=l;ny/=l;const dot=p.vx*nx+p.vy*ny;if(dot<0){p.vx=(p.vx-2*dot*nx)*.88;p.vy=(p.vy-2*dot*ny)*.88;}const R=TANK_R+pr+1;p.x=cx+nx*R;p.y=cy+ny*R;bn--;lt=ht;cd=.18;(bb=bb||[]).push([p.x,p.y]);(th=th||[]).push(ht);}}
       else if(ht)return{x:p.x,y:p.y,bb,th,hit:1,ht,dug,tp,used:(shot.bounces||0)-bn,amp:p.amp,run:p.run};}
     if(shot.dash){const dl=Math.hypot(p.x-px,p.y-py),nc=noseCost(p,dl);p.run+=dl;if((p.used=(p.used||0)+Math.max(dl,nc))>=p.lim||nc&&(pc-=nc)<=0)return{x:p.x,y:p.y};dug+=nc;continue;}
@@ -1334,6 +1334,7 @@ function updateTank(t,dt){
     t.falling=true;t.vy=Math.min(t.vy+700*dt,1000);t.fallAcc+=t.vy*dt;
     while(t.fallAcc>=1){t.fallAcc-=1;t.y+=1;if(supported(t.x,t.y)){t.fallAcc=0;break;}}
   }
+  if(!(NET.on&&!NET.host&&G.state==='aim'&&t===current()&&!isLocal(t)))portalTouch(t);
   const tr=G.terrain;const lim=tr.liquidY+(tr.liquid==='clouds'?40:12);
   if(t.alive&&t.y>lim)killTank(t,t.lastHitBy,tr.type==='moon'?'奈落へ落下KO！':{water:'水没KO！',lava:'溶岩KO！',clouds:'落下KO！',acid:'溶解KO！',choco:'チョコまみれKO！'}[tr.liquid]);
 }
@@ -1978,7 +1979,9 @@ function gimStep(idx,nn){if(G.training)return null;const T=G.terrain,R=Math.rand
     case'cove':{const dir=R()<.5?1:-1,wy=Math.round(T.liquidY-230);return later({k:'wave',dir,wy},{xs:[],r:0,wy,dir});}
     case'peak':{let best=null;for(const t of al)for(const d of[-1,1]){const g=slopeRun(T,Math.round(t.x),d);if(!g||Math.abs(t.y-T.surfaceY(Math.round(t.x)))>30)continue;const sc=g.drop*(t===tg?1.5:1)*(.8+R()*.4);if(g.drop>90&&(!best||sc>best.sc))best={sc,g};}
       if(!best)return null;const{x0,x1,dir}=best.g,n=Math.min(9,Math.ceil(Math.abs(x1-x0)/75)),xs=[];for(let k=0;k<=n;k++)xs.push(Math.round(x0+(x1-x0)*k/n));return later({k:'aval',x0,x1,dir},{xs,r:44,dir});}
-    case'moon':{if((G.fields||[]).some(f=>f.k==='portal'))return null;const pick=(a,b)=>{const x=Math.round(a+R()*(b-a)),sy=T.surfaceY(x);let top=sy>0?sy:H-200;for(let q=-80;q<=80;q+=20){const v=T.surfaceY(clamp(x+q,0,W-1));if(v>0&&v<top)top=v;}return[x,Math.round(clamp(top-105-R()*170,130,H-200))];};
+    case'moon':{if((G.fields||[]).some(f=>f.k==='portal'))return null;const walkIn=(x,dir)=>{let px=x-dir*96,py=T.surfaceY(px);if(py<0)return 0;for(let i=0;i<96;i++){const q=stepFrom(px,py,dir,38);if(!q||!supported(q[0],q[1]))return 0;px=q[0];py=q[1];}return 1;}; // a tank can drive in from that side
+      const pick=(a,b)=>{let best=null;for(let k=0;k<44;k++){const x=Math.round(a+R()*(b-a)),y=T.surfaceY(x);if(y<150||y>T.liquidY-30)continue;const r=T.walkRoom(x,y),nr=Math.min(...al.map(t=>Math.abs(t.x-x))),sl=Math.abs(T.surfaceY(x-40)-T.surfaceY(x+40));const sc=Math.min(200,r[0])+Math.min(200,r[1])-sl*2.5-(Math.min(r[0],r[1])<80?300:0)-(walkIn(x,1)?0:260)-(walkIn(x,-1)?0:260)-(nr<150?3000:0)-Math.max(0,nr-420)*.12;if(!best||sc>best.sc)best={sc,x,y};}
+        if(!best){const x=Math.round((a+b)/2),y=T.surfaceY(x);best={x,y:y>0?y:H-200};}return[best.x,Math.round(best.y-70)];};
       const A=pick(200,W/2-180),B=pick(W/2+180,W-200);return{k:'portal',a:A,b:B,pid:nn,left:al.length*2};}
     case'forest':{const st=(T.trees||[]).map((q,i)=>Object.assign({i},q)).filter(q=>!q.down&&T.isSolid(q.x,q.base-60)&&T.isSolid(q.x,q.top+30));if(!st.length)return null;
       const tr=st.reduce((a,q)=>Math.abs(q.x-tg.x)<Math.abs(a.x-tg.x)?q:a),dir=Math.abs(tg.x-tr.x)<30?(R()<.5?1:-1):Math.sign(tg.x-tr.x),L=tr.base-tr.top+tr.cw*.6,xs=[];
@@ -2018,7 +2021,7 @@ function applyMapEvent(ev,w){const T=G.terrain;
     case'aval':{G.gimWarn=null;const x0=num(ev.x0),x1=num(ev.x1),dir=ev.dir===-1?-1:1;G.aval={x0:Math.round(clamp(x0,20,W-20)),x1:Math.round(clamp(x1,20,W-20)),dir,t:0,done:0,hit:new Set()};{const a=G.aval;if(Math.abs(a.x1-a.x0)>800)a.x1=a.x0+dir*800;a.dir=a.x1>=a.x0?1:-1;a.tr=slopeTrack(G.terrain,a.x0,a.x1);a.len=a.tr.length-1;a.dur=.35+a.len/430;}showBanner('❄ 雪崩だ！','#cfeaff','斜面を雪が流れ落ちる！',1.6);focusEvent([x0,x1],-160);
       sfx.noise({dur:2.4,vol:.16,ft:'lowpass',f:1200,f2:400,brown:true,wet:.4});G.state='settling';G.settle=-2.2;G.afterMeteor={w};return;}
     case'portal':{const pid=num(ev.pid)|0,mk=(q,side)=>({k:'portal',x:clamp(num(q&&q[0])|0,40,W-40),y:clamp(num(q&&q[1])|0,40,H-80),w:80,own:-1,left:clamp(num(ev.left,6),2,20),pid,side,ph:side*3});
-      G.fields=(G.fields||[]).filter(f=>f.k!=='portal');G.fields.push(mk(ev.a,0),mk(ev.b,1));showBanner('🌀 ワームホール出現！','#c9a0ff','片方の穴に入った弾は、もう片方から飛び出す',2);focusEvent([G.fields[G.fields.length-2].x,G.fields[G.fields.length-1].x],-260);
+      G.fields=(G.fields||[]).filter(f=>f.k!=='portal');G.fields.push(mk(ev.a,0),mk(ev.b,1));showBanner('🌀 ワームホール出現！','#c9a0ff','弾も戦車も、入るともう片方から飛び出す',2);focusEvent([G.fields[G.fields.length-2].x,G.fields[G.fields.length-1].x],-260);
       sfx.tone({f:200,f2:900,type:'sine',dur:.8,vol:.08,wet:.6});G.state='settling';G.settle=-1.6;G.afterMeteor={w};return;}
     case'timber':{G.gimWarn=null;const q=(T.trees||[])[num(ev.ti)|0];if(!q)break;const dir=ev.dir===-1?-1:1;if(q.down)break;G.timber=startTimber(q,num(ev.ti)|0,dir);q.down=1;
       showBanner('🪓 巨木が倒れる！','#ffb08a','',1.4);focusEvent([q.x,q.x+dir*(q.base-q.top)],-200);sfx.noise({dur:1.2,vol:.12,ft:'bandpass',f:400,wet:.3});G.state='settling';G.settle=-1.2;G.afterMeteor={w};return;}
@@ -2177,11 +2180,23 @@ function gameOver(winner){
 }
 
 // ---------- CPU (spread over frames so the game never stalls) ----------
+// ---- driving through a wormhole ----
+function portalAt(x,y){for(const f of G.fields||[])if(f.k==='portal'&&Math.abs(x-f.x)<26&&Math.abs(y-HC-f.y)<f.w+30)return f;return null;}
+// a safe place beside the other end: clear of the hole itself, level enough, room to drive, nobody there
+function portalExit(t,f,dir){const T=G.terrain,o=G.fields.find(q=>q.k==='portal'&&q.pid===f.pid&&q!==f);if(!o)return null;let best=null;
+  for(let d=o.w+34;d<=430;d+=12)for(const sg of[dir,-dir]){const x=Math.round(o.x+sg*d);if(x<34||x>W-34)continue;const y=T.surfaceY(x);if(y<50||y>T.liquidY-24)continue;if([-14,14].some(k=>{const v=T.surfaceY(x+k);return v<0||Math.abs(v-y)>16;}))continue;
+      if(G.tanks.some(q=>q!==t&&q.alive&&Math.abs(q.x-x)<72)||G.fields.some(q=>(q.k==='portal'||q.k==='mine')&&Math.abs(q.x-x)<q.w+30||q.k==='fire'&&Math.abs(q.x-x)<34))continue;
+      const r=T.walkRoom(x,y),tot=Math.min(260,r[0]+r[1]);if(tot<70)continue;const sc=tot-d*.55-Math.abs(y-(o.y+70))*.3+(sg===dir?12:0);if(!best||sc>best.sc)best={sc,x,y};}
+  return best;}
+function portalFx(x,y,side){const col=side?'255,170,80':'120,220,255';for(let k=0;k<34;k++){const a=k/34*6.283,v=rand(120,330);PT({type:'glow',x:x+Math.cos(a)*10,y:y-HC+Math.sin(a)*10,vx:Math.cos(a)*v,vy:Math.sin(a)*v,max:.5,col:k%2?(side?'#ffc27a':'#9fe6ff'):'#ffffff'});}for(let k=0;k<3;k++)PT({type:'ring',x,y:y-HC,R:70+k*36,max:.35+k*.1,col});}
+function portalTouch(t){if(!t.alive||t.knock||t.sl||t.ride||t.falling||!(G.fields||[]).length)return false;const f=portalAt(t.x,t.y);if(!f)return false;const e=portalExit(t,f,t.facing||1);if(!e)return false;
+  portalFx(t.x,t.y,f.side);t.x=e.x;t.y=e.y;t.fallFrom=e.y;t.vy=0;t.fallAcc=0;t.moveAcc=0;t.tilt=t.tiltT=tiltAt(e.x,e.y);portalFx(e.x,e.y,f.side?0:1);addText(e.x,e.y-84,'🌀 ワームホール通過！','#e0c4ff',20);G.flash=Math.max(G.flash,.25);sfx.tone({f:220,f2:1300,type:'sine',dur:.4,vol:.09,wet:.6});sfx.tone({f:1300,f2:420,type:'triangle',dur:.35,vol:.07,delay:.2,wet:.6});
+  if(G.state==='aim'&&t===current()){focusTank(t);checkPickup(t);if(G.cpu&&t.isCPU&&G.cpu.phase==='move'){G.cpu.phase='think';G.cpu.timer=.3;G.cpu.allowMove=false;}}return true;}
 function walkPath(t,dir,maxPx){
-  const pts=[];let x=t.x,y=t.y;
+  const pts=[];pts.via=null;let x=t.x,y=t.y;
   for(let i=0;i<maxPx;i++){const r=stepFrom(x,y,dir,t.ch.climb||50);if(!r)break;let[nx,ny]=r;
     if(!supported(nx,ny)){let g=null;for(let yy=ny+1;yy<=ny+40;yy++)if(supported(nx,yy)){g=yy;break;}if(g===null)break;ny=g;} // small drops only
-    x=nx;y=ny;pts.push([x,y]);}
+    x=nx;y=ny;const f=(G.fields||[]).length?portalAt(x,y):null;if(f){const e=portalExit(t,f,dir);if(e){pts.via={x:e.x,y:e.y,dist:i+1,dir,toX:x+dir*10};break;}}pts.push([x,y]);}
   return pts;
 }
 // HP I can expect to lose by staying at (x,y): announced stage events, meteors, burning ground
@@ -2269,9 +2284,9 @@ function* cpuEval(t,sx,sy,e,D,coarse){
   let best={s:-1e9},close={d:1e9},n=0,bestNo={s:-1e9},nrm=-1e9;
   for(const f of[1,-1])for(let rel=t.ch.aMin;rel<=t.ch.aMax+1e-6;rel+=aS){const wa=worldAngleOf(rel,f,tilt);
     for(const key in groups){const wis=groups[key],sh0=shotOf(t,wis[0]);
-      for(let pw=12;pw<=100;pw+=pS){if(++n%(sh0.apex?2:sh0.wob||sh0.bounces||sh0.home?8:20)===0)yield;const r=simulateShot(t,sx,sy,wa,pw,e,sh0);if(!r)continue;
-        for(const o of enemies){const d=Math.hypot(r.x-o.x,r.y-(o.y-HC));if(d<close.d)close={d,rel,f,pw};}
-        for(const wi of wis){const shw=shotOf(t,wi);let s=scoreImpact(t,sx,sy,r,shw,wi,enemies),bon=0;if(t.frozen>0)s-=recoilRisk(t,sx,sy,wa,pw);const s0=s;if(wi===0&&s>nrm)nrm=s;if(s0>bestNo.s)bestNo={s:s0,rel,f,pw,wi};
+      for(let pw=12;pw<=100;pw+=pS){if(++n%(sh0.apex?2:sh0.wob||sh0.bounces||sh0.home?8:20)===0)yield;const r=simulateShot(t,sx,sy,wa,pw,e,sh0),air=G.simT;if(!r)continue;
+        for(const o of enemies){const d=Math.hypot(r.x-o.x,r.y-(o.y-HC))+Math.max(0,air-2)*14;if(d<close.d)close={d,rel,f,pw};}
+        for(const wi of wis){const shw=shotOf(t,wi);let s=scoreImpact(t,sx,sy,r,shw,wi,enemies),bon=0;if(t.frozen>0)s-=recoilRisk(t,sx,sy,wa,pw);if(s>0&&air>1.5)s-=Math.min(s*.7,(air-1.5)*6);const s0=s;if(wi===0&&s>nrm)nrm=s;if(s0>bestNo.s)bestNo={s:s0,rel,f,pw,wi};
           if(shw.tunnel&&r.tp&&r.dug>18&&!coarse){const I=r.tp;I.r2=49;G.simIgn=I;const fs=shotOf(t,0),r2=simulateShot(t,sx,sy,wa,pw,e,fs);G.simIgn=null;
             if(r2){const f2=scoreImpact(t,sx,sy,r2,fs,0,enemies),r0=simulateShot(t,sx,sy,wa,pw,e,fs),f0=r0?scoreImpact(t,sx,sy,r0,fs,0,enemies):0;if(f2-f0>4){bon=.6*(f2-Math.max(0,f0));s+=bon;}}}
           if(s>best.s)best={s,rel,f,pw,wi,bon};}}}}
@@ -2315,7 +2330,7 @@ function* planGen(t,allowMove){
     const rk=spotRisk(t,t.x,t.y,en,D);if(!wallBetween(t,dir)&&(rk>D.safety*.25||t.hp<t.maxHp*.9)&&Math.random()<(D.smart?.9:.5)){yield;const wp=aimBuild(t,t.x+dir*128,e);if(wp)return wp;}}}
   if(allowMove&&t.fuel>15){
     const reach=Math.floor(t.fuel/(FUEL_PER_PX/t.ch.move*(t.frozen>0?.5:1))),cands=[{x:t.x,y:t.y,dist:0,dir:1}];
-    for(const dir of[1,-1]){const path=walkPath(t,dir,reach);
+    for(const dir of[1,-1]){const path=walkPath(t,dir,reach);if(path.via)cands.push(path.via);
       for(const st of D.cand)if(path.length>=st)cands.push({x:path[st-1][0],y:path[st-1][1],dist:st,dir});
       for(const c of G.crates){if(c.falling)continue;const i=path.findIndex(([x,y])=>Math.abs(x-c.x)<16&&Math.abs(y-c.y)<26);if(i>=0)cands.push({x:path[i][0],y:path[i][1],dist:i+1,dir,crate:c});}}
     const wp0=wellPull(t,t.x,t.y);if(wp0>0)for(const dir of[1,-1]){const path=walkPath(t,dir,reach);for(const st of[path.length>>1,path.length])if(st>5)cands.push({x:path[st-1][0],y:path[st-1][1],dist:st,dir});}
@@ -2323,7 +2338,7 @@ function* planGen(t,allowMove){
     let bestC=null;const enemies=G.tanks.filter(o=>foe(t,o));
     for(const cd of cands){if((G.planMs||0)>1100&&cd!==cands[0]&&bestC)break;const ev=yield* cpuEval(t,cd.x,cd.y,e,D,true);let s=ev.best.s>-1e9&&ev.best.s>0?ev.best.s:-ev.close.d/40;s-=spotRisk(t,cd.x,cd.y,enemies,D);
       if(cd.crate)s+=crateValue(t,cd.crate);s-=cd.dist*.02+(cd.drop||0)*1.2;cd.score=s;if(!bestC||s>bestC.score)bestC=cd;}
-    if(bestC&&bestC.dist>0&&bestC.score>cands[0].score+3)return{move:bestC.dir,toX:bestC.x};
+    if(bestC&&bestC.dist>0&&bestC.score>cands[0].score+3)return{move:bestC.dir,toX:bestC.toX??bestC.x};
   }
   const ev=yield* cpuEval(t,t.x,t.y,e,D,false);let b=ev.best;
   if(s1.warp&&canUse(t,1)){const enemies=G.tanks.filter(o=>foe(t,o));
@@ -3382,7 +3397,7 @@ function drawMine(c,f,T){const on=(T*2.2+f.x*.01)%1<.45;c.save();c.translate(f.x
 function drawPortal(c,f,T){const col=f.side?[255,170,80]:[120,220,255];c.save();c.translate(f.x,f.y);c.globalCompositeOperation='lighter';
   const g=c.createRadialGradient(0,0,4,0,0,f.w*1.6);g.addColorStop(0,'rgba(20,0,40,.0)');g.addColorStop(.55,`rgba(${col},.35)`);g.addColorStop(1,`rgba(${col},0)`);c.fillStyle=g;c.beginPath();c.arc(0,0,f.w*1.6,0,Math.PI*2);c.fill();c.globalCompositeOperation='source-over';
   c.fillStyle='rgba(10,0,30,.85)';c.beginPath();c.ellipse(0,0,f.w*.8,f.w,0,0,Math.PI*2);c.fill();c.lineWidth=f.w*.06;for(let k=0;k<3;k++){c.strokeStyle=`rgba(${col},${.9-k*.25})`;c.beginPath();c.ellipse(0,0,f.w*(.82+k*.12),f.w*(1.02+k*.12),0,T*(2+k)*(f.side?-1:1),T*(2+k)*(f.side?-1:1)+Math.PI*1.4);c.stroke();}
-  c.font='900 17px system-ui';c.textAlign='center';c.fillStyle=`rgb(${col})`;c.fillText(f.side?'出口 ⇄':'⇄ 入口',0,-f.w-14);c.restore();}
+  c.font='900 17px system-ui';c.textAlign='center';c.fillStyle=`rgb(${col})`;c.fillText('⇄ ワームホール',0,-f.w-14);c.restore();}
 let FIREGLOW=null;function drawFirePool(c,f,T){if(f.wait>0)return;const x=f.x,y=f.y+2;c.save();
   if(!f.fly){c.fillStyle='rgba(30,14,6,.8)';c.beginPath();c.ellipse(x,y,12,3.2,0,0,Math.PI*2);c.fill();c.fillStyle='rgba(255,170,60,.55)';c.beginPath();c.ellipse(x-2,y-1,7,1.4,0,0,Math.PI*2);c.fill();}
   else{const a=Math.atan2(f.vy||0,f.vx||0);c.save();c.translate(x,y-3);c.rotate(a);c.fillStyle='#3a1c0a';c.beginPath();c.ellipse(0,0,7,4,0,0,Math.PI*2);c.fill();c.restore();}
@@ -4116,10 +4131,11 @@ function updateRemoteActor(t,dt){
   const rt=remoteClock();let x,y,r,cp,ch,f;
   if(rt<=rb[0].ts){({x,y,r,cp,ch,f}=rb[0]);}
   else if(rt>=rb[rb.length-1].ts){const l=rb[rb.length-1],p=rb[rb.length-2],ex=rt-l.ts;x=l.x;y=l.y;r=l.r;ch=l.ch;f=l.f;cp=ch?Math.min(100,l.cp+CHARGE_RATE*ex/1000):l.cp;
-    if(p&&l.ts-p.ts<120&&ex<70){const k=ex/(l.ts-p.ts);x+=(l.x-p.x)*k;y+=(l.y-p.y)*k;r=clamp(r+(l.r-p.r)*k,t.ch.aMin,t.ch.aMax);}} // brief extrapolation while a packet is late
-  else{let i=rb.length-2;while(i>0&&rb[i].ts>rt)i--;const s0=rb[i],s1=rb[i+1],k=(rt-s0.ts)/Math.max(1,s1.ts-s0.ts);
+    if(p&&l.ts-p.ts<120&&ex<70&&Math.abs(l.x-p.x)<150){const k=ex/(l.ts-p.ts);x+=(l.x-p.x)*k;y+=(l.y-p.y)*k;r=clamp(r+(l.r-p.r)*k,t.ch.aMin,t.ch.aMax);}} // brief extrapolation while a packet is late
+  else{let i=rb.length-2;while(i>0&&rb[i].ts>rt)i--;const s0=rb[i],s1=rb[i+1],k=Math.abs(s1.x-s0.x)>150?0:(rt-s0.ts)/Math.max(1,s1.ts-s0.ts);
     x=lerp(s0.x,s1.x,k);y=lerp(s0.y,s1.y,k);r=lerp(s0.r,s1.r,k);ch=s0.ch;f=k<.5?s0.f:s1.f;cp=s0.ch&&s1.ch?lerp(s0.cp,s1.cp,k):s0.cp;}
   const q=Math.min(1,dt*25); // tiny extra smoothing for uneven frames / big corrections
+  if(Math.abs(x-t.x)>150){portalFx(t.x,t.y,0);portalFx(x,y,1);t.x=x;t.y=y;focusTank(t);}
   t.x+=(x-t.x)*q;t.y+=(y-t.y)*q;t.rel+=(r-t.rel)*q;t.facing=f;t.charging=ch;t.chargePower=ch?cp:0;
 }
 
