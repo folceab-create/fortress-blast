@@ -486,9 +486,9 @@ const CHARS=[
           {name:'鉄壁シールド',shield:1,ammo:2,desc:'次の自分の番まで被ダメージ半減（使うとターン終了）'},
           {name:'大地震',look:'quake',r:120,dmg:42,shape:'wide',size:8,desc:'横に広く地面を削り取る'}]},
   {id:'mole',climb:72,icon:'⛏️',name:'モグラ',role:'インファイト',hp:100,aMin:0,aMax:80,move:1.8,desc:'懐に飛び込んで戦う。足が速く、近くの敵から受けるダメージは2割減。自分の技で自爆しない。',
-   shots:[{name:'ドリルブロー',look:'drill',r:30,dmg:24,drill:290,direct:12,close:1,safe:1,desc:''},
-          {name:'もぐらアッパー',look:'claw',r:46,dmg:21,dash:1,windMul:0,pierce:190,bore:25,upper:1,size:22,ammo:4,desc:''},
-          {name:'大回転もぐら落とし',look:'claw',r:92,dmg:50,dash:1,slam:1,safe:1,windMul:0,gMul:.45,pierce:480,bore:25,size:26,desc:''}]},
+   shots:[{name:'ドリルブロー',look:'drill',r:30,dmg:19,drill:290,direct:10,close:1,safe:1,desc:''},
+          {name:'ドリルダッシュ',look:'claw',r:46,dmg:17,dash:1,windMul:0,pierce:190,bore:25,upper:1,size:22,ammo:4,desc:''},
+          {name:'大回転もぐら落とし',look:'claw',r:92,dmg:40,dash:1,slam:1,safe:1,windMul:0,gMul:.45,pierce:480,bore:25,size:26,desc:''}]},
   {id:'sniper',climb:42,icon:'🎯',name:'スナイパー',role:'精密射撃',hp:80,aMin:0,aMax:45,move:1,desc:'低い射角専門。弾が速く風に強い。',
    shots:[{name:'高速弾',look:'rifle',r:22,dmg:36,speed:1.25,windMul:.5,desc:'速く、風の影響は半分'},
           {name:'徹甲弾',look:'ap',r:18,dmg:46,speed:1.25,windMul:.5,pierce:110,ammo:3,desc:'地形を少し貫通してから爆発'},
@@ -580,7 +580,7 @@ const chgMul=t=>1+Math.min(24,t.chg||0)/40;
  S('guard',{eat:{k:'dent',add:9,n:'装甲粉砕'},desc:'標準的な砲弾。装甲が壊れた敵には、破損1つにつき＋9ダメージ'},{dmg:18,direct:3,put:{k:'dent',max:3,pv:6},desc:'3発を扇状に同時発射。当たった数だけ敵の装甲を壊す（最大3）。次の通常弾やギガ砲弾が大ダメージになる'},{eat:{k:'dent',add:10,n:'装甲粉砕'}},'3連拡散で装甲を壊す → 通常弾で粉砕');
  S('turtle',null,null,null,'反射シールドで受けたダメージをためる → 次の砲弾が最大1.6倍');
  CHARS[1].shots[1].desc='次の番まで被ダメ半減＋受けたダメージの6割を撃った相手に返す。さらに受けた分だけ力をため、次に撃つ弾が最大1.6倍になる。使ってもターンは終わらない';
- S('mole',{eat:{k:'flip',add:16,n:'腹ドリル'},desc:'地中を掘り進んで爆発。近くで当てるほど強く、至近距離なら1.4倍、遠いと0.75倍。直撃＋12。ひっくり返った敵には腹に決まって＋16ダメージ'},{put:{k:'flip',max:1,pv:24},desc:'自分がドリルごと突っ込む近接技。山も掘り抜くが、盛り土やバリケードには止められる。敵に触れると連続ドリルから突き上げ、近くから当てるほどヒット数が増える（3〜7回）。パワーで突進距離が決まり、外してもその場所へ移動できる'},{eat:{k:'flip',add:22,n:'腹ドリル'},desc:'超長距離のドリル突進。山も掘り抜いて敵をつかみ、空高く運んで真っ逆さまに地面へ叩き込む。落下点の周りも巻き込む。外しても突進先で爆発する'},'もぐらアッパーでひっくり返す → 目の前からドリルブローを腹に');
+ S('mole',{eat:{k:'flip',add:13,n:'腹ドリル'},desc:'地中を掘り進んで爆発。近くで当てるほど強く、至近距離なら1.4倍、遠いと0.75倍。直撃＋10。ひっくり返った敵には腹に決まって＋13ダメージ'},{put:{k:'flip',max:1,pv:24},desc:'自分がドリルごと突っ込む近接技。山も掘り抜くが、盛り土やバリケードには止められる。敵に触れると連続ドリルから突き上げ、近くから当てるほどヒット数が増える（3〜7回）。パワーで突進距離が決まり、外してもその場所へ移動できる'},{eat:{k:'flip',add:18,n:'腹ドリル'},desc:'超長距離のドリル突進。山も掘り抜いて敵をつかみ、空高く運んで真っ逆さまに地面へ叩き込む。落下点の周りも巻き込む。外しても突進先で爆発する'},'ドリルダッシュでひっくり返す → 目の前からドリルブローを腹に');
  S('sniper',{eat:{k:'crack',add:11,n:'急所'}},{direct:12,put:{k:'crack',max:2,pv:8},desc:'地形を貫いて細いトンネルを掘り、当たった敵の装甲にひびを入れる（最大2）。シールドを無視する。開けた穴を通す高速弾が急所に入る'},{eat:{k:'crack',add:14,n:'急所'}},'徹甲弾で穴を開け、ひびを入れる → 高速弾で急所');
  S('bomber',{desc:'大きな爆発。地面に残った不発弾を巻き込むと次々と誘爆する'},{desc:'7つの子爆弾に分裂。うち3つは不発弾として地面に残り（3ターン）、次の爆発に巻き込むと誘爆する'},null,'クラスターで不発弾をまく → 大玉でまとめて誘爆');
  S('bouncer',{bh:1,dmg:34,direct:4,eat:{k:'ball',add:8,n:'ナイスショット'},desc:'地形で2回跳ねる。マーキングした敵がいると、跳ねたあとその敵めがけて飛ぶ'},{dmg:28,direct:5,put:{k:'ball',max:1,pv:13},desc:'5回跳ね、跳ねるたびに威力＋25％。当てた敵をマーキングし、次のバウンド弾が跳ね返って追いかけるようになる'},{bh:2},'スーパーボールで印を付ける → バウンド弾が跳ねて狙い撃ち');
@@ -1257,10 +1257,18 @@ function apexSim(t,p,e,up,shot){const pts=[],fly=(x,y,vx,vy,sub,gm,wt)=>{const q
     if(tankHitAt(q.x,q.y,t,1,null,2)||solidNear(q.x,q.y,2)){pts.push([q.x,q.y,sub,wt]);return;}}};
   if(!G.tanks.some(o=>o.alive&&foe(t,o)&&Math.abs(o.x-p.x)<(shot.ssfw?620:330)))return[[p.x,Math.min(H-120,p.y+260),shot.sub,0]];const V=apexVels(Object.assign({},p,{shot})),st=shot.ring?2:1;for(let k=0;k<V.length;k+=st)fly(p.x,p.y,V[k][0],V[k][1],V[k][2],V[k][3],st);return pts;}
 function simSolid(shot,x,y,pr){if(!(shot.passBuilt?solidNearPB:solidNear)(x,y,pr))return false;const I=G.simIgn;if(I)for(let k=0;k<I.length;k++){const dx=x-I[k][0],dy=y-I[k][1];if(dx*dx+dy*dy<I.r2)return false;}return true;}
+// highest ground in each 64px block, widened by one block to each side: above it a shell cannot touch anything
+function skyLine(){const T=G.terrain,S=T.solid,n=Math.ceil(W/64);if(T.skyV!==T.version||T.skyS!==S){const a=new Int32Array(n).fill(H);for(let k=0;k<n;k++){const x0=k*64,x1=Math.min(W,x0+64);for(let y=0,o=x0;y<H&&a[k]===H;y++,o+=W)for(let i=o,m=o+x1-x0;i<m;i++)if(S[i]===1){a[k]=y;break;}}
+    T.sky0=a;T.skyV=T.version;T.skyS=S;T.skyK='';}
+  let key='';for(const o of G.tanks)if(o.alive)key+=(o.x|0)+','+(o.y|0)+';';if(key!==T.skyK){const b=T.sky0.slice(),a=new Int32Array(n);for(const o of G.tanks)if(o.alive){const k=clamp(o.x>>6,0,n-1);b[k]=Math.min(b[k],Math.floor(o.y)-HC-TANK_R-4);}
+    for(let k=0;k<n;k++)a[k]=Math.min(b[k],b[Math.max(0,k-1)],b[Math.min(n-1,k+1)])-24;T.sky=a;T.skyK=key;}return T.sky;}
 function simulateShot0(t,sx,sy,a,pw,e,shot){
   const p=Object.assign(launch(sx,sy,a,pw,shot),{owner:t}),self={x:sx,y:sy},pr=shotPR(shot);let tt=0,bn=shot.bounces||0,bb=null,cd=0,lt=null,th=null,pc=shot.pierce||0,dug=0,tp=null,dd=0;
   if(shot.rail){const rh=[];for(let i=0;i<3000;i++){const qx=p.x,qy=p.y;stepBall(p,e,DT);tt+=DT;if(outOfWorld(p)||segWall(qx,qy,p.x,p.y,18))break;for(const o of G.tanks)if(o.alive&&!rh.includes(o)&&(o!==t||tt>.12)&&Math.hypot(p.x-o.x,p.y-(o.y-HC))<TANK_R+16)rh.push(o);}return{x:p.x,y:p.y,rh};}
-  for(let i=0;i<2400;i++){const px=p.x,py=p.y;stepBall(p,e,DT);tt+=DT;if(shot.passBuilt&&!p.amp&&builtAt(p.x,p.y))p.amp=1;if(p.swal&&shot.collapse)return{x:p.swx,y:p.swy};if(p.swal&&!tankHitAt(p.x,p.y,t,tt,self,pr)||outOfWorld(p))return null;{const ht=tankHitAt(p.x,p.y,t,shot.dash?0:tt,self,pr);
+  // plain ballistic flight through open sky: same arithmetic as stepBall, without the collision tests that cannot succeed there
+  const sky=!G.slowSim&&!p.st&&!p.wb&&!p.hm&&!shot.dash&&!(G.fields||[]).some(f=>f.k!=='fire'&&f.k!=='rod'&&f.k!=='mine')?skyLine():null,ax=sky?e.wind*p.wm:0,ay=sky?e.g*p.gm:0,dg=e.drag,own=sy-HC-TANK_R-28;
+  for(let i=0;i<2400;i++){if(sky){let x=p.x,y=p.y,vx=p.vx,vy=p.vy;for(;i<2399;i++){const ux=vx+(ax-dg*vx)*DT,uy=vy+(ay-dg*vy)*DT,X=x+ux*DT,Y=y+uy*DT;if(X<0||X>=W||Y<-3900||Y>=sky[X>>6]||Y>=own&&X>sx-80&&X<sx+80||shot.apex&&uy>0)break;x=X;y=Y;vx=ux;vy=uy;tt+=DT;if(cd>0)cd-=DT;}p.x=x;p.y=y;p.vx=vx;p.vy=vy;}
+    const px=p.x,py=p.y;stepBall(p,e,DT);tt+=DT;if(shot.passBuilt&&!p.amp&&builtAt(p.x,p.y))p.amp=1;if(p.swal&&shot.collapse)return{x:p.swx,y:p.swy};if(p.swal&&!tankHitAt(p.x,p.y,t,tt,self,pr)||outOfWorld(p))return null;{const ht=tankHitAt(p.x,p.y,t,shot.dash?0:tt,self,pr);
       if(ht&&shot.tankBounce&&bn>0){if(!(cd>0&&lt===ht)){const cx=ht.x,cy=ht.y-HC;let nx=p.x-cx,ny=p.y-cy;const l=Math.hypot(nx,ny)||1;nx/=l;ny/=l;const dot=p.vx*nx+p.vy*ny;if(dot<0){p.vx=(p.vx-2*dot*nx)*.88;p.vy=(p.vy-2*dot*ny)*.88;}const R=TANK_R+pr+1;p.x=cx+nx*R;p.y=cy+ny*R;bn--;lt=ht;cd=.18;(bb=bb||[]).push([p.x,p.y]);(th=th||[]).push(ht);}}
       else if(ht)return{x:p.x,y:p.y,bb,th,hit:1,ht,dug,tp,used:(shot.bounces||0)-bn,amp:p.amp,run:p.run};}
     if(shot.dash&&(p.run+=Math.hypot(p.x-px,p.y-py))>=p.lim)return{x:p.x,y:p.y};
@@ -1690,7 +1698,7 @@ function rollDir(o,x,vx){let b=null,bd=520;for(const t of G.tanks){if(!t.alive||
 function rollStep(p,T){const v=240,nx=p.x+p.rdir*v*DT,X=Math.round(nx);let gy=null;for(let yy=Math.round(p.y-26);yy<=Math.round(p.y+50);yy++)if(T.isSolid(X,yy)){gy=yy;break;}
   if(gy!==null&&gy<=p.y-24){p.rdir*=-1;return;}if(gy===null){p.x=nx;p.y+=v*DT*1.4;}else{p.x=nx;p.y=gy-5;}}
 // ---------- mole: the tank itself is the shell ----------
-function dashStart(t,p){p.sx=t.x;p.sy=t.y;t.ride=1;t.sl=0;t.falling=false;t.facing=p.vx>=0?1:-1;t.dash={a:Math.atan2(p.vy,p.vx),k:'run',t0:G.time};addText(t.x,t.y-92,'⛏️ ドリル突進！','#ffd9a0',24);G.shake=Math.max(G.shake,9);
+function dashStart(t,p){p.sx=t.x;p.sy=t.y;t.ride=1;t.sl=0;t.falling=false;t.facing=p.vx>=0?1:-1;t.dash={a:Math.atan2(p.vy,p.vx),k:'run',t0:G.time};addText(t.x,t.y-92,'⛏️ ドリルダッシュ！','#ffd9a0',24);G.shake=Math.max(G.shake,9);
   for(let k=0;k<26;k++)PT({type:'debris',x:t.x+rand(-14,14),y:t.y,vx:-t.facing*rand(60,420),vy:-rand(40,320),g:900,max:.9,size:2+Math.random()*4,color:debrisColor()});for(let k=0;k<6;k++)PT({type:'smoke',x:t.x+rand(-20,20),y:t.y-6,vx:-t.facing*rand(20,120),vy:-20,max:.9,size:10,rgb:'160,130,96'});
   sfx.noise({dur:.7,vol:.3,ft:'bandpass',f:500,f2:2400,q:1,wet:.3});sfx.tone({f:80,f2:240,type:'sawtooth',dur:.6,vol:.1});}
 function dashCarry(p){const t=p.owner;if(!t.alive)return;const u=Math.min(1,p.t/.1);t.x=lerp(p.sx,clamp(p.x,16,W-16),u);t.y=lerp(p.sy,p.y+HC,u);t.fallFrom=t.y;if(t.dash)t.dash.a=Math.atan2(p.vy,p.vx);
@@ -1699,7 +1707,7 @@ function dashCarry(p){const t=p.owner;if(!t.alive)return;const u=Math.min(1,p.t/
   if(dig&&p.dq%2===0){for(let k=0;k<3;k++)PT({type:'debris',x:p.x+c*30,y:p.y+q*30,vx:-c*rand(60,300)+rand(-160,160),vy:-q*rand(60,300)-rand(20,260),g:900,max:1,size:2+Math.random()*5,color:debrisColor()});G.shake=Math.max(G.shake,5);}
   if(p.dq%8===0)sfx.drill();}
 function dashEnd(p){const t=p.owner,o=p.hitT&&p.hitT.alive&&p.hitT!==t?p.hitT:null,T=G.terrain,sg=p.vx>=0?1:-1;if(!t.alive){t.ride=0;t.dash=null;return;}
-  if(!o){if(p.shot.wallHit){p.x-=sg*24;}t.x=Math.round(clamp(p.x,16,W-16));t.y=Math.round(p.y+HC);if(!p.shot.wallHit)T.carve(t.x,t.y-HC,26,false);if(p.shot.slam)explodeShot(t.x+sg*30,t.y-HC,{r:72,dmg:34,safe:1,ss:1,look:'drill'},t,p.mult);dashDrop(t,clamp(p.vx*.22,-110,110),-70);return;}
+  if(!o){if(p.shot.wallHit){p.x-=sg*24;}t.x=Math.round(clamp(p.x,16,W-16));t.y=Math.round(p.y+HC);if(!p.shot.wallHit)T.carve(t.x,t.y-HC,26,false);if(p.shot.slam)explodeShot(t.x+sg*30,t.y-HC,{r:72,dmg:27,safe:1,ss:1,look:'drill'},t,p.mult);dashDrop(t,clamp(p.vx*.22,-110,110),-70);return;}
   if(p.shot.slam){slamStart(p,t,o,sg);return;}
   const n=p.run<150?7:p.run<270?5:p.run<390?4:3,side=Math.abs(o.x-p.x)>3?Math.sign(o.x-p.x):sg;t.x=Math.round(clamp(o.x-side*42,16,W-16));t.y=Math.round(o.y);t.facing=side;T.carve(t.x,t.y-HC,24,false);t.dash={a:side>0?0:Math.PI,k:'rush',t0:G.time,side};
   G.chain=G.chain||[];for(let k=0;k<n;k++)G.chain.push({dsh:1,k,n,o,owner:t,side,mult:p.mult,t:.06+k*.095});G.chain.push({dsh:2,n,o,owner:t,side,mult:p.mult,shot:p.shot,t:.06+n*.095+.2});
@@ -1726,7 +1734,7 @@ function slamHit(q){const t=q.owner,o=q.o,{x,y}=q;o.x=x;o.y=y;o.ride=0;o.tilt=0;
   for(let k=0;k<10;k++)zig(x,y-4,Math.PI+k/9*Math.PI,rand(110,230),'255,220,150');
   sfx.noise({dur:1.8,vol:.9,ft:'lowpass',f:800,f2:50,brown:true,wet:.6});sfx.tone({f:64,f2:20,dur:1.6,vol:.8});}
 function dashHit(q){if(q.dsh===3){slamHit(q);return;}const t=q.owner,o=q.o,x=o.x-q.side*16,y=o.y-HC;
-  if(q.dsh===1){if(!o.alive)return;let dm=4*q.mult;if(o.shield)dm*=.5;applyDamage(o,Math.max(1,Math.round(dm)),t,true);G.texts=G.texts.filter(z=>!z.hitN);addText(o.x+q.side*34,o.y-66,(q.k+1)+' HIT','#ffe08a',20+q.k*2);if(G.texts.length)G.texts[G.texts.length-1].hitN=1;o.hurt=1;G.shake=Math.max(G.shake,7+q.k);
+  if(q.dsh===1){if(!o.alive)return;let dm=3.2*q.mult;if(o.shield)dm*=.5;applyDamage(o,Math.max(1,Math.round(dm)),t,true);G.texts=G.texts.filter(z=>!z.hitN);addText(o.x+q.side*34,o.y-66,(q.k+1)+' HIT','#ffe08a',20+q.k*2);if(G.texts.length)G.texts[G.texts.length-1].hitN=1;o.hurt=1;G.shake=Math.max(G.shake,7+q.k);
     for(let k=0;k<13;k++)PT({type:'spark',x,y:y+rand(-9,9),vx:-q.side*rand(80,520),vy:rand(-340,240),max:.32,col:k%3?'255,214,120':'255,255,255'});PT({type:'ring',x,y,R:44+q.k*5,max:.2,col:'255,220,150'});PT({type:'flash',x,y,R:60,max:.1,col:'255,210,120'});
     sfx.drill();sfx.tone({f:260+q.k*70,f2:120,type:'square',dur:.07,vol:.09});sfx.noise({dur:.09,vol:.22,ft:'bandpass',f:1400+q.k*260,q:1.4});return;}
   const gone=!o.alive;if(!gone){explodeShot(o.x,o.y-6,Object.assign({},q.shot,{safe:1}),t,q.mult);if(o.alive&&o.knock)o.kvx=q.side*120;}
@@ -2196,7 +2204,7 @@ function spotRisk(t,x,y,enemies,D){let r=exposureAt(x,y,enemies)*D.safety+wellPu
 function crateValue(t,c){const ty=CRATE_TYPES[c.type].id;return ty==='heal'?Math.min(30,t.maxHp-t.hp)*.9+4:ty==='ss'?(t.ss>=100?3:22):(t.boost?3:18);}
 function scoreImpact(t,sx,sy,r,sh,wi,enemies){
   if(sh.dash){const o=r.ht,m=(t.boost?1.5:1)*chgMul(t);if(!o||!foe(t,o))return-500; // the charge: only worth it when it connects
-    const n=r.run<150?7:r.run<270?5:r.run<390?4:3,fl=mkL(o,'flip'),dm=((sh.slam?0:n*4)+sh.dmg*(sh.slam?1.05:.95)+(sh.slam&&fl?22:0))*m*(o.shield?.5:1);let v=dm+(dm>=o.hp?42:0)+(sh.put&&!fl?sh.put.pv*.6:0);if(sh.slam)for(const q of G.tanks)if(q!==o&&q!==t&&q.alive){const d=calcDamage(q.x-o.x,q.y-HC-o.y,sh)*m;v+=foe(t,q)?d:ally(t,q)?-d*2:0;}const sd=o.x>=r.x?1:-1,lq=x=>{const q=groundAt(x,o.y-10);return!G.terrain.isSolid(Math.round(clamp(x,0,W-1)),q)||q>G.terrain.liquidY-6;};if(lq(o.x-sd*100))v-=90;if(lq(o.x+sd*150))v+=30;if(t.hp<26)v-=10;return v;}
+    const n=r.run<150?7:r.run<270?5:r.run<390?4:3,fl=mkL(o,'flip'),dm=((sh.slam?0:n*3.2)+sh.dmg*(sh.slam?1.05:.95)+(sh.slam&&fl?18:0))*m*(o.shield?.5:1);let v=dm+(dm>=o.hp?42:0)+(sh.put&&!fl?sh.put.pv*.6:0);if(sh.slam)for(const q of G.tanks)if(q!==o&&q!==t&&q.alive){const d=calcDamage(q.x-o.x,q.y-HC-o.y,sh)*m;v+=foe(t,q)?d:ally(t,q)?-d*2:0;}const sd=o.x>=r.x?1:-1,lq=x=>{const q=groundAt(x,o.y-10);return!G.terrain.isSolid(Math.round(clamp(x,0,W-1)),q)||q>G.terrain.liquidY-6;};if(lq(o.x-sd*100))v-=90;if(lq(o.x+sd*150))v+=30;if(t.hp<26)v-=10;return v;}
   let s=0;const mult=(t.boost?1.5:1)*(r.pm||1)*chgMul(t),k=sh.spray?8:sh.count?(sh.count>4?sh.count*.5:sh.count*.8):sh.air?2:1;
   if(r.rh){for(const o of r.rh){const dm=sh.dmg*mult*(o.shield?.5:1);if(o===t)s-=dm*2.5;else if(ally(t,o))s-=dm*2.2;else if(foe(t,o)){s+=dm;if(dm>=o.hp)s+=40;}}return s;}
   if(sh.quake)for(const o of G.tanks){if(!o.alive||o===t)continue;const d=Math.abs(o.x-r.x);if(d>=sh.quake)continue;const dm=sh.qdmg*2.5*(1-d/sh.quake)*quakeFeel(o,r.y)*mult*(o.shield?.5:1);s+=foe(t,o)?dm:ally(t,o)?-dm*2.2:0;}
@@ -3078,7 +3086,7 @@ function drawTankShape(c,ci,color,facing,tilt,wa,an){
   else if(id==='bomber'){B(0,-4.8,14,9.6,3.5);c.fillStyle='#2a2e36';B(11,-6.4,6,12.8,2.5);}
   else if(id==='bouncer'){B(0,-2.4,18,4.8,2);c.fillStyle=rgrad(c,19,-1.5,0,20,0,4,[[0,'#ffd08a'],[1,'#e0661c']]);c.beginPath();c.arc(20.5,0,4,0,Math.PI*2);c.fill();c.stroke();}
   else if(id==='wind'){B(0,-2.5,21,5,2);c.fillStyle='#9fdcff';c.beginPath();c.moveTo(13,-2.5);c.lineTo(19,-7.5);c.lineTo(21.5,-2.5);c.closePath();c.moveTo(13,2.5);c.lineTo(19,7.5);c.lineTo(21.5,2.5);c.closePath();c.fill();c.stroke();}
-  else if(id==='mole'){B(0,-2.6,19,5.2,2);B(15,-3.4,5.5,6.8,1.5);}
+  else if(id==='mole'){}
   else if(id==='eng'){B(0,-2.6,20,5.2,2);c.fillStyle='#ffd23c';B(15,-3.6,5.5,7.2,1.5);}
   else if(id==='missile'){B(-4,-6,22,12,2.5);c.fillStyle='#1f232a';for(const yy of[-3,0,3]){c.beginPath();c.arc(17,yy,1.6,0,Math.PI*2);c.fill();}c.fillStyle='#e5331d';c.fillRect(2,-6,2,12);}
   else if(id==='frost'){B(0,-2.4,20,4.8,2);c.fillStyle='#bfe8ff';for(const xx of[6,12]){c.fillRect(xx,-3.4,2.2,6.8);}c.fillStyle='#e8f8ff';c.beginPath();c.moveTo(17,-4.5);c.lineTo(23,0);c.lineTo(17,4.5);c.closePath();c.fill();c.stroke();}
@@ -3112,8 +3120,10 @@ function drawTankShape(c,ci,color,facing,tilt,wa,an){
     c.fillStyle=lgrad(c,0,-22,0,-14,[[0,shade(col,.5)],[1,col]]);c.beginPath();c.arc(-2,-14.5,7,Math.PI,0);c.closePath();c.fill();c.stroke();
     {const gx=-.5;c.fillStyle='#d6a640';c.beginPath();c.arc(gx,-17.6,4.6,0,Math.PI*2);c.fill();c.stroke();c.fillStyle=rgrad(c,gx-1.4,-19,0,gx,-17.6,3.6,[[0,'#d9fbff'],[.5,'#4fc3ff'],[1,'#13507a']]);c.beginPath();c.arc(gx,-17.6,3.4,0,Math.PI*2);c.fill();c.fillStyle='#141824';c.beginPath();c.arc(gx+1.3,-17.4,1.5,0,Math.PI*2);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(gx+1.8,-18.5,.6,0,Math.PI*2);c.fill();c.strokeStyle='#3b414c';c.lineWidth=1.2;c.beginPath();c.moveTo(gx-4.6,-17.6);c.lineTo(-8,-16.5);c.stroke();}
     c.strokeStyle='rgba(20,20,20,.6)';c.lineWidth=.6;c.beginPath();c.moveTo(4,-14);c.lineTo(8,-15);c.moveTo(4,-13);c.lineTo(8,-12.5);c.stroke();
-    c.save();c.translate(11,-10);c.fillStyle=lgrad(c,0,-5,0,5,[[0,'#e2e8ef'],[.5,'#8a96a4'],[1,'#3d444f']]);c.beginPath();c.moveTo(0,-5);c.lineTo(13,0);c.lineTo(0,5);c.closePath();c.fill();c.strokeStyle=OUTL;c.stroke();
-    c.clip();c.strokeStyle='rgba(40,46,56,.8)';c.lineWidth=1.3;const sp=(T*(an.moving?40:8))%4;c.beginPath();for(let x=-4+sp;x<14;x+=4){c.moveTo(x,-6);c.lineTo(x+3,6);}c.stroke();c.restore();
+    c.save();c.translate(6,-10.5);c.rotate(facing>0?-wa*RAD-tilt:Math.PI+wa*RAD+tilt);c.translate(-rc*5,0); // the drill is the weapon: it follows the aim
+    c.fillStyle=lgrad(c,0,-7,0,7,[[0,'#6d7682'],[.5,'#3b424d'],[1,'#1d2128']]);rrect(c,-4,-6.2,9,12.4,2.6);c.fill();c.stroke();c.fillStyle='#ffd23c';c.fillRect(2.4,-6.6,3,13.2);c.strokeRect(2.4,-6.6,3,13.2);
+    c.fillStyle=lgrad(c,0,-7,0,7,[[0,'#f6f8fb'],[.45,'#a3aebb'],[.75,'#6b7683'],[1,'#343b46']]);c.beginPath();c.moveTo(5.4,-7.4);c.quadraticCurveTo(16,-5,27,0);c.quadraticCurveTo(16,5,5.4,7.4);c.closePath();c.fill();c.stroke();
+    c.clip();const sp=(T*(an.charging?70:an.moving?40:9))%5;c.strokeStyle='rgba(34,40,50,.85)';c.lineWidth=1.7;c.beginPath();for(let x=-1+sp;x<29;x+=5){c.moveTo(x,-8);c.quadraticCurveTo(x+4.5,0,x+3,8);}c.stroke();c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=.7;c.beginPath();for(let x=.6+sp;x<29;x+=5){c.moveTo(x,-8);c.quadraticCurveTo(x+4.5,0,x+3,8);}c.stroke();c.restore();
   }else if(id==='sniper'){
     c.fillStyle=bodyFill(c,col,-15,-6);c.beginPath();c.moveTo(-14.5,-7);c.lineTo(-13,-13);c.lineTo(7,-15);c.lineTo(14.5,-10.5);c.lineTo(14.5,-7);c.closePath();c.fill();c.stroke();
     c.fillStyle=shade(col,-.3);for(const[sx,sy,rx]of[[-8,-10,3],[2,-11,2.4],[9,-9,2]]){c.beginPath();c.ellipse(sx,sy,rx,1.4,0,0,Math.PI*2);c.fill();}
@@ -3672,7 +3682,7 @@ function wView(t){const q=G.shotW;if(q&&q.t===t&&q.n===G.turnCount&&(G.state!=='
   if(t.isCPU&&(G.state!=='aim'||G.cpu&&(G.cpu.phase==='think'||G.cpu.phase==='move')))return{i:t.weapon,s:shotOf(t,t.weapon),k:'t',think:1};return{i:t.weapon,s:shotOf(t,t.weapon),k:'s'+t.weapon};}
 function weaponInfo(){const t=current(),el=$('wInfo');if(!t||!el)return;const v=wView(t),s=v.s,i=v.i,foe=t.isCPU||!isLocal(t),ready=!foe&&!v.fired&&canUse(t,i)&&comboReady(t,i),fold=wFold===null?document.body.classList.contains('land'):wFold;
   el.classList.toggle('foe',foe);const who=foe?`<u>${t.ch.icon} ${esc(t.name)}${v.think?'':v.fired?' が発射':' が選択中'}</u>`:'';if(v.think){el.innerHTML=who+'<em>武器を選んでいます…</em>';el.classList.toggle('fold',fold);el.setAttribute('aria-expanded',String(!fold));return;}
-  const m=[];if(s.dmg)m.push('威力 '+s.dmg+(s.count>1?'×'+s.count:'')+(s.direct?'＋直撃'+s.direct:''));if(s.r&&s.dmg)m.push('爆風 '+s.r);if(s.close)m.push('至近 ×1.4');if(s.dash&&!s.slam)m.push('連打 4×3〜7');if(i===1&&t.ch.shots[1].ammo)m.push('残り '+(G.training?'∞':t.ammo2)+'発');if(i===2)m.push('必殺技');if(s.instant)m.push('押すとすぐ発動');
+  const m=[];if(s.dmg)m.push('威力 '+s.dmg+(s.count>1?'×'+s.count:'')+(s.direct?'＋直撃'+s.direct:''));if(s.r&&s.dmg)m.push('爆風 '+s.r);if(s.close)m.push('至近 ×1.4');if(s.dash&&!s.slam)m.push('連打 3×3〜7');if(i===1&&t.ch.shots[1].ammo)m.push('残り '+(G.training?'∞':t.ammo2)+'発');if(i===2)m.push('必殺技');if(s.instant)m.push('押すとすぐ発動');
   el.innerHTML=who+`<b>${shotIcon(s)} ${esc(s.name)}</b>${m.map(q=>`<em>${esc(q)}</em>`).join('')}<p>${esc(s.desc||'')}</p>${ready?'<i>🔗 今撃つとコンボが決まる！</i>':t.ch.combo&&!foe&&!v.fired?`<i>🔗 ${esc(t.ch.combo)}</i>`:''}`;el.classList.toggle('fold',fold);el.setAttribute('aria-expanded',String(!fold));}
 $('wInfo').onclick=e=>{e.stopPropagation();wFold=!$('wInfo').classList.contains('fold');try{localStorage.setItem('fb_winfo',wFold?'0':'1');}catch(_){}weaponInfo();};
 function selectWeapon(i){const t=current();if(!canControl()||t.charging||!canUse(t,i))return;t.weapon=i;updateWeapons();sfx.tick();
