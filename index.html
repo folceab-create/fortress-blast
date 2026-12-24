@@ -867,7 +867,7 @@ const PAL_RGB={};for(const k in PAL){PAL_RGB[k]={};for(const f in PAL[k]){const 
 
 // ===================== BGM: one recorded loop per place (snd/*.mp3). Each file holds a quarter second of the loop on both sides, so the seam is never heard =====================
 const BGM={on:true,vol:.4,cur:null,node:null,bufs:{},wait:0,
-  LEN:{candy:80.0,canyon:92.90322,cove:83.80952,downtown:74.48277,factory:87.27272,forest:89.49152,fortress:121.79104,islands:81.23077,moon:96.0,peak:101.53846,title:86.55737,train:86.4,volcano:77.83785},
+  LEN:{candy:80.0,canyon:92.90322,cove:83.80952,downtown:74.48277,factory:87.27272,forest:89.49152,fortress:121.79104,islands:81.23077,moon:96.0,peak:80.0,title:86.55737,train:86.4,volcano:77.83785},
   load(){try{this.on=localStorage.getItem('fb_bgm')!=='0';}catch(e){}this.file('title').catch(()=>{});},
   set(v){this.on=v;try{localStorage.setItem('fb_bgm',v?'1':'0');}catch(e){}},
   file(k){return this.bufs[k]||(this.bufs[k]=fetch('snd/'+k+'.mp3').then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer();}).catch(e=>{delete this.bufs[k];throw e;}));},
