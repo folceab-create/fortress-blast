@@ -953,7 +953,7 @@ function bendTo(p,e,o0,n,skip){let b=null,bd=620;for(const o of G.tanks){if(!o.a
 // tailwind after a warp: other people's shells are pushed off their line a little when they come near
 const GALE_R=165;
 function galeTurn(p,dt){for(const o of G.tanks){if(!o.gale||!o.alive||!p.owner||p.owner===o||ally(o,p.owner))continue;const dx=p.x-o.x,dy=p.y-(o.y-HC),d=Math.hypot(dx,dy);if(d>GALE_R||d<4)continue;
-    const sp=Math.hypot(p.vx,p.vy)||1;if(p.vx*dx+p.vy*dy>=0)continue;const cr=p.vx*dy-p.vy*dx,tr=(cr>=0?1:-1)*.8*(1-.55*d/GALE_R)*dt,c=Math.cos(tr),s=Math.sin(tr),x=p.vx*c-p.vy*s;p.vy=p.vx*s+p.vy*c;p.vx=x;p.galed=1;}}
+    const sp=Math.hypot(p.vx,p.vy)||1;if(p.vx*dx+p.vy*dy>=0)continue;const cr=p.vx*dy-p.vy*dx,tr=(cr>=0?1:-1)*.8*(1-.55*d/GALE_R)*dt,c=Math.cos(tr),s=Math.sin(tr),x=p.vx*c-p.vy*s;p.vy=p.vx*s+p.vy*c;p.vx=x;if(!p.galed)p.galed=1;}}
 // ---- mines ----
 const mineSh=k=>({r:Math.min(128,58+k*13),dmg:30+Math.min(12,k*2),look:'bomb',isAfter:1,chain:1,widen:1,wk:k+1});
 function mineChain(x,y,sh,owner){const wd=sh.widen,M=minesNear(x,y,sh.r);if(!M.length)return;M.sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y)||a.x-b.x);G.fields=G.fields.filter(f=>!M.includes(f));G.chain=G.chain||[];let k0=sh.wk||0;
@@ -2179,7 +2179,7 @@ function finishProjectile(p,boom){
 }
 // shells bent by a black hole: every further hit on the same tank within the turn does 20% less than the one before
 function wellSoft(t){if(!G.wellShot)return 1;if(t.wellT!==G.turnCount){t.wellT=G.turnCount;t.wellN=0;}return Math.pow(.8,t.wellN);}
-function stepProjectile(p,e){G.wellShot=p.wIn>0?1:0;G.gales=G.tanks.some(o=>o.alive&&o.gale);if(p.galed===1){p.galed=2;addText(p.x,p.y-30,'🍃 逸れた！','#a8f5e0',18);leaves(p.x,p.y,8,140,30);}
+function stepProjectile(p,e){G.wellShot=p.wIn>0?1:0;G.gales=G.tanks.some(o=>o.alive&&o.gale);if(p.galed===1){p.galed=2;if(!(G.time-(G.galeTx||-9)<1.2)){G.galeTx=G.time;addText(p.x,p.y-30,'🍃 逸れた！','#a8f5e0',18);}leaves(p.x,p.y,4,140,30);}
   if(p.dead)return;if(p.wait>0){const w0=p.wait;p.wait-=DT;shotWaitFx(p,w0);if(p.wait<=0){p.wait=0;shotGo(p);}return;}p.t+=DT;if(p.shot.close){const f=p.owner.firedFrom||p.owner;if(p.m0===undefined)p.m0=p.mult;p.mult=p.m0*closeMul(Math.hypot(p.x-f.x,p.y-(f.y-HC)));}
   if(p.t>14){finishProjectile(p,true);return;} // safety: nothing flies forever
   if(p.drilling){
