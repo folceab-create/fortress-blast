@@ -1046,16 +1046,16 @@ class Terrain{
   }
   genVolcano(rng){
     const n=makeNoise(rng),n2=makeNoise(rng),n3=makeNoise(rng),h=new Float32Array(W),peaks=[];
-    for(let x=0;x<W;x++)h[x]=H-255+(fbm(n,x/330,3)-.5)*110;
+    const LV=H-190;for(let x=0;x<W;x++)h[x]=H-305+(fbm(n,x/330,3)-.5)*110;
     const k=4;
     for(let i=0;i<k;i++){const c=(i+.5+(rng()-.5)*.4)*W/k,top=62+rng()*50,w=top+330+rng()*50,ht=250+rng()*130,cw=top*.72;peaks.push({c,w,ht});
       for(let x=Math.max(0,(c-w)|0);x<Math.min(W,c+w);x++){const ax=Math.abs(x-c),t=clamp((ax-top)/(w-top),0,1);let v=ht*(1-t);{const q=v/84,fr=q-Math.floor(q);v=lerp(v,(Math.floor(q)+fr*fr*(3-2*fr))*84,.35);}if(ax<cw)v-=30*(1-(ax/cw)**2)**2;h[x]-=v;}}
-    for(let x=0;x<W;x++){h[x]+=(fbm(n2,x/52,2)-.5)*15;h[x]=clamp(h[x],90,H-100);
-      const crust=H-175+(fbm(n3,x/150,2)-.5)*50+(fbm(n2,x/11,2)-.5)*22; // thin crust over the lava sea
-      this.fillColumn(x,h[x],Math.max(h[x]+120,crust),1);}
+    for(let x=0;x<W;x++){h[x]+=(fbm(n2,x/52,2)-.5)*15;h[x]=clamp(h[x],90,LV-34);
+      const crust=LV+34+(fbm(n3,x/150,2)-.5)*50+(fbm(n2,x/11,2)-.5)*22; // thin crust over the lava sea
+      this.fillColumn(x,h[x],Math.max(h[x]+120,crust,LV+8),1);}
     for(const p of peaks){if(rng()<.3)continue;const top=h[clamp(p.c|0,0,W-1)],ox=(rng()-.5)*p.w*.3;this.clearEllipse(p.c+ox,(top+H-175)/2+60+rng()*30,p.w*(.14+rng()*.08),(H-175-top)*(.1+rng()*.06));} // magma chambers hollow out some peaks
     for(let i=0;i<4;i++){const cx=150+rng()*(W-300),top=h[cx|0];if(top>H-280)continue;this.clearEllipse(cx,top+80+rng()*60,40+rng()*50,16+rng()*16);}
-    this.liquid='lava';this.liquidY=H-70;
+    this.liquid='lava';this.liquidY=LV;
   }
   genFortress(rng){ // castle complexes: hollow keeps and towers on a low hill, linked by walkways
     const n=makeNoise(rng),base=new Float32Array(W);
@@ -2550,7 +2550,7 @@ function setupMatch(seed,type,pl,diff,weather){if(type==='moon'&&weather!=='calm
   if(PANO[type])panoOf(type);G.terrain=new Terrain(seed,type);
   G.team=pl.length>=2&&pl.every(p=>p.tm===0||p.tm===1)&&new Set(pl.map(p=>p.tm)).size===2;G.teamLast=[-1,-1];
   const tcols=G.team?teamColors(pl.map(p=>p.tm)):null;
-  G.tanks=[];G.deathOrder=[];G.projectiles=[];G.particles=[];G.texts=[];G.turnCount=0;G.round=0;G.roundSeen=new Set();G.roundFull=false;G.meteorWarn=null;G.meteorNext=4;G.cutin=null;G.hold=0;G.fields=[];G.beams=[];G.chain=[];G.waves=[];G.flood=null;G.floodPending=null;G.gimNext=3;G.plane=null;G.jets=[];G.wave=G.aval=G.timber=G.strike=null;G.actPrev=null;G.fwDark=G.bgDark=0;G.emit=[];G.raijin=null;G.singu=null;G.birth=null;G.revive=null;G.ice=[];G.gimPending=null;G.gimWarn=null;G.afterMeteor=null;G.afterPreview=null;G.wind=0;G.cpu=null;G.crates=[];G.crateId=0;G.locks={};G.joins=[];G.prio=[];G.back=null;G.ground0=NET.on&&NET.host?G.terrain.solid.slice():null;
+  G.tanks=[];G.deathOrder=[];G.projectiles=[];G.particles=[];G.texts=[];G.turnCount=0;G.round=0;G.roundSeen=new Set();G.roundFull=false;G.meteorWarn=null;G.meteorNext=4;G.cutin=null;G.hold=0;G.fields=[];G.beams=[];G.chain=[];G.waves=[];G.flood=null;G.floodPending=null;G.gimNext=3;G.plane=null;G.jets=[];G.wave=G.aval=G.timber=G.strike=null;G.actPrev=null;G.fwDark=G.bgDark=0;G.emit=[];G.raijin=null;G.singu=null;G.birth=null;G.revive=null;G.ice=[];G.gimPending=null;G.gimWarn=null;G.afterMeteor=null;G.afterPreview=null;G.wind=0;G.cpu=null;G.crates=[];G.crateId=0;G.locks={};G.joins=[];G.prio=[];G.back=null;G.ground0=NET.on?G.terrain.solid.slice():null;
   const rng=mulberry32(seed^0x5bd1e995),n=pl.length,slots=[...Array(n).keys()],placed=[];
   for(let i=n-1;i>0;i--){const j=Math.floor(rng()*(i+1));[slots[i],slots[j]]=[slots[j],slots[i]];}
   // fewer players = closer together: a spacing per player count, packed into a band near the map centre (8 players still use the whole map)
@@ -3502,7 +3502,7 @@ function update(dt){
   else if(G.state==='flying'){const e=env();G.acc+=dt;let n=0;while(G.acc>=DT&&n<40){G.acc-=DT;n++;for(const p of G.projectiles)stepProjectile(p,e);G.wellShot=0;stepChain();}
     G.projectiles=G.projectiles.filter(p=>!p.dead);if(!G.projectiles.length&&!(G.chain&&G.chain.length)&&G.warpTurn===t&&t&&t.alive)resumeAim(t);else if(!G.projectiles.length&&!(G.chain&&G.chain.length)){G.state='settling';G.settle=0;G.acc=0;}}
   if(G.state==='settling'){G.settle+=dt;if(G.tanks.some(o=>o.alive&&o.falling)||G.wave||G.aval&&!G.aval.done||G.timber&&!G.timber.done||G.strike||G.revive||G.birth&&G.time-G.birth.t0<1.5||(G.fields||[]).some(f=>f.fly))G.settle=Math.min(G.settle,.4);if(G.settle>.75&&G.afterMeteor){const am=G.afterMeteor;G.afterMeteor=null;const ct=current();if(ct&&(ct.alive||canRevive(ct)))startTurnPhase(am.w);else G.settle=0;}
-    else if(G.settle>.75){if(NET.on){if(NET.host)hostNextTurn();else G.state='waiting';}else if(G.turnCount===0)beginTurn();else endTurn();}}
+    else if(G.settle>.75){if(NET.on){if(NET.host){if(!holdTurn())hostNextTurn();}else G.state='waiting';}else if(G.turnCount===0)beginTurn();else endTurn();}}
   if(NET.on&&G.state==='aim'&&t&&t.alive&&isLocal(t)){NET.aimT-=dt;if(NET.aimT<=0){NET.aimT=1/15;
     const a={n:NET.turnN,x:t.x,y:t.y,r:Math.round(t.rel*10)/10,f:t.facing,w:t.weapon,ch:t.charging?1:0,cp:Math.round(t.chargePower*10)/10,pk:t.picked.slice(),ia:(t.ia||[]).slice()};
     const js=JSON.stringify(a);if(js!==NET.lastAim){NET.lastAim=js;NET.aimRepeat=1;a.ts=Math.round(performance.now());netSend({aim:a});}else if(NET.aimRepeat>0){NET.aimRepeat--;a.ts=Math.round(performance.now());netSend({aim:a});}}}
@@ -3720,16 +3720,17 @@ const canZip=()=>{try{return!!(new CompressionStream('deflate-raw')&&new Decompr
 // the ground as "what changed since the match began", column by column: [run length, value] with value 1 = dug or piled up, 2 = engineer's wall
 function packGround(){const S=G.terrain.solid,U=G.terrain.built,B=G.ground0,o=[];let v=0,n=0;const put=()=>{let q=n*4+v;while(q>127){o.push(q%128+128);q=Math.floor(q/128);}o.push(q);};
   for(let x=0;x<W;x++)for(let y=0,i=x;y<H;y++,i+=W){const c=(S[i]!==B[i]?1:0)+(U[i]?2:0);if(c===v)n++;else{put();v=c;n=1;}}put();return Uint8Array.from(o);}
-function unpackGround(u){const T=G.terrain,S=T.solid,U=T.built,B=S.slice();let p=0,k=0;const N=W*H;
+function unpackGround(u){const T=G.terrain,S=T.solid,U=T.built,now=S.slice(),B=G.ground0||now;S.set(B);U.fill(0); // what is drawn now stays; only the places that differ are touched up
+  let p=0,k=0;const N=W*H;
   while(p<u.length&&k<N){let q=0,m=1,b;do{b=u[p++];q+=(b&127)*m;m*=128;}while(b>127&&p<u.length);const v=q%4,n=Math.min(N-k,Math.floor(q/4));if(v)for(let j=k;j<k+n;j++){const i=(j%H)*W+Math.floor(j/H);if(v&1)S[i]=B[i]?0:1;if(v&2)U[i]=1;}k+=n;}
-  repaintGround(B);T.version++;}
+  repaintGround(now);T.version++;}
 function repaintGround(B){const T=G.terrain,S=T.solid,mk=()=>{const cv=document.createElement('canvas');cv.width=W;cv.height=H;return cv;};
   const gone=mk(),g=gone.getContext('2d'),im=g.createImageData(W,H),d=im.data;let any=0;for(let i=0;i<W*H;i++)if(B[i]&&!S[i]){d[i*4+3]=255;any=1;}
   const c=T.ctx;if(any){g.putImageData(im,0,0);c.save();c.globalCompositeOperation='source-atop';c.globalAlpha=.2;for(let k=0;k<8;k++){const a=k*.785;c.drawImage(gone,Math.cos(a)*6,Math.sin(a)*6);}c.globalAlpha=1;c.globalCompositeOperation='destination-out';c.drawImage(gone,0,0);c.restore();}
   const a=c.getImageData(0,0,W,H),e=a.data,snow=T.type==='peak';let add=0;for(let x=0;x<W;x++){let run=0;for(let y=0,i=x;y<H;y++,i+=W){if(!S[i]){run=0;continue;}run++;if(B[i])continue;add=1;const hs=((Math.imul(x,374761393)+Math.imul(y,668265263))>>>0)%15-7;
       const C=snow&&!T.built[i]?[232,242,252]:T.type==='forest'&&!T.built[i]?[120,84,52]:run<3?[150,210,96]:run<7?[110,170,70]:[150,104,60],o=i*4;e[o]=C[0]+hs;e[o+1]=C[1]+hs;e[o+2]=C[2]+hs;e[o+3]=255;}}if(add)c.putImageData(a,0,0);}
 // fingerprint of the ground: sent with every turn, so a client whose ground drifted notices and fetches it again
-function groundHash(){const S=G.terrain.solid,U=G.terrain.built;let h=7;for(let i=0;i<S.length;i+=5)h=(Math.imul(h,31)+S[i]+U[i]*2)|0;return h;}
+function groundHash(){const S=G.terrain.solid,U=G.terrain.built;let h=7;for(let i=0;i<S.length;i+=7)h=(Math.imul(h,31)+S[i]+U[i]*2)|0;return h;}
 // ---- host ----
 const peerWants=p=>!p.sameTab&&p.presence&&typeof p.presence.want==='string'&&p.presence.want.split(':')[0]===NET.gameId;
 function hostServe(){if(!NET.host||!NET.on||!NET.r)return;const now=performance.now(),J=NET.job;
@@ -3740,12 +3741,14 @@ function hostServe(){if(!NET.host||!NET.on||!NET.r)return;const now=performance.
     return;}
   if(now<(NET.jobAt||0)||G.state!=='aim'||G.turnCount<1||G.warpTurn||tumbling()||G.tanks.some(o=>o.alive&&(o.falling||o.sl))||G.cutin||(G.chain||[]).length)return;
   const ps=NET.r.peers().filter(p=>peerWants(p)&&NET.served.get(p.peer)!==p.presence.want);if(!ps.length)return;
-  const job=NET.job={id:Math.floor(Math.random()*1e9).toString(36),n:G.turnCount,i:0,t0:now,who:new Set(ps.map(p=>p.peer)),parts:null};
+  const job=NET.job={id:Math.floor(Math.random()*1e9).toString(36),n:G.turnCount,i:0,t0:now,at:now,who:new Set(ps.map(p=>p.peer)),parts:null};
   const T=G.terrain,head={s:turnBase(G.turnCount,G.current,G.weather,G.wind),tm:Math.round(G.timer*10)/10,ly:T.liquidY,down:(T.trees||[]).map(q=>q.down?1:0),gw:G.gimWarn?Object.assign({},G.gimWarn,{acted:null}):null,ap:G.actPrev??null,
     tk:G.tanks.map(t=>{const o={};for(const k in t)if(/^(number|string|boolean)$/.test(typeof t[k])&&!/^(i|ch|ci|threats|x|y|ownerPeer|isCPU|color)$/.test(k))o[k]=typeof t[k]==='number'?Math.round(t[k]*1000)/1000:t[k];o.ia=(t.ia||[]).slice();o.picked=(t.picked||[]).slice();return o;})};
   const h=new TextEncoder().encode(JSON.stringify(head)),gr=packGround(),u=new Uint8Array(4+h.length+gr.length);new DataView(u.buffer).setUint32(0,h.length);u.set(h,4);u.set(gr,4+h.length);
   const zip=canZip()&&ps.every(p=>p.presence.want.endsWith(':z'));
   (zip?pump(u,CompressionStream):Promise.resolve(u)).then(v=>{if(NET.job!==job)return;const s=(zip?'z':'r')+b64(v);job.parts=[];for(let i=0;i<s.length;i+=SNAP_PART)job.parts.push(s.slice(i,i+SNAP_PART));job.t0=performance.now();sendPart(job);}).catch(e=>{console.warn('snapshot',e);if(NET.job===job)NET.job=null;NET.jobAt=performance.now()+5000;});}
+// the turn is held for a moment while somebody is still receiving it
+const holdTurn=()=>{const J=NET.job;return!!(J&&J.n===G.turnCount&&performance.now()-J.at<7000);};
 function sendPart(J){netSend({snap:{g:NET.gameId,id:J.id,n:J.n,i:J.i,of:J.parts.length,d:J.parts[J.i]}});}
 // a chair for the newcomer: a new one, or that of a CPU that is out for good
 function hostSeat(){if(!NET.r||G.turnCount<1||matchDone())return;
@@ -3769,7 +3772,7 @@ async function openSnap(P,g){const s=P.a.join('');let u=unb64(s.slice(1));if(s[0
   const cur=()=>{const h=NET.r&&NET.r.peers().find(p=>p.peer===NET.hostPeer);return num(h&&h.presence&&h.presence.turn&&h.presence.turn.n);};
   if(cur()>P.n){askWatch(NET.watch);return;} // too late, that turn is over: take the next one
   const n=new DataView(u.buffer,u.byteOffset).getUint32(0),q=JSON.parse(new TextDecoder().decode(u.subarray(4,4+n)));if(!q.s||!Array.isArray(q.s.t))return;
-  const again=NET.on;NET.watch=null;startOnlineMatch(g);if(!NET.on)return;unpackGround(u.subarray(4+n));
+  const again=NET.on&&NET.gameId===g.id&&G.terrain&&G.ground0;NET.watch=null;if(again)G.projectiles=[];else startOnlineMatch(g);if(!NET.on)return;unpackGround(u.subarray(4+n));
   const T=G.terrain;T.liquidY=num(q.ly,T.liquidY);(T.trees||[]).forEach((t,i)=>{if(q.down&&q.down[i])t.down=1;});G.blend=1;G.weather=WEATHERS[q.s.w]?q.s.w:G.weather;
   applyTurn(q.s,true);
   G.tanks.forEach((t,i)=>{const o=q.tk&&q.tk[i];if(!o)return;for(const k in o)if(/^[a-zA-Z0-9]{1,14}$/.test(k)&&k!=='constructor'&&/^(number|boolean)$/.test(typeof o[k])&&(t[k]===undefined||t[k]===null||typeof t[k]===typeof o[k]))t[k]=o[k];if(typeof o.name==='string')t.name=o.name.slice(0,20);t.ia=Array.isArray(o.ia)?o.ia.filter(v=>v===1||v===2):[];t.picked=Array.isArray(o.picked)?o.picked.filter(v=>typeof v==='number'):[];t.px=t.x;t.charging=false;t.tiltT=num(t.tiltT);});
