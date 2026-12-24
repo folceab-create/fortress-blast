@@ -524,6 +524,57 @@ body.compact:not(.wide) #cards.many .card.cur{margin-top:11px}
 #netJoin .btns{display:grid;grid-template-columns:1fr 2fr;gap:9px;margin-top:10px}#netJoin .btns button{height:52px;font-size:15px}
 #joinBtn{background:linear-gradient(#ff7a60,#dd2f22 45%,#a81a14);color:#fff;border:3px solid var(--ink);box-shadow:0 4px 0 #5c0d0a}#netEntry.join #netPick,#netEntry:not(.join) #netJoin{display:none}
 #netStatus:empty{display:none}
+/* ==== big landscape screens: PC and tablets ==== */
+#heroDetail{display:none}
+/* battle: one console in the middle, everything within reach */
+body.pc #cin,body.pc.lefty #cin{width:1196px;left:50%;margin-left:-598px}
+body.pc #deck{width:1212px;left:50%;right:auto;margin-left:-606px;height:126px;border:4px solid #18201d;border-bottom:0;border-radius:18px 18px 0 0;box-shadow:inset 0 4px 0 #8ba095,0 -6px 22px #0007}
+body.pc #deck::after{left:-4px;right:-4px}
+body.pc #dialBox{inset-inline-start:14px;bottom:8px;width:156px;height:156px}
+body.pc #cin .grp.angle{inset-inline-start:178px;bottom:10px;width:50px;height:104px;gap:6px}body.pc #cin .grp.angle .hold{width:50px;height:49px}
+body.pc #gauge{inset-inline-start:238px;bottom:10px;width:36px;height:134px}
+body.pc #weapGrp{inset-inline-start:292px;bottom:10px}
+body.pc.pc.pc #weapons{width:344px;gap:10px}
+body.pc.pc.pc.wide .wbtn{width:106px;height:138px}body.pc.pc.wide .wbtn img{width:90px;height:78px}body.pc.wide .wbtn .pl{height:36px}body.pc .wbtn .wn{--w:88px;font-size:min(13px,calc(var(--w)/var(--n,6)))!important;line-height:16px}body.pc .wbtn .wn.l{font-size:11px!important;line-height:14px;text-wrap:balance}body.pc .wbtn .wd{font-size:11.5px;line-height:14px}body.pc.wide .wbtn .ssbar{top:76px;height:7px}body.pc .wbtn .am{height:26px;font-size:14px;line-height:19px;min-width:32px}
+body.pc.pc #wInfo,body.pc.pc #wInfo.fold,body.pc.pc #wInfo:not(.fold){left:auto;right:auto;inset-inline-start:652px;bottom:10px;width:246px;min-width:0;height:auto;min-height:102px;max-height:250px;overflow:auto;padding:7px 11px;text-align:left;border:3px solid var(--ink);border-radius:8px;background:var(--cream);color:#2a2115;font:700 11.5px/1.5 var(--zen);box-shadow:0 4px 10px #0007;cursor:default;transform:none;scrollbar-width:thin}
+body.pc #wInfo b{display:inline;font-size:14px}body.pc #wInfo::after{content:none!important}body.pc #wInfo em{margin-right:7px;white-space:nowrap}body.pc #wInfo p{margin:2px 0}
+body.pc #cin .grp.move{inset-inline-end:166px;bottom:10px;width:118px;height:104px}body.pc #cin .grp.move .row button{height:90px;border-radius:10px}body.pc #cin .grp.move .bar{height:8px}
+body.pc #fireBtn{inset-inline-end:12px;bottom:12px;width:142px;height:142px;border-radius:18px}body.pc #fireBtn>span{left:12px;right:12px;top:10px;bottom:16px;font-size:31px;line-height:36px}body.pc #fireBtn .fbHint{font-size:12px;line-height:15px}
+body.lefty.pc #weapons{left:auto;right:0}
+/* battle: the top */
+body.pc.wide:not(.compact) #cards,body.pc.wide:not(.compact) #topCenter,body.pc.wide:not(.compact) #topRight{transform:scale(var(--tk))}
+body.pc.pc.pc.wide #cards{max-width:560px;flex-wrap:nowrap;gap:5px}
+body.pc.pc.pc .card{width:60px;height:82px}body.pc.pc.pc .card canvas{width:50px;height:37px}body.pc.pc.pc .card .nm{top:41px;font-size:10.5px}
+body.pc.wide:not(.compact) #topRight{flex-direction:row-reverse;align-items:flex-start;gap:8px;top:8px;right:calc(8px + 124px*var(--tk))}body.pc.pc #minimap{width:214px;height:80px}body.pc.pc #camBtns{grid-template-columns:repeat(3,36px);gap:6px}body.pc.pc #camBtns button{height:37px}
+body.pc.wide #trainPanel{top:calc(110px*var(--tk))!important}
+/* keys, only where there is a keyboard and a mouse */
+@media (hover:hover) and (pointer:fine){body.pc .grp .hold,body.pc #fireBtn,body.pc .wbtn{--kb:''}body.pc .hold::after,body.pc #fireBtn::after,body.pc .wbtn::before{position:absolute;z-index:3;padding:0 5px;border-radius:4px;background:#0d1311d9;color:#cfdad4;font:900 10px/15px var(--zen);pointer-events:none}body.pc .hold{position:relative}
+ body.pc .hold::after{right:3px;bottom:3px}body.pc .hold[data-key=up]::after{content:'W'}body.pc .hold[data-key=down]::after{content:'S'}body.pc .hold[data-key=left]::after{content:'A'}body.pc .hold[data-key=right]::after{content:'D'}body.pc .hold svg.a{width:22px}body.pc .hold[data-key=up] svg.a,body.pc .hold[data-key=down] svg.a{transform:translateX(-5px)}
+ body.pc #fireBtn::after{content:'Space';left:50%;bottom:1px;transform:translateX(-50%)}body.pc .wbtn::before{left:8px;top:9px}body.pc .wbtn:nth-child(1)::before{content:'1'}body.pc .wbtn:nth-child(2)::before{content:'2'}body.pc .wbtn:nth-child(3)::before{content:'3'}
+ .wbtn:not(:disabled):hover{filter:brightness(1.08)}#fireBtn:hover>span{filter:brightness(1.1)}.hc:not(.front):hover{filter:none!important}#optMap button:hover{filter:brightness(1.1)}}
+/* home */
+body.pc .home{grid-template-columns:minmax(0,1fr) var(--cw)}
+body.pc .home .logo{padding:12px 0 0}body.pc .home .logo h1{font-size:clamp(28px,3.2vw,50px);line-height:1.2}
+body.pc #titleBgm{left:12px;right:auto;top:14px}
+body.pc #hero{cursor:grab}body.pc .tip{display:none}
+body.pc #heroPrev,body.pc #heroNext{bottom:auto;top:calc(16px + 188px*var(--hk) - 32px);width:58px;height:64px}body.pc #heroPrev{left:calc(50% - 120px*var(--hk) - 44px)}body.pc #heroNext{right:calc(50% - 120px*var(--hk) - 44px)}
+body.pc #heroDetail{display:flex;flex-direction:column;gap:8px;position:absolute;left:50%;bottom:16px;width:min(900px,calc(100% - 32px));transform:translateX(-50%);max-height:212px;padding:10px 14px 12px;border:4px solid #18201d;border-radius:13px;background:var(--deck) #34413c;box-shadow:inset 0 3px 0 #8ba095,0 10px 26px #0009;z-index:5;cursor:default}
+#heroDetail>p{font-size:12.5px;line-height:18px;color:#fff6dc;padding-right:120px}#heroDetail>p i{font-style:normal;color:#9ff0b4;margin-left:10px}
+#heroDetail ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;min-height:0}#heroDetail li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:9px;padding:7px;border:3px solid var(--ink);border-radius:8px;background:var(--cream);color:var(--ink);min-height:0;overflow:hidden}
+#heroDetail img{width:64px;height:60px;object-fit:cover;border:2px solid var(--ink);border-radius:5px;display:block}#heroDetail b{display:block;font-size:13px;line-height:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#heroDetail em{font-style:normal;color:#b3201a;font-size:11px;margin-left:6px}#heroDetail small{font-size:10.5px;line-height:15px;color:#5a4d33;font-weight:700;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+body.pc #heroList{display:none}#hdList{position:absolute;right:12px;top:8px;height:28px;padding:0 13px;font-size:12px}
+body.pc .console{padding:20px 22px;gap:13px;border-width:0 0 0 4px;justify-content:center;overflow:auto}
+body.pc .modeSeg button,body.pc.wide .modeSeg button{height:56px;font-size:16px}
+body.pc #title #optMap#optMap{display:grid;grid-auto-flow:row;grid-template-rows:none;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 9px;overflow:visible;padding:14px 12px 12px;justify-content:stretch}body.pc.pcx #title #optMap#optMap{grid-template-columns:repeat(6,minmax(0,1fr))}
+body.pc.wide:not(.compact) #title #optMap button{width:auto;height:auto;aspect-ratio:.83}body.pc.wide:not(.compact) #optMap canvas{width:calc(100% - 8px);height:calc(100% - 34px)}body.pc #optMap span{font-size:clamp(9.5px,.78vw,12.5px)}
+body.pc .launch>*{height:84px}body.pc .start>span{line-height:62px;font-size:34px}body.pc.pcx #rulesBtn{display:none}
+body.pc .console .rbody{display:flex;flex-direction:column;gap:9px;padding:12px;border-radius:10px;background:#141b1899;box-shadow:inset 0 3px 8px #0009}
+.console .rbody .opt{margin:0!important;display:grid;grid-template-columns:92px minmax(0,1fr);align-items:center;gap:8px}.console .rbody .opt>label{margin:0;font-size:12px;line-height:15px}.console .rbody #setBox{display:flex;flex-direction:column;gap:9px}.console .rbody #setBox.hidden{display:none}
+.console .rbody .seg{flex-wrap:nowrap;gap:5px;margin:0}.console .rbody .seg button{flex:1;min-width:0;min-height:34px;height:34px;padding:0 2px;font-size:12.5px;white-space:nowrap}.console .rbody .note{display:none}
+.console .rbody #rosterOpt.opt{grid-template-columns:minmax(0,1fr)}.console .rbody #rosterLbl{display:none}.console .rbody #roster{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}.console .rbody .rs{width:auto;padding:3px}.console .rbody .rs canvas{width:100%;height:auto;aspect-ratio:1.6}.console .rbody .rs .who{font-size:11px;max-width:100%}.console .rbody .rs .cn{font-size:9.5px}
+body.pc .mlist{display:grid;grid-template-columns:1fr 1fr;gap:10px}body.pc .mlist .primary{grid-column:1/3}
+.console .rbody label .par{display:none}
+body.pc.pcx #optMap span{font-size:clamp(9px,.66vw,12.5px);letter-spacing:-.07em}body.pc.pcx.pc4 #title #optMap#optMap{grid-template-columns:repeat(4,minmax(0,1fr))}body.pc.pc4 #optMap span{font-size:12px}
 </style>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@700;900&display=swap">
 </head>
@@ -584,7 +635,7 @@ body.compact:not(.wide) #cards.many .card.cur{margin-top:11px}
     <div class="logo"><h1>FORTRESS BLAST</h1></div>
     <div id="hero"><div class="rail"></div><div id="hin">
       </div>
-      <button id="heroList">一覧</button><button class="harr" id="heroPrev" aria-label="前のキャラ"><svg class="a" viewBox="0 0 26 24"><path d="M21 2L4 12l17 10z"/></svg></button><button class="harr" id="heroNext" aria-label="次のキャラ"><svg class="a" viewBox="0 0 26 24"><path d="M5 2l17 10L5 22z"/></svg></button></div>
+      <button id="heroList">一覧</button><div id="heroDetail"></div><button class="harr" id="heroPrev" aria-label="前のキャラ"><svg class="a" viewBox="0 0 26 24"><path d="M21 2L4 12l17 10z"/></svg></button><button class="harr" id="heroNext" aria-label="次のキャラ"><svg class="a" viewBox="0 0 26 24"><path d="M5 2l17 10L5 22z"/></svg></button></div>
     <div class="console">
       <div class="modeSeg" id="optMode"><button data-v="local" class="on">ローカル</button><button data-v="online">オンライン</button><button data-v="training">訓練場</button></div>
     <div id="onlineBox" class="hidden">
@@ -617,10 +668,10 @@ body.compact:not(.wide) #cards.many .card.cur{margin-top:11px}
     <div class="rbody"><div id="setBox">
     <div class="opt"><label>対戦形式</label><div class="seg" id="optMode2"></div></div>
     <div class="opt"><label>参加人数</label><div class="seg" id="optPlayers"></div></div>
-    <div class="opt" id="humansOpt"><label>人間の人数（足りない枠はCPUが参加）</label><div class="seg" id="optHumans"></div><div class="note" id="humanNote"></div></div>
+    <div class="opt" id="humansOpt"><label>人間の人数<span class="par">（足りない枠はCPUが参加）</span></label><div class="seg" id="optHumans"></div><div class="note" id="humanNote"></div></div>
     <div class="opt"><label>CPUの強さ</label><div class="seg" id="optDiff"></div></div>
     </div>
-    <div class="opt" id="beginOpt"><label>初心者モード（発射前に弾道の途中までを表示）</label><div class="seg" id="optBegin"></div></div>
+    <div class="opt" id="beginOpt"><label title="発射前に弾道の途中までを表示">初心者モード<span class="par">（発射前に弾道の途中までを表示）</span></label><div class="seg" id="optBegin"></div></div>
     <div id="rosterHome"><div class="opt" id="rosterOpt"><label id="rosterLbl">出撃メンバー（タップでキャラ選択）</label><div id="roster"></div></div></div></div>
     <div class="btns"><button class="primary" id="rulesClose">決定</button></div>
 </div></div>
@@ -3444,12 +3495,12 @@ let wFold=true;
 // what the description bar talks about: the shell in flight, else the weapon selected by whoever's turn it is
 function wView(t){const q=G.shotW;if(q&&q.t===t&&q.n===G.turnCount&&(G.state!=='aim'||G.time<q.until))return{i:q.i,s:q.sh,k:'f'+q.i,fired:1};
   if(t.isCPU&&(G.state!=='aim'||G.cpu&&(G.cpu.phase==='think'||G.cpu.phase==='move')))return{i:t.weapon,s:shotOf(t,t.weapon),k:'t',think:1};return{i:t.weapon,s:shotOf(t,t.weapon),k:'s'+t.weapon};}
-function weaponInfo(){const t=current(),el=$('wInfo');if(!t||!el)return;const v=wView(t),s=v.s,i=v.i,foe=t.isCPU||!isLocal(t),ready=!foe&&!v.fired&&canUse(t,i)&&comboReady(t,i),fold=wFold===null?true:wFold;
+function weaponInfo(){const t=current(),el=$('wInfo');if(!t||!el)return;const v=wView(t),s=v.s,i=v.i,foe=t.isCPU||!isLocal(t),ready=!foe&&!v.fired&&canUse(t,i)&&comboReady(t,i),fold=!document.body.classList.contains('pc')&&(wFold===null?true:wFold);
   el.classList.toggle('foe',foe);const who=foe?`<u>${esc(t.name)}${v.think?'':v.fired?' が発射':' が選択中'}</u>`:'';if(v.think){el.innerHTML=who+'<em>武器を選んでいます…</em>';el.classList.toggle('fold',fold);el.setAttribute('aria-expanded',String(!fold));return;}
   const m=[];if(s.dmg)m.push('威力 '+s.dmg+(s.count>1?'×'+s.count:'')+(s.direct?'＋直撃'+s.direct:''));if(s.r&&s.dmg)m.push('爆風 '+s.r);if(s.close)m.push('至近 ×1.4');if(s.dive)m.push('撃ち下ろし 最大×1.8');if(s.warp)m.push('ターン消費なし');if(s.dash&&!s.slam)m.push('空振りならターン続行');if(s.dash&&!s.slam)m.push('連打 3×3〜7');if(i===1&&t.ch.shots[1].ammo)m.push('残り '+(G.training?'∞':t.ammo2)+'発');if(i===2)m.push('必殺技');if(s.instant)m.push('押すとすぐ発動');
   el.innerHTML=who+`<b>${esc(s.name)}</b>${m.map(q=>`<em>${esc(q)}</em>`).join('')}<p>${esc(s.desc||'')}</p>${ready?'<i>今撃つとコンボが決まる！</i>':t.ch.combo&&!foe&&!v.fired?`<i>${esc(t.ch.combo)}</i>`:''}`;el.classList.toggle('fold',fold);el.setAttribute('aria-expanded',String(!fold));}
 $('wInfo').onclick=e=>{e.stopPropagation();wFold=!$('wInfo').classList.contains('fold');try{}catch(_){}weaponInfo();};
-function selectWeapon(i){const t=current();if(!canControl()||t.charging||!canUse(t,i))return;if(t.weapon===i&&!t.ch.shots[i].instant){$('wInfo').onclick({stopPropagation(){}});return;}t.weapon=i;updateWeapons();sfx.P('clunk',{v:.8,rate:1.25});
+function selectWeapon(i){const t=current();if(!canControl()||t.charging||!canUse(t,i))return;if(t.weapon===i&&!t.ch.shots[i].instant){if(!document.body.classList.contains('pc'))$('wInfo').onclick({stopPropagation(){}});return;}t.weapon=i;updateWeapons();sfx.P('clunk',{v:.8,rate:1.25});
   if(t.ch.shots[i].instant&&G.state==='aim')fire(t,50);} // nothing to aim: defensive moves fire the moment they're picked
 function updateHUD(){
   const t=current();if(t){$('turnName').innerHTML=`<i style="background:${t.color}"></i>${esc(t.name)}`;$('turnInfo').textContent=(G.training?`${G.turnCount}発目`:`ターン${G.round||1}`)+'・'+WEATHERS[G.weather].name;}
@@ -4001,8 +4052,10 @@ function localStart(){startMatch(slotsArr().slice(0,G.settings.players));}
 // ===================== iron cockpit: instruments, plates, home =====================
 for(const[id,k]of[['menuBtn','menu'],['camAll','map'],['camSelf','self'],['zoomOut','minus'],['zoomIn','plus'],['titleBgm','bgm']])$(id).innerHTML=svgi(k);
 // scale of the console and which of the two layouts to use
-function layoutUI(){const w=innerWidth,h=innerHeight,wide=w>h&&w>=560,b=document.body;b.classList.toggle('wide',wide);const k=wide?clamp(Math.min(w/844,h/372),.74,1.32):clamp(w/390,.8,1.4);b.style.setProperty('--k',k);b.style.setProperty('--pw',w/k+'px');
-  const tall=!wide&&h>=790;b.classList.toggle('tall',tall);const hk=wide?clamp(Math.min((h-64)/386,((w-Math.min(w*.56,620))-124)/240),.6,1.5):clamp((h-(tall?498:402))/382,.62,1.12);b.style.setProperty('--hk',hk);b.style.setProperty('--cw',Math.min(w*.56,620)+'px');G.uiH=(wide?112:252)*k;}
+function layoutUI(){const w=innerWidth,h=innerHeight,wide=w>h&&w>=560,b=document.body,pc=wide&&w>=960&&h>=560,pcx=pc&&w>=1300&&h>=860;b.classList.toggle('wide',wide);b.classList.toggle('pc',pc);b.classList.toggle('pcx',pcx);b.classList.toggle('pc4',pcx&&w*.4<600&&h>=960);
+  const k=pc?clamp(Math.min(w/1212,h/640),.74,1.32):wide?clamp(Math.min(w/844,h/372),.74,1.32):clamp(w/390,.8,1.4),cw=pc?Math.round(clamp(w*.4,450,690)):Math.min(w*.56,620);b.style.setProperty('--k',k);b.style.setProperty('--pw',w/k+'px');b.style.setProperty('--tk',clamp(w/1300,.86,1.46));
+  const tall=!wide&&h>=790;b.classList.toggle('tall',tall);const hk=pc?clamp(Math.min((h-64-(h<700?150:212))/380,(w-cw)/480),.7,1.5):wide?clamp(Math.min((h-64)/386,((w-cw)-124)/240),.6,1.5):clamp((h-(tall?498:402))/382,.62,1.12);b.style.setProperty('--hk',hk);b.style.setProperty('--cw',cw+'px');G.uiH=(pc?132:wide?112:252)*k;
+  const rb=document.querySelector('.rbody');if(rb){if(pcx){const l=document.querySelector('.launch');if(rb.parentNode!==l.parentNode)l.before(rb);}else{const q=document.querySelector('#rules .btns');if(rb.parentNode!==q.parentNode)q.before(rb);}}if(pcx)$('rules').classList.add('hidden');if(G.wsig!==undefined){G.wsig='';}}
 // ---- the dial: brass bezel, allowed arc, slope of the ground, needle. It can be turned with a finger ----
 function drawDial(t){const c=dc,S=dial.width/132;c.setTransform(S,0,0,S,0,0);c.clearRect(0,0,132,132);const cx=66,cy=66,D=(r,f)=>{c.fillStyle=f;c.beginPath();c.arc(cx,cy,r,0,6.2832);c.fill();};
   D(66,'#0d1311');D(64,lgrad(c,20,8,110,126,[[0,'#ffe7a6'],[.42,'#cf9233'],[.62,'#8a5a18'],[1,'#f0c469']]));D(55,'#0d1311');D(52.500,'#f5e9c9');
@@ -4053,12 +4106,14 @@ function heroRun(){if(HR.raf)return;let last=performance.now(),mark=Math.round(H
     const m=Math.round(HR.pos);if(m!==mark){mark=m;sfx.P('tick',{v:.8});}heroLay();HR.raf=requestAnimationFrame(f);};HR.raf=requestAnimationFrame(f);}
 function heroGo(k){const L=heroList(),n=L.length;HR.to=k;const ci=L[((k%n)+n)%n];if(ci!==heroIdx())setHero(ci);heroRun();}
 function stepHero(d){sfx.init();sfx.P('clunk',{v:.7});heroGo(Math.round(HR.to)+d);}
+// big screens: the three shells are laid out under the cards, nothing to turn over
+let hdSig=null;function heroDetail(ci){if(hdSig===ci||!document.body.classList.contains('pc'))return;hdSig=ci;const ch=CHARS[ci];$('heroDetail').innerHTML=ch?`<p>${esc(ch.desc)}${ch.combo?`<i>${esc(ch.combo)}</i>`:''}</p><ul>${ch.shots.map((s,k)=>`<li><img alt="" src="${cardURL(ci,k)}"><div><b>${esc(s.name)}${k===2?'<em>SS</em>':s.ammo?`<em>${s.ammo}発</em>`:''}</b><small>${esc(s.desc||'')}</small></div></li>`).join('')}</ul>`:'<p>だれが来るかは、出撃してからのお楽しみ。</p>';$('heroDetail').insertAdjacentHTML('beforeend','<button id="hdList">全キャラ一覧</button>');$('hdList').onclick=()=>$('heroList').onclick();}
 function drawHero(){const L=heroList(),n=L.length,k=Math.max(0,L.indexOf(heroIdx()));if(!HR.drag){let d=((k-HR.to)%n+n)%n;if(d>n/2)d-=n;if(Math.abs(d)>.01){HR.to+=d;if(!HR.els.size)HR.pos=HR.to;heroRun();}}if(!HR.raf&&(!HR.els.has(L[k])||HR.sig!==n+','+innerWidth)){HR.sig=n+','+innerWidth;heroLay();}
-  const el=HR.els.get(L[k]);if(el&&L[k]>=0&&!el.classList.contains('flip'))heroPaint(el.querySelector('canvas'),L[k],COLORS[0]);}
+  heroDetail(L[k]);const el=HR.els.get(L[k]);if(el&&L[k]>=0&&!el.classList.contains('flip'))heroPaint(el.querySelector('canvas'),L[k],COLORS[0]);}
 {const h=$('hero');h.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;sfx.init();HR.drag={x:e.clientX,p:HR.pos,t:performance.now(),mv:0,lx:e.clientX,v:0,el:e.target.closest('.hc')};});
   addEventListener('pointermove',e=>{const g=HR.drag;if(!g)return;const w=HR.gap*(parseFloat(getComputedStyle($('hin')).getPropertyValue('--hk'))||1),dx=e.clientX-g.x;if(!g.mv&&Math.abs(dx)<7)return;if(!g.mv){g.mv=1;try{h.setPointerCapture(e.pointerId);}catch(_){}heroRun();}const now=performance.now(),dt=Math.max(1,now-g.t);g.v=g.v*.6-(e.clientX-g.lx)/w/dt*1000*.4;g.lx=e.clientX;g.t=now;HR.pos=g.p-dx/w;HR.v=clamp(g.v*.6,-3,3);});
   const up=e=>{const g=HR.drag;if(!g)return;HR.drag=null;if(g.mv){const v=performance.now()-g.t>90?0:g.v;HR.v=clamp(v,-14,14);{let k=Math.round(HR.pos+clamp(v*.22,-3,3));const o=Math.round(g.p),dd=HR.pos-g.p;if(k===o&&Math.abs(dd)>.22)k=o+Math.sign(dd);heroGo(k);}return;}
-    if(e.type!=='pointerup'||!g.el)return;const L=heroList(),n=L.length,k=L.indexOf(+g.el.dataset.ci);let d=((k-HR.to)%n+n)%n;if(d>n/2)d-=n;if(Math.abs(d)>.4){sfx.P('clunk',{v:.7});heroGo(Math.round(HR.to+d));}else if(L[k]>=0){heroBack(g.el,L[k]);sfx.P('clunk',{v:.8,rate:1.2});g.el.classList.toggle('flip');}};
+    if(e.type!=='pointerup'||!g.el)return;const L=heroList(),n=L.length,k=L.indexOf(+g.el.dataset.ci);let d=((k-HR.to)%n+n)%n;if(d>n/2)d-=n;if(Math.abs(d)>.4){sfx.P('clunk',{v:.7});heroGo(Math.round(HR.to+d));}else if(L[k]>=0&&!document.body.classList.contains('pc')){heroBack(g.el,L[k]);sfx.P('clunk',{v:.8,rate:1.2});g.el.classList.toggle('flip');}};
   addEventListener('pointerup',up);addEventListener('pointercancel',up);}
 $('heroPrev').onclick=()=>stepHero(-1);$('heroNext').onclick=()=>stepHero(1);
 $('heroList').onclick=()=>{sfx.init();sfx.tick();openCharSelect({count:1,current:heroIdx(),color:0,title:'キャラクター一覧',allowRandom:NET.mode!=='online'&&NET.mode!=='training',onDone:p=>{setHero(p[0]);drawHero();}});};
