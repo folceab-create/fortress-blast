@@ -2107,19 +2107,20 @@ function drawPlane(c){const p=G.plane;if(!p)return;const age=G.time-p.born;if(ag
   c.fillStyle='#9fd3ff';c.beginPath();c.ellipse(20,-2,5,3,0,0,Math.PI*2);c.fill();c.restore();}
 function nextTurnIdx(){
   if(G.training)return 0;
-  const n=G.tanks.length;let idx=G.current;
-  if(G.team&&G.tanks.length){const cur=G.tanks[G.current],want=cur?1-cur.team:G.tanks[(G.current+1+n)%n].team;
+  if(NET.on&&G.prio&&G.prio.length){if(G.back==null)G.back=G.current;return G.prio.shift();} // a newcomer goes first, then the order carries on where it was
+  const n=G.tanks.length;let idx=G.current;if(G.back!=null){idx=G.back;G.back=null;}
+  if(G.team&&G.tanks.length){const cur=G.tanks[idx],want=cur?1-cur.team:G.tanks[(idx+1+n)%n].team;
     G.teamLast=G.teamLast||[-1,-1];for(const tm of[want,1-want]){let j=G.teamLast[tm];for(let k=0;k<n;k++){j=(j+1+n)%n;const o=G.tanks[j];if((o.alive||canRevive(o))&&o.team===tm){G.teamLast[tm]=j;return j;}}}}
   for(let k=0;k<n;k++){idx=(idx+1)%n;if(G.tanks[idx].alive||canRevive(G.tanks[idx]))break;}return idx;}
 // ===================== second chance: knocked out before ever getting a turn (4+ players) -> comes back from the sky when that turn arrives =====================
-function canRevive(t){return!G.training&&G.tanks.length>=4&&!t.alive&&!t.had&&!t.rev;}
+function canRevive(t){return!!t.join&&!t.alive||!G.training&&G.tanks.length>=4&&!t.alive&&!t.had&&!t.rev;}
 function reviveSpot(t){const T=G.terrain,lim=T.liquid==='clouds'?H-60:T.liquidY-60,ok=(x,far)=>{const y=T.surfaceY(x);if(y<90||y>lim)return 0;for(const d of[-34,-17,17,34]){const v=T.surfaceY(clamp(x+d,0,W-1));if(v<0||Math.abs(v-y)>Math.abs(d)*.75+4)return 0;}
     if(G.tanks.some(o=>o!==t&&o.alive&&Math.abs(o.x-x)<(far?64:90)))return 0;if(hazardAt(x,y)>0)return 0;if((G.fields||[]).some(f=>f.k==='rod'&&G.tanks[f.own]&&foe(G.tanks[f.own],t)&&Math.hypot(x-f.x,y-f.y)<f.w+20||f.k==='fire'&&Math.abs(x-f.x)<70&&Math.abs(y-f.y)<90))return 0;return y;};
   const x0=Math.round(clamp(t.x,60,W-60));for(const far of[0,1])for(let k=0;k<W/6;k++){const x=x0+(k%2?1:-1)*Math.ceil(k/2)*12;if(x<50||x>W-50)continue;const y=ok(x,far);if(y)return{x,y};}
   return T.findSpawn(x0,G.tanks.filter(o=>o!==t&&o.alive).map(o=>o.x));}
-function startRevive(t,w){const s=reviveSpot(t);t.rev=1;t.had=1;t.alive=true;G.deathOrder=G.deathOrder.filter(o=>o!==t);t.hp=Math.ceil(t.maxHp*.2);t.ss=100;t.ssCd=0;t.burn=0;t.mk={};t.chg=0;t.frozen=0;t.shield=0;t.reflect=0;t.knock=false;t.falling=false;t.vy=0;t.fallAcc=0;t.threats=[];t.tilt=0;t.ride=1;t.x=s.x;
-  G.revive={t,x:s.x,y:s.y,h:430,tm:0,landed:0};t.y=s.y-430;t.fallFrom=s.y;G.projectiles=[];G.state='settling';G.settle=-1;G.afterMeteor={w};G.bgDark=G.time+4;
-  cam.mode='point';cam.obj=null;cam.px=s.x;cam.py=s.y-150;cam.tz=Math.max(cam.tz,CAMZ||1.05);fitCam(s.x-150,s.x+150,560);showBanner('✝ 天からの救い','#ffe9a0',`${t.name} が蘇る…！`,2.2);updateCards();
+function startRevive(t,w){const s=reviveSpot(t),jn=!!t.join,al=G.tanks.filter(o=>o.alive);t.join=0;t.rev=1;t.had=1;t.alive=true;G.deathOrder=G.deathOrder.filter(o=>o!==t);t.hp=Math.ceil(t.maxHp*(jn?clamp(al.reduce((a,o)=>a+o.hp/o.maxHp,0)/Math.max(1,al.length),.4,1):.2));t.ss=jn?50:100;t.ssCd=0;t.burn=0;t.mk={};t.chg=0;t.frozen=0;t.shield=0;t.reflect=0;t.knock=false;t.falling=false;t.vy=0;t.fallAcc=0;t.threats=[];t.tilt=0;t.ride=1;t.x=s.x;
+  G.revive={t,jn,x:s.x,y:s.y,h:430,tm:0,landed:0};t.y=s.y-430;t.fallFrom=s.y;G.projectiles=[];G.state='settling';G.settle=-1;G.afterMeteor={w};G.bgDark=G.time+4;
+  cam.mode='point';cam.obj=null;cam.px=s.x;cam.py=s.y-150;cam.tz=Math.max(cam.tz,CAMZ||1.05);fitCam(s.x-150,s.x+150,560);jn?showBanner(NET.on&&isLocal(t)?'参戦！':'援軍到着！','#ffe9a0',NET.on&&isLocal(t)?`${t.ch.name} で出撃。あなたの番です`:`${t.name}（${t.ch.name}）が途中参戦！`,2.6):showBanner('✝ 天からの救い','#ffe9a0',`${t.name} が蘇る…！`,2.2);updateCards();
   sfx.P('revive');}
 function landRevive(k){const t=k.t;k.landed=k.tm;t.ride=0;t.x=k.x;t.y=k.y;t.fallFrom=k.y;t.tilt=0;}
 function stepRevive(dt){const k=G.revive,t=k.t;k.tm+=dt;const D0=.8,D1=3.7,u=clamp((k.tm-D0)/(D1-D0),0,1);
@@ -2127,7 +2128,7 @@ function stepRevive(dt){const k=G.revive,t=k.t;k.tm+=dt;const D0=.8,D1=3.7,u=cla
     if(dt>0){if(Math.random()<.55)PT({type:'feather',x:t.x+rand(-70,70),y:t.y-rand(0,60),vx:rand(-30,30),vy:rand(10,50),max:2.4,size:7+Math.random()*6,w:rand(-2,2),ph:Math.random()*6});for(let i=0;i<2;i++)PT({type:'glow',x:k.x+rand(-80,80),y:k.y-rand(0,620),vy:-rand(20,80),max:.9,col:i?'#fff6c8':'#ffd86a'});}
     if(u>=1){landRevive(k);if(dt>0){G.flash=Math.max(G.flash,.7);G.shake=Math.max(G.shake,8);for(let i=0;i<4;i++)PT({type:'ring',x:k.x,y:k.y-4,R:90+i*70,sx:1,sy:.3,max:.5+i*.16,col:i%2?'255,255,255':'255,220,120'});PT({type:'flash',x:k.x,y:k.y-30,R:230,max:.4,col:'255,240,170'});
         for(let i=0;i<46;i++){const a=i/46*6.283;PT({type:'glow',x:k.x,y:k.y-HC,vx:Math.cos(a)*rand(160,420),vy:Math.sin(a)*rand(120,340),max:.9,col:i%3?'#ffe08a':'#ffffff'});}for(let i=0;i<26;i++)PT({type:'feather',x:k.x+rand(-60,60),y:k.y-rand(20,90),vx:rand(-190,190),vy:rand(-240,-20),max:2.6,size:8+Math.random()*7,w:rand(-4,4),ph:Math.random()*6});
-        addText(k.x,k.y-128,'復活！',"#fff2b0",36);addText(k.x,k.y-96,'SS フルチャージ','#ffd23c',20);sfx.P('reborn');}}}
+        addText(k.x,k.y-128,k.jn?'参戦！':'復活！',"#fff2b0",36);addText(k.x,k.y-96,k.jn?'HP '+Math.ceil(t.hp)+'　SS '+Math.round(t.ss)+'%':'SS フルチャージ','#ffd23c',20);sfx.P('reborn');}}}
   else if(k.tm>k.landed+1)G.revive=null;}
 function drawReviveBack(c){const k=G.revive;if(!k)return;const t=k.t,T=G.time,al=Math.min(1,k.tm/.7)*(k.landed?Math.max(0,1-(k.tm-k.landed)/.9):1),top=Math.min(cam.y-40,k.y-900);c.save();c.globalCompositeOperation='lighter';
   for(const[w0,w1,a]of[[70,150,.13],[42,92,.15],[16,40,.16]]){const g=c.createLinearGradient(0,top,0,k.y);g.addColorStop(0,`rgba(255,250,215,${a*al*1.3})`);g.addColorStop(1,`rgba(255,225,140,${a*al*.75})`);c.fillStyle=g;c.beginPath();c.moveTo(k.x-w0,top);c.lineTo(k.x+w0,top);c.lineTo(k.x+w1,k.y);c.lineTo(k.x-w1,k.y);c.closePath();c.fill();} // shaft of light
@@ -2499,7 +2500,7 @@ function setupMatch(seed,type,pl,diff,weather){if(type==='moon'&&weather!=='calm
   if(PANO[type])panoOf(type);G.terrain=new Terrain(seed,type);
   G.team=pl.length>=2&&pl.every(p=>p.tm===0||p.tm===1)&&new Set(pl.map(p=>p.tm)).size===2;G.teamLast=[-1,-1];
   const tcols=G.team?teamColors(pl.map(p=>p.tm)):null;
-  G.tanks=[];G.deathOrder=[];G.projectiles=[];G.particles=[];G.texts=[];G.turnCount=0;G.round=0;G.roundSeen=new Set();G.roundFull=false;G.meteorWarn=null;G.meteorNext=4;G.cutin=null;G.hold=0;G.fields=[];G.beams=[];G.chain=[];G.waves=[];G.flood=null;G.floodPending=null;G.gimNext=3;G.plane=null;G.jets=[];G.wave=G.aval=G.timber=G.strike=null;G.actPrev=null;G.fwDark=G.bgDark=0;G.emit=[];G.raijin=null;G.singu=null;G.birth=null;G.revive=null;G.ice=[];G.gimPending=null;G.gimWarn=null;G.afterMeteor=null;G.afterPreview=null;G.wind=0;G.cpu=null;G.crates=[];G.crateId=0;G.locks={};
+  G.tanks=[];G.deathOrder=[];G.projectiles=[];G.particles=[];G.texts=[];G.turnCount=0;G.round=0;G.roundSeen=new Set();G.roundFull=false;G.meteorWarn=null;G.meteorNext=4;G.cutin=null;G.hold=0;G.fields=[];G.beams=[];G.chain=[];G.waves=[];G.flood=null;G.floodPending=null;G.gimNext=3;G.plane=null;G.jets=[];G.wave=G.aval=G.timber=G.strike=null;G.actPrev=null;G.fwDark=G.bgDark=0;G.emit=[];G.raijin=null;G.singu=null;G.birth=null;G.revive=null;G.ice=[];G.gimPending=null;G.gimWarn=null;G.afterMeteor=null;G.afterPreview=null;G.wind=0;G.cpu=null;G.crates=[];G.crateId=0;G.locks={};G.joins=[];G.prio=[];G.back=null;G.ground0=NET.on&&NET.host?G.terrain.solid.slice():null;
   const rng=mulberry32(seed^0x5bd1e995),n=pl.length,slots=[...Array(n).keys()],placed=[];
   for(let i=n-1;i>0;i--){const j=Math.floor(rng()*(i+1));[slots[i],slots[j]]=[slots[j],slots[i]];}
   // fewer players = closer together: a spacing per player count, packed into a band near the map centre (8 players still use the whole map)
@@ -3414,7 +3415,8 @@ function update(dt){
   for(const t of G.tanks)updateTank(t,dt);
   updateCrates(dt);
   const t=current();
-  if(NET.on&&!NET.host&&NET.pending&&(G.state==='waiting'||G.state==='aim'||G.turnCount===0&&G.state!=='flying'||performance.now()-NET.pendingAt>6000))applyTurn(NET.pending);
+  if(NET.on&&!NET.host&&NET.pending&&(G.state==='waiting'||G.state==='aim'||G.turnCount===0&&G.state!=='flying'||performance.now()-NET.pendingAt>14000))applyTurn(NET.pending);
+  hostServe();
   if(NET.on&&G.state==='aim'){scanActions();const ct=current();if(ct&&ct.alive&&!isLocal(ct))updateRemoteActor(ct,dt);}
   if(G.state==='aim'&&t&&!G.training&&(!NET.on||NET.host)&&matchDone()&&!G.tanks.some(o=>o.alive&&o.falling)){const d=matchDone();t.charging=false;G.cpu=null;if(NET.on)hostNextTurn();else gameOver(d.w);return;} // decided mid-turn (drowned, fell...)
   if(G.state==='aim'&&t){
@@ -3466,7 +3468,7 @@ function render(){
 // game time follows real time even on slow devices (several small steps per frame) and keeps running in a hidden tab,
 // so no client falls behind the host and gets its turn skipped
 let lastFrame=performance.now(),wasMyTurn=false;
-function stepSim(now){let r=Math.min(1,(now-last)/1000);last=now;let n=0;while(r>1e-4&&n<24){const d=Math.min(.05,r);update(d);r-=d;n++;}turnAlert();}
+function stepSim(now){let r=Math.min(1,(now-last)/1000);last=now;let n=0;while(r>1e-4&&n<24){const d=Math.min(.05,r);update(d);r-=d;n++;}if(NET.on&&!NET.host&&NET.pending&&performance.now()-NET.pendingAt>1500)for(let k=0;k<12&&NET.pending&&(G.state==='flying'||G.state==='settling');k++)update(.04);turnAlert();}
 function turnAlert(){const t=G.tanks&&current(),mine=!!(NET.on&&G.state==='aim'&&t&&t.alive&&!t.isCPU&&isLocal(t));
   if(mine&&!wasMyTurn&&document.hidden){document.title='🔴 あなたのターン！ - FORTRESS BLAST';try{const C=sfx.ctx;if(C){for(let k=0;k<3;k++){const o=C.createOscillator(),g=C.createGain();o.frequency.value=880+k*220;g.gain.setValueAtTime(.0001,C.currentTime+k*.16);g.gain.exponentialRampToValueAtTime(.25,C.currentTime+k*.16+.02);g.gain.exponentialRampToValueAtTime(.0001,C.currentTime+k*.16+.14);o.connect(g);g.connect(sfx.master);o.start(C.currentTime+k*.16);o.stop(C.currentTime+k*.16+.16);}}}catch(e){}}
   if(!mine&&document.title!=='FORTRESS BLAST'&&!document.hidden)document.title='FORTRESS BLAST';wasMyTurn=mine;}
@@ -3570,12 +3572,12 @@ function refreshOnline(){
 function roomView(code){return NET.room.open(code);}
 async function enterRoom(code,asHost){
   const r=roomView(code);
-  NET.r=r;NET.code=code;NET.host=asHost;NET.hostPeer=null;NET.lastHostPr=null;NET.ignoreGame=null;NET.hostSeen=false;NET.me=null;NET.jt=Date.now();NET.known=new Set();
+  NET.r=r;NET.code=code;NET.host=asHost;NET.hostPeer=null;NET.lastHostPr=null;NET.ignoreGame=null;NET.hostSeen=false;NET.watch=null;NET.parts=null;NET.job=null;NET.fresh=0;NET.me=null;NET.jt=Date.now();NET.known=new Set();
   r.onPeers(onPeersChange,e=>{setNetStatus('ルームとの接続が切れました（'+((e&&e.code)||'error')+'）');});
-  await r.presence({nm:myName(),ch:NET.myChar,jt:NET.jt,host:asHost?1:null,game:null,turn:null,aim:null,fire:null,lobby:null});
+  await r.presence({nm:myName(),ch:NET.myChar,jt:NET.jt,host:asHost?1:null,game:null,turn:null,aim:null,fire:null,lobby:null,want:null,got:null,sit:null,snap:null});
   if(asHost){NET.hostPeer=myPeer();hostLobbyPresence();}
 }
-async function leaveRoom(){const r=NET.r;NET.r=null;NET.code=null;NET.host=false;NET.hostPeer=null;NET.on=false;NET.gameId=null;NET.me=null;try{if(r)await r.leave();}catch(e){}renderLobby();}
+async function leaveRoom(){const r=NET.r;NET.r=null;NET.code=null;NET.host=false;NET.hostPeer=null;NET.on=false;NET.gameId=null;NET.watch=null;NET.job=null;NET.me=null;try{if(r)await r.leave();}catch(e){}renderLobby();}
 async function createRoom(){
   if(NET.busy||!NET.room)return;NET.busy=true;refreshOnline();setNetStatus('ルームを作成中…');
   try{
@@ -3617,7 +3619,7 @@ function renderLobby(){
   const ms=lobbyMembers(),me=myPeer();
   $('members').innerHTML=ms.map((m,i)=>`<li class="${m.peer===me?'me':''}">${esc(m.nm)}${m.peer===NET.hostPeer?'（ホスト）':''}${m.peer===me?'（あなた）':''}${i>=8?'（観戦）':''}</li>`).join('');
   if(NET.host){const hum=Math.min(8,ms.length),cpu=Math.max(G.settings.players,hum)-hum;
-    $('lobbyInfo').textContent=`参加者 ${ms.length}人`+(cpu?` ＋ CPU ${cpu}台`:'')+(ms.length>8?'（9人目以降は観戦）':'')+'。ルームIDを相手に伝えて、そろったら「出撃！」を押してください。人が集まるまでトレーニングで練習もできます。';}
+    $('lobbyInfo').textContent=`参加者 ${ms.length}人`+(cpu?` ＋ CPU ${cpu}台`:'')+(ms.length>8?'（9人目以降は観戦し、席が空けば参戦）':'')+'。ルームIDを相手に伝えて、そろったら「出撃！」を押してください。人が集まるまでトレーニングで練習もできます。';}
   else{const hp=NET.r.peers().find(p=>p.peer===NET.hostPeer),l=hp&&hp.presence&&hp.presence.lobby;
     $('lobbyInfo').textContent=(l?`ホストの設定：${l.md==='team'?'チームバトル':'バトルロイヤル'}・${num(l.pl,2)}人戦・CPU ${DIFFS[l.diff]?DIFFS[l.diff].name:'ふつう'}・${l.map==='random'?'ランダム':(MAPS[l.map]?MAPS[l.map].name:'')}。`:'')+'ホストが開始するのを待っています…　待っている間は下のボタンからトレーニングで練習できます。';}
 }
@@ -3634,11 +3636,81 @@ function fromHost(pr){
   if(pr===NET.lastHostPr)return;NET.lastHostPr=pr;
   const g=pr.game;
   if(NET.on&&pr.abort&&pr.abort===NET.gameId){toTitle();setNetStatus('ホストが対戦を終了しました');return;}
-  if(!NET.hostSeen){NET.hostSeen=true;if(g&&pr.turn&&num(pr.turn.n)>0)NET.ignoreGame=g.id;}
+  if(!NET.hostSeen){NET.hostSeen=true;if(g&&pr.turn&&num(pr.turn.n)>0){NET.ignoreGame=g.id;if(pr.turn.over==null)askWatch(g.id);}}
+  if(NET.watch&&(!g||g.id!==NET.watch||pr.abort===NET.watch||pr.turn&&pr.turn.over!=null)){NET.watch=null;NET.parts=null;netSend({want:null,got:null});setNetStatus(NET.on?'':'対戦が終わりました。次の対戦から参加できます');}
+  takePart(pr);
   if(g&&typeof g.id==='string'&&g.id!==NET.gameId&&g.id!==NET.ignoreGame)startOnlineMatch(g);
   const s=pr.turn;
   if(s&&NET.on&&s.g===NET.gameId&&num(s.n)>NET.turnN&&(!NET.pending||num(s.n)>num(NET.pending.n))){NET.pending=s;NET.pendingAt=performance.now();}
 }
+// ===================== joining a match that is already under way =====================
+//  newcomer: want -> the host sends a snapshot of the running turn in small pieces (snap / got) -> watches -> sit
+//  host    : seats whoever sits at the next change of turn; they come down from the sky and play that turn
+const SNAP_PART=4000;
+function b64(u){let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s);}
+function unb64(s){const t=atob(s),u=new Uint8Array(t.length);for(let i=0;i<t.length;i++)u[i]=t.charCodeAt(i);return u;}
+async function pump(u,St){return new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new St('deflate-raw'))).arrayBuffer());}
+const canZip=()=>{try{return!!(new CompressionStream('deflate-raw')&&new DecompressionStream('deflate-raw'));}catch(e){return false;}};
+// the ground as "what changed since the match began", column by column: [run length, value] with value 1 = dug or piled up, 2 = engineer's wall
+function packGround(){const S=G.terrain.solid,U=G.terrain.built,B=G.ground0,o=[];let v=0,n=0;const put=()=>{let q=n*4+v;while(q>127){o.push(q%128+128);q=Math.floor(q/128);}o.push(q);};
+  for(let x=0;x<W;x++)for(let y=0,i=x;y<H;y++,i+=W){const c=(S[i]!==B[i]?1:0)+(U[i]?2:0);if(c===v)n++;else{put();v=c;n=1;}}put();return Uint8Array.from(o);}
+function unpackGround(u){const T=G.terrain,S=T.solid,U=T.built,B=S.slice();let p=0,k=0;const N=W*H;
+  while(p<u.length&&k<N){let q=0,m=1,b;do{b=u[p++];q+=(b&127)*m;m*=128;}while(b>127&&p<u.length);const v=q%4,n=Math.min(N-k,Math.floor(q/4));if(v)for(let j=k;j<k+n;j++){const i=(j%H)*W+Math.floor(j/H);if(v&1)S[i]=B[i]?0:1;if(v&2)U[i]=1;}k+=n;}
+  repaintGround(B);T.version++;}
+function repaintGround(B){const T=G.terrain,S=T.solid,mk=()=>{const cv=document.createElement('canvas');cv.width=W;cv.height=H;return cv;};
+  const gone=mk(),g=gone.getContext('2d'),im=g.createImageData(W,H),d=im.data;let any=0;for(let i=0;i<W*H;i++)if(B[i]&&!S[i]){d[i*4+3]=255;any=1;}
+  const c=T.ctx;if(any){g.putImageData(im,0,0);c.save();c.globalCompositeOperation='source-atop';c.globalAlpha=.2;for(let k=0;k<8;k++){const a=k*.785;c.drawImage(gone,Math.cos(a)*6,Math.sin(a)*6);}c.globalAlpha=1;c.globalCompositeOperation='destination-out';c.drawImage(gone,0,0);c.restore();}
+  const a=c.getImageData(0,0,W,H),e=a.data,snow=T.type==='peak';let add=0;for(let x=0;x<W;x++){let run=0;for(let y=0,i=x;y<H;y++,i+=W){if(!S[i]){run=0;continue;}run++;if(B[i])continue;add=1;const hs=((Math.imul(x,374761393)+Math.imul(y,668265263))>>>0)%15-7;
+      const C=snow&&!T.built[i]?[232,242,252]:T.type==='forest'&&!T.built[i]?[120,84,52]:run<3?[150,210,96]:run<7?[110,170,70]:[150,104,60],o=i*4;e[o]=C[0]+hs;e[o+1]=C[1]+hs;e[o+2]=C[2]+hs;e[o+3]=255;}}if(add)c.putImageData(a,0,0);}
+// fingerprint of the ground: sent with every turn, so a client whose ground drifted notices and fetches it again
+function groundHash(){const S=G.terrain.solid,U=G.terrain.built;let h=7;for(let i=0;i<S.length;i+=5)h=(Math.imul(h,31)+S[i]+U[i]*2)|0;return h;}
+// ---- host ----
+const peerWants=p=>!p.sameTab&&p.presence&&typeof p.presence.want==='string'&&p.presence.want.split(':')[0]===NET.gameId;
+function hostServe(){if(!NET.host||!NET.on||!NET.r)return;const now=performance.now(),J=NET.job;
+  if(J&&!J.parts)return;
+  if(J){const ps=NET.r.peers().filter(p=>J.who.has(p.peer)&&peerWants(p));
+    if(J.n!==G.turnCount||!ps.length||now-J.t0>10000){if(now-J.t0>10000)NET.jobAt=now+3000;NET.job=null;netSend({snap:null});return;}
+    if(ps.every(p=>p.presence.got===J.id+':'+J.i)){J.i++;J.t0=now;if(J.i>=J.parts.length){ps.forEach(p=>NET.served.set(p.peer,p.presence.want));NET.job=null;netSend({snap:null});}else sendPart(J);}
+    return;}
+  if(now<(NET.jobAt||0)||G.state!=='aim'||G.turnCount<1||G.warpTurn||tumbling()||G.tanks.some(o=>o.alive&&(o.falling||o.sl))||G.cutin||(G.chain||[]).length)return;
+  const ps=NET.r.peers().filter(p=>peerWants(p)&&NET.served.get(p.peer)!==p.presence.want);if(!ps.length)return;
+  const job=NET.job={id:Math.floor(Math.random()*1e9).toString(36),n:G.turnCount,i:0,t0:now,who:new Set(ps.map(p=>p.peer)),parts:null};
+  const T=G.terrain,head={s:turnBase(G.turnCount,G.current,G.weather,G.wind),tm:Math.round(G.timer*10)/10,ly:T.liquidY,down:(T.trees||[]).map(q=>q.down?1:0),gw:G.gimWarn?Object.assign({},G.gimWarn,{acted:null}):null,ap:G.actPrev??null,
+    tk:G.tanks.map(t=>{const o={};for(const k in t)if(/^(number|string|boolean)$/.test(typeof t[k])&&!/^(i|ch|ci|threats|x|y|ownerPeer|isCPU|color)$/.test(k))o[k]=typeof t[k]==='number'?Math.round(t[k]*1000)/1000:t[k];o.ia=(t.ia||[]).slice();o.picked=(t.picked||[]).slice();return o;})};
+  const h=new TextEncoder().encode(JSON.stringify(head)),gr=packGround(),u=new Uint8Array(4+h.length+gr.length);new DataView(u.buffer).setUint32(0,h.length);u.set(h,4);u.set(gr,4+h.length);
+  const zip=canZip()&&ps.every(p=>p.presence.want.endsWith(':z'));
+  (zip?pump(u,CompressionStream):Promise.resolve(u)).then(v=>{if(NET.job!==job)return;const s=(zip?'z':'r')+b64(v);job.parts=[];for(let i=0;i<s.length;i+=SNAP_PART)job.parts.push(s.slice(i,i+SNAP_PART));job.t0=performance.now();sendPart(job);}).catch(e=>{console.warn('snapshot',e);if(NET.job===job)NET.job=null;NET.jobAt=performance.now()+5000;});}
+function sendPart(J){netSend({snap:{g:NET.gameId,id:J.id,n:J.n,i:J.i,of:J.parts.length,d:J.parts[J.i]}});}
+// a chair for the newcomer: a new one, or that of a CPU that is out for good
+function hostSeat(){if(!NET.r||G.turnCount<1||matchDone())return;
+  for(const m of lobbyMembers()){const p=NET.r.peers().find(q=>q.peer===m.peer);if(!p||p.sameTab||p.presence.sit!==NET.gameId||p.presence.want||G.tanks.some(t=>!t.isCPU&&t.ownerPeer===m.peer))continue;
+    let i=G.tanks.length;if(i>=8){i=G.tanks.findIndex(t=>!t.alive&&!canRevive(t)&&t.isCPU);if(i<0)break;}
+    const e={i,n:m.nm,p:m.peer,ci:m.ci,k:G.joins.length+1};
+    if(G.team){const c=tm=>[G.tanks.filter(t=>t.alive&&t.team===tm).length,G.tanks.filter(t=>t.team===tm).length],a=c(0),b=c(1);e.t=(a[0]-b[0]||a[1]-b[1])<=0?0:1;}
+    G.joins=G.joins.filter(q=>q.i!==i).concat(e);applyJoins(G.joins);const t=G.tanks[i];let best=-1;for(let k=0;k<24;k++){const x=Math.round(120+(W-240)*k/23),d=Math.min(...G.tanks.filter(o=>o.alive).map(o=>Math.abs(o.x-x)));if(Math.min(d,500)>best+20&&G.terrain.surfaceY(x)>90&&G.terrain.surfaceY(x)<G.terrain.liquidY-60){best=Math.min(d,500);t.x=x;}}
+    G.prio.push(i);}}
+// everyone: the list of late arrivals comes with every turn, so nobody can miss one
+function applyJoins(L){if(!Array.isArray(L))return;let hit=false;for(const e of L.slice(0,40)){if(!e||typeof e!=='object')continue;const i=num(e.i,-1)|0,k=num(e.k)|0;if(i<0||i>7||i>G.tanks.length||(G.tanks[i]&&G.tanks[i].jk===k))continue;const old=G.tanks[i],tm=G.team?(e.t===1?1:0):i;
+    const col=G.team?(old&&old.team===tm?old.color:TEAMS[tm].pal[G.tanks.filter(t=>t.team===tm&&t!==old).length%4]):COLORS[i],t=new Tank(i,str(e.n,12).trim()||'プレイヤー',col,false,W/2,200,clamp(num(e.ci)|0,0,CHARS.length-1));
+    t.team=tm;t.ownerPeer=str(e.p,64);t.alive=false;t.hp=0;t.join=1;t.jk=k;t.blinkPh=i;G.deathOrder=G.deathOrder.filter(o=>o!==old);for(const q in G.locks)if(G.locks[q]===old)delete G.locks[q];G.tanks[i]=t;hit=true;}
+  if(hit){G.joins=L.slice(0,40);buildCards();updateCards();}}
+// ---- newcomer ----
+function askWatch(id){NET.watch=id;NET.parts=null;netSend({want:id+':'+Math.floor(Math.random()*1e6)+(canZip()?':z':':r'),got:null,sit:null});if(!NET.on)setNetStatus('対戦中のルームです。観戦の準備をしています…');}
+function takePart(pr){const q=pr.snap;if(!NET.watch||!q||typeof q!=='object'||q.g!==NET.watch||typeof q.d!=='string')return;const of=num(q.of)|0,i=num(q.i)|0;if(of<1||of>400||i<0||i>=of)return;
+  if(!NET.parts||NET.parts.id!==q.id)NET.parts={id:q.id,n:num(q.n),of,a:[]};const P=NET.parts;if(P.a[i]===undefined){P.a[i]=q.d.slice(0,SNAP_PART);netSend({got:q.id+':'+i});if(!NET.on)setNetStatus(`対戦中のルームです。観戦データを受信中… ${Math.round((i+1)/of*100)}%`);}
+  if(!P.done&&P.a.filter(v=>v!==undefined).length===of){P.done=1;openSnap(P,pr.game).catch(e=>{console.warn('snapshot',e);if(NET.watch)setTimeout(()=>{if(NET.r&&NET.watch)askWatch(NET.watch);},1500);});}}
+async function openSnap(P,g){const s=P.a.join('');let u=unb64(s.slice(1));if(s[0]==='z')u=await pump(u,DecompressionStream);if(!NET.r||!g||g.id!==NET.watch)return;
+  const cur=()=>{const h=NET.r&&NET.r.peers().find(p=>p.peer===NET.hostPeer);return num(h&&h.presence&&h.presence.turn&&h.presence.turn.n);};
+  if(cur()>P.n){askWatch(NET.watch);return;} // too late, that turn is over: take the next one
+  const n=new DataView(u.buffer,u.byteOffset).getUint32(0),q=JSON.parse(new TextDecoder().decode(u.subarray(4,4+n)));if(!q.s||!Array.isArray(q.s.t))return;
+  const again=NET.on;NET.watch=null;startOnlineMatch(g);if(!NET.on)return;unpackGround(u.subarray(4+n));
+  const T=G.terrain;T.liquidY=num(q.ly,T.liquidY);(T.trees||[]).forEach((t,i)=>{if(q.down&&q.down[i])t.down=1;});G.blend=1;G.weather=WEATHERS[q.s.w]?q.s.w:G.weather;
+  applyTurn(q.s,true);
+  G.tanks.forEach((t,i)=>{const o=q.tk&&q.tk[i];if(!o)return;for(const k in o)if(/^[a-zA-Z0-9]{1,14}$/.test(k)&&k!=='constructor'&&/^(number|boolean)$/.test(typeof o[k])&&(t[k]===undefined||t[k]===null||typeof t[k]===typeof o[k]))t[k]=o[k];if(typeof o.name==='string')t.name=o.name.slice(0,20);t.ia=Array.isArray(o.ia)?o.ia.filter(v=>v===1||v===2):[];t.picked=Array.isArray(o.picked)?o.picked.filter(v=>typeof v==='number'):[];t.px=t.x;t.charging=false;t.tiltT=num(t.tiltT);});
+  G.gimWarn=q.gw&&Array.isArray(q.gw.xs)?Object.assign({},q.gw,{xs:q.gw.xs.map(v=>num(v)),acted:[]}):null;G.actPrev=q.ap??null;if(G.meteorWarn)G.meteorWarn.fresh=0;
+  G.state='aim';G.settle=0;G.timer=clamp(num(q.tm,20),1,TURN_TIME);NET.fresh=NET.turnN;NET.rb=null;$('weapons').dataset.ci='';buildCards();updateCards();buildWeapons();updateHUD();const t=current();if(t)focusTank(t);cam.tz=clamp(CAMZ||.8,minZoom(),1.6);setNetStatus('');
+  const mine=G.tanks.some(o=>!o.isCPU&&o.ownerPeer===myPeer());netSend({want:null,got:null,sit:mine?null:g.id});
+  if(!again)showBanner('観戦中','#9fe0ff',G.tanks.length<8||G.tanks.some(o=>!o.alive&&o.isCPU)?'次の番になったら空から参戦します':'満員です。CPUの席が空いたら参戦します',3);}
 function hostLost(){
   const wasPlaying=NET.on&&G.state!=='title';
   leaveRoom();
@@ -3664,15 +3736,17 @@ function hostStart(){
 }
 function startOnlineMatch(g){G.training=false;G.paused=false;$('pauseMenu').classList.add('hidden');$('trainPanel').classList.add('hidden');
   if(!g||!MAPS[g.type]||!Array.isArray(g.pl)||g.pl.length<2||g.pl.length>8)return;
-  NET.on=true;NET.gameId=g.id;NET.turnN=0;NET.firedN=-1;NET.pending=null;NET.lastAim='';NET.aimT=0;NET.rb=null;
+  NET.on=true;NET.gameId=g.id;NET.job=null;NET.served=new Map();NET.fresh=0;NET.turnN=0;NET.firedN=-1;NET.pending=null;NET.lastAim='';NET.aimT=0;NET.rb=null;
   const host=str(g.host,64);
   setupMatch(num(g.seed)|0,g.type,g.pl.map(p=>({name:str(p&&p.n,12).trim()||'プレイヤー',cpu:!!(p&&p.c),ci:clamp(num(p&&p.ci,0)|0,0,CHARS.length-1),owner:p&&p.c?host:str(p&&p.p,64),tm:p&&(p.t===0||p.t===1)?p.t:undefined})),DIFFS[g.diff]?g.diff:'normal',WEATHERS[g.w]?g.w:'clear');
-  const mine=G.tanks.find(t=>!t.isCPU&&t.ownerPeer===myPeer());
+  const mine=G.tanks.find(t=>!t.isCPU&&t.ownerPeer===myPeer());if(!NET.host)netSend({sit:mine?null:g.id});
   if(mine)setTimeout(()=>{if(NET.on&&G.turnCount===0)showBanner(`あなたは ${mine.name}`,mine.color,'この色の戦車を操作します',1.6);},1700);
 }
 // tank snapshot: [x,y,hp,alive,rel,facing,ammo2,ss,boost,shield,dmgDealt,kills,cpu,owner]
-function packTank(t){return[t.x,t.y,Math.max(0,Math.round(t.hp)),t.alive?1:0,+t.rel.toFixed(2),t.facing,t.ammo2,Math.round(t.ss),t.boost?1:0,t.shield?1:0,t.dmgDealt,t.kills,t.isCPU?1:0,t.ownerPeer||'',t.reflect?1:0,t.frozen|0,t.burn|0,(t.had?1:0)|(t.rev?2:0),Object.entries(t.mk||{}).map(([k,v])=>k+':'+v[0]+':'+v[1]).join(','),Math.round(t.chg||0)];}
+function packTank(t){return[t.x,t.y,Math.max(0,Math.round(t.hp)),t.alive?1:0,+t.rel.toFixed(2),t.facing,t.ammo2,Math.round(t.ss),t.boost?1:0,t.shield?1:0,t.dmgDealt,t.kills,t.isCPU?1:0,t.ownerPeer||'',t.reflect?1:0,t.frozen|0,t.burn|0,(t.had?1:0)|(t.rev?2:0)|(t.join?4:0),Object.entries(t.mk||{}).map(([k,v])=>k+':'+v[0]+':'+v[1]).join(','),Math.round(t.chg||0)];}
+function turnBase(n,cur,w,wind){return{g:NET.gameId,n,cur,w,wind,t:G.tanks.map(packTank),d:G.deathOrder.map(t=>t.i),jl:G.joins,cr:G.crates.map(c=>[c.id,c.x,Math.round(c.y),c.type,c.falling?1:0]),cid:G.crateId,rd:G.round,fx:(G.fields||[]).map(f=>[Math.round(f.x),f.own,f.left,Math.round(f.y),f.k==='well'?'w':f.k==='fire'?'f':f.k==='rod'?'r':f.k==='portal'?'p':f.k==='mine'?'m':'t',f.w,f.pid|0,f.side|0,f.dm|0,f.ang||0,f.hit|0]),fl:G.flood?G.flood.add:0,fw:G.floodPending?1:0,...(G.meteorWarn?{mw:{xs:G.meteorWarn.xs,tgt:G.meteorWarn.tgt,fr:G.meteorWarn.fresh?1:0,lv:G.meteorWarn.lv}}:{})};}
 function hostNextTurn(){
+  flushGimmicks();const gh=groundHash();hostSeat();
   const n=G.tanks.length,alive=G.tanks.filter(t=>t.alive);let idx=G.current;
   if(G.turnCount===0){idx=Math.floor(Math.random()*n);if(!G.tanks[idx].alive)idx=Math.max(0,G.tanks.indexOf(alive[0]));if(G.team)G.teamLast[G.tanks[idx].team]=idx;}
   else idx=nextTurnIdx();
@@ -3680,20 +3754,22 @@ function hostNextTurn(){
   if(nn>1&&(nn-1)%3===0){const ks=Object.keys(WEATHERS).filter(k=>k!==w&&(G.terrain.type!=='moon'||k==='clear'||k==='calm'));w=ks[Math.floor(Math.random()*ks.length)];}
   const mx=WEATHERS[w].maxWind,wind=mx?Math.round(clamp(G.wind*.35+(Math.random()*2-1)*mx*.95,-mx,mx)):0;
   if(nn>1&&nn%2===0&&G.crates.length<4)announceCrate(spawnCrate(Math.random));
-  const s={g:NET.gameId,n:nn,cur:idx,w,wind,t:G.tanks.map(packTank),d:G.deathOrder.map(t=>t.i),cr:G.crates.map(c=>[c.id,c.x,Math.round(c.y),c.type,c.falling?1:0]),cid:G.crateId,rd:G.round,fx:(G.fields||[]).map(f=>[Math.round(f.x),f.own,f.left,Math.round(f.y),f.k==='well'?'w':f.k==='fire'?'f':f.k==='rod'?'r':f.k==='portal'?'p':f.k==='mine'?'m':'t',f.w,f.pid|0,f.side|0,f.dm|0,f.ang||0,f.hit|0])};
-  if(mfall){s.mf=mfall.xs;s.ml=mfall.lv;}if(gev)s.ev=gev;s.fl=G.flood?G.flood.add:0;s.fw=G.floodPending?1:0;if(G.meteorWarn)s.mw={xs:G.meteorWarn.xs,tgt:G.meteorWarn.tgt,fr:G.meteorWarn.fresh?1:0,lv:G.meteorWarn.lv};
+  const s=turnBase(nn,idx,w,wind);s.gh=gh;
+  if(mfall){s.mf=mfall.xs;s.ml=mfall.lv;}if(gev)s.ev=gev;
   const dn=G.turnCount>0&&matchDone();if(dn)s.over=dn.w?dn.w.i:-1;
   netSend({turn:s,aim:null,fire:null});applyTurn(s);
 }
-function applyTurn(s){
+function applyTurn(s,still){
   NET.pending=null;
+  if(!still&&!NET.host&&s.over==null&&typeof s.gh==='number'&&!NET.watch&&NET.gameId){flushGimmicks();if(groundHash()!==s.gh){console.warn('ground differs, fetching it again',NET.turnN,G.state);askWatch(NET.gameId);}}
+  if(!still)NET.fresh=0;applyJoins(s.jl);
   if(!Array.isArray(s.t)||s.t.length!==G.tanks.length)return;
   flushGimmicks();
   let renamed=false;
   s.t.forEach((d,i)=>{const t=G.tanks[i];if(!Array.isArray(d))return;
     t.x=clamp(Math.round(num(d[0],t.x)),14,W-14);t.y=Math.round(num(d[1],t.y));t.hp=clamp(num(d[2],t.hp),0,t.maxHp);t.alive=!!d[3];
     t.rel=clamp(num(d[4],t.rel),t.ch.aMin,t.ch.aMax);t.facing=d[5]===-1?-1:1;t.ammo2=clamp(num(d[6],t.ammo2)|0,0,9);t.ss=clamp(num(d[7],t.ss),0,100);t.boost=d[8]?1:0;t.shield=d[9]?1:0;
-    t.sl=0;t.slk=0;t.reflect=d[14]?1:0;t.frozen=clamp(num(d[15],0)|0,0,2);t.mk={};for(const q of str(d[18]||'',200).split(',')){const[k,a,b]=q.split(':');if(MARKS[k])t.mk[k]=[clamp(a|0,1,3),clamp(b|0,1,3)];}t.chg=clamp(num(d[19],0),0,24);t.burn=clamp(num(d[16],0)|0,0,9);if(d[17]!==undefined){const v=num(d[17],0)|0;t.had=v&1;t.rev=v>>1&1;}t.dmgDealt=num(d[10]);t.kills=num(d[11]);if(d[12]&&!t.isCPU){t.isCPU=true;t.name+='(CPU)';renamed=true;}t.ownerPeer=str(d[13],64);
+    t.sl=0;t.slk=0;t.reflect=d[14]?1:0;t.frozen=clamp(num(d[15],0)|0,0,2);t.mk={};for(const q of str(d[18]||'',200).split(',')){const[k,a,b]=q.split(':');if(MARKS[k])t.mk[k]=[clamp(a|0,1,3),clamp(b|0,1,3)];}t.chg=clamp(num(d[19],0),0,24);t.burn=clamp(num(d[16],0)|0,0,9);if(d[17]!==undefined){const v=num(d[17],0)|0;t.had=v&1;t.rev=v>>1&1;t.join=v>>2&1;}t.dmgDealt=num(d[10]);t.kills=num(d[11]);if(d[12]&&!t.isCPU){t.isCPU=true;t.name+='(CPU)';renamed=true;}t.ownerPeer=str(d[13],64);
     t.falling=false;t.vy=0;t.fallAcc=0;t.fallFrom=t.y;t.charging=false;if(!canUse(t,t.weapon))t.weapon=0;});
   if(Array.isArray(s.d))G.deathOrder=s.d.map(i=>G.tanks[i]).filter(Boolean);
   G.crates=(Array.isArray(s.cr)?s.cr:[]).filter(Array.isArray).map(c=>({id:num(c[0])|0,x:clamp(num(c[1])|0,0,W),y:num(c[2]),type:clamp(num(c[3])|0,0,CRATE_TYPES.length-1),falling:c[4]?1:0,acc:0}));G.crateId=Math.max(G.crateId,num(s.cid)|0);
@@ -3709,6 +3785,7 @@ function applyTurn(s){
   if(!NET.host){const mw=s.mw;G.meteorWarn=mw&&Array.isArray(mw.xs)?{xs:mw.xs.slice(0,12).map(v=>clamp(num(v)|0,0,W)),tgt:clamp(num(mw.tgt)|0,0,G.tanks.length-1),armed:false,fresh:mw.fr?1:0,lv:clamp(num(mw.lv,1)|0,1,99)}:null;}
   const mf=Array.isArray(s.mf)?s.mf.slice(0,12).map(v=>clamp(num(v)|0,0,W)):null;
   if(!NET.host){G.flood=num(s.fl)?{add:clamp(num(s.fl),0,200),until:1e9}:null;G.floodPending=s.fw?{add:72,at:1e9}:null;}
+  if(still)return;
   if(mf){const keep=G.meteorWarn;startMeteors(mf,wChanged,clamp(num(s.ml,1)|0,1,99));G.meteorWarn=keep;return;}
   if(s.ev&&typeof s.ev==='object'&&typeof s.ev.k==='string'){applyMapEvent(s.ev,wChanged);return;}
   startTurnPhase(wChanged);
