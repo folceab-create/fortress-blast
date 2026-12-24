@@ -761,18 +761,28 @@ const FIREBASE_CONFIG = {
 </script>
 <script>
 'use strict';
-// what the player has set is kept in the browser and, on claude.ai, also in the player's own private corner of the page's store
-const SV={m:{},t:0,ready:false,db:null,last:'',boot:true,t0:0,dirty:{},
+// what the player has set is kept in the browser and, on claude.ai, also in the player's own private corner of the page's store.
+// Until that store has answered, nothing counts as "set by the player" unless it differs from what the page started with (base).
+const SV={m:{},base:{},t:0,t0:0,ready:false,db:null,last:'',boot:true,late:false,
   get(k){return k in this.m?this.m[k]:null;},
-  set(k,v){v=String(v);if(this.m[k]===v)return;this.m[k]=v;this.dirty[k]=1;this.touch();},
+  set(k,v){v=String(v);if(this.m[k]===v)return;this.m[k]=v;this.touch();},
   del(k){if(k in this.m){delete this.m[k];this.touch();}},
-  touch(){if(this.boot){this.dirty={};return;}this.t=Date.now();try{localStorage.setItem('fb_all',JSON.stringify({t:this.t,m:this.m}));}catch(e){}clearTimeout(this.h);this.h=setTimeout(()=>this.push(),900);},
+  local(){try{localStorage.setItem('fb_all',JSON.stringify({t:this.t,m:this.m}));}catch(e){}},
+  touch(){if(this.boot)return;this.t=Date.now();this.local();clearTimeout(this.h);this.h=setTimeout(()=>this.push(),500);},
   load(){try{const a=JSON.parse(localStorage.getItem('fb_all')||'null');if(a&&a.m){this.m=a.m;this.t=a.t||0;}else for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^fb_/.test(k))this.m[k]=localStorage.getItem(k);}}catch(e){}delete this.m.fb_winfo;this.t0=this.t;},
-  push(){if(!this.db||!this.ready)return;const s=JSON.stringify(this.m);if(s===this.last||this.busy)return;this.last=s;this.busy=true;this.db.set({t:this.t,m:s}).catch(()=>{this.last='';}).then(()=>{this.busy=false;if(JSON.stringify(this.m)!==s&&this.last)this.push();});},
-  async remote(apply){try{if(!(window.claude&&typeof window.claude.use==='function'))return;const[db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);if(!db||!user)return;const id=await user.id();if(!id)return;
-      this.db=db.doc('data/users/'+id+'/prefs');const s=await this.db.get();if(s.exists){const d=s.data();let m=null;try{m=JSON.parse(d.m);}catch(e){}if(m&&typeof m==='object'&&num(d.t)>this.t0){const mine={};for(const k in this.dirty)if(k in this.m)mine[k]=this.m[k];this.m={};for(const k in m)if(/^fb_[a-z]{1,12}$/.test(k)&&typeof m[k]==='string'&&m[k].length<2000)this.m[k]=m[k];Object.assign(this.m,mine);this.t=Math.max(this.t,num(d.t));try{localStorage.setItem('fb_all',JSON.stringify({t:this.t,m:this.m}));}catch(e){}this.last=Object.keys(mine).length?'':JSON.stringify(this.m);this.boot=true;apply();this.boot=false;}}
-      else if(s.metadata&&s.metadata.fromCache)return;this.ready=true;this.push();}catch(e){console.warn('settings',e&&e.message);}}};
+  started(){this.base=Object.assign({},this.m);this.boot=false;},
+  push(){if(!this.db||!this.ready||this.late)return;const s=JSON.stringify(this.m);if(s===this.last||this.busy)return;this.last=s;this.busy=true;this.db.set({t:this.t,m:s}).catch(()=>{this.last='';this.bad=(this.bad||0)+1;if(this.bad<6)setTimeout(()=>this.push(),1500*this.bad);}).then(()=>{this.busy=false;if(this.last&&JSON.stringify(this.m)!==this.last)this.push();});},
+  // the stored settings, plus whatever the player has changed since the page opened
+  merge(m){const o={};for(const k in m)if(/^fb_[a-z]{1,12}$/.test(k)&&typeof m[k]==='string'&&m[k].length<2000)o[k]=m[k];
+    for(const k in this.m){if(this.m[k]===this.base[k])continue;if(k==='fb_set'&&o[k]){try{const A=JSON.parse(this.base[k]||'{}'),B=JSON.parse(this.m[k]),C=JSON.parse(o[k]);for(const f in B)if(JSON.stringify(B[f])!==JSON.stringify(A[f]))C[f]=B[f];o[k]=JSON.stringify(C);continue;}catch(e){}}o[k]=this.m[k];}
+    for(const k in this.base)if(!(k in this.m))delete o[k];return o;},
+  async remote(apply){if(!(window.claude&&typeof window.claude.use==='function'))return;for(const w of[0,1200,3000,7000,15000]){if(w)await new Promise(r=>setTimeout(r,w));
+      try{const[db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);if(!db||!user)continue;const id=await user.id();if(!id)continue;this.db=db.doc('data/users/'+id+'/prefs');const s=await this.db.get();
+        if(s.exists){const d=s.data();let m=null;try{m=JSON.parse(d.m);}catch(e){}if(m&&typeof m==='object'&&num(d.t)>this.t0){const o=this.merge(m),same=JSON.stringify(o)===JSON.stringify(m);this.m=o;this.t=Math.max(this.t,num(d.t));this.local();if(same)this.last=JSON.stringify(o);this.ready=true;this.boot=true;apply();this.boot=false;this.push();return;}}
+        else if(s.metadata&&s.metadata.fromCache)continue;
+        this.ready=true;this.push();return;}catch(e){console.warn('settings',e&&e.message);}}}};
 SV.load();
+addEventListener('pagehide',()=>SV.push());document.addEventListener('visibilitychange',()=>{if(document.hidden)SV.push();});
 // =====================================================================
 //  Utilities
 // =====================================================================
@@ -3918,7 +3928,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 function myPeer(){if(!NET.me&&NET.r){const p=NET.r.peers().find(q=>q.sameTab);if(p)NET.me=p.peer;}return NET.me;}
 function netSend(patch){if(NET.r)NET.r.presence(patch).catch(e=>console.warn('presence',e&&(e.message||e.code)));}
 function setNetStatus(t){$('netStatus').textContent=t||'';}
-function myName(){const v=($('nmInput').value||'').trim().slice(0,12)||'プレイヤー';try{SV.set('fb_name',v);}catch(e){}return v;}
+function myName(){return($('nmInput').value||'').trim().slice(0,12)||'プレイヤー';}
 // ---- Firebase Realtime Database adapter (same shape as the room API the game uses) ----
 //  fortress/rooms/{code}/peers/{uid} = that player's presence object (removed automatically on disconnect)
 async function initRoom(){
@@ -4549,19 +4559,22 @@ function toTitle(){
 }
 
 [...$('optMode').children].forEach(b=>b.onclick=()=>{sfx.init();NET.mode=b.dataset.v;[...$('optMode').children].forEach(x=>x.classList.toggle('on',x===b));if(NET.mode!=='online'&&NET.r)leaveRoom();setNetStatus('');saveRules();renderLobby();refreshOnline();});
-try{$('nmInput').value=SV.get('fb_name')||'';}catch(e){}
+try{$('nmInput').value=(q=>q==='プレイヤー'?'':q||'')(SV.get('fb_name'));}catch(e){}
 $('createBtn').onclick=createRoom;
-$('nmInput').addEventListener('keydown',e=>e.stopPropagation());
+$('nmInput').addEventListener('keydown',e=>e.stopPropagation());$('nmInput').addEventListener('input',()=>{const v=$('nmInput').value.trim().slice(0,12);v?SV.set('fb_name',v):SV.del('fb_name');});
 $('leaveBtn').onclick=()=>{leaveRoom();setNetStatus('');};
 
 renderLobby();refreshOnline();initRoom();
 // ---- rules, stage, mode and line-up as they were left ----
-function saveRules(){const s=G.settings;SV.set('fb_set',JSON.stringify({players:s.players,humans:s.humans,diff:s.diff,map:s.map,mode:s.mode,tbots:s.tbots||3,slots:slotsArr(),teams:teamsArr(),net:NET.mode}));}
+function saveRules(){if(SV.late)return;const s=G.settings;SV.set('fb_set',JSON.stringify({players:s.players,humans:s.humans,diff:s.diff,map:s.map,mode:s.mode,tbots:s.tbots||3,slots:slotsArr(),teams:teamsArr(),net:NET.mode}));}
 function applySaved(){const s=G.settings;try{const o=JSON.parse(SV.get('fb_set')||'null');if(o){s.players=clamp(num(o.players,4)|0,2,8);s.humans=clamp(num(o.humans,1)|0,0,8);if(DIFFS[o.diff])s.diff=o.diff;if(o.map==='random'||MAPS[o.map])s.map=o.map;s.mode=o.mode==='team'?'team':'br';s.tbots=clamp(num(o.tbots,3)|0,1,5);
       if(Array.isArray(o.slots)&&o.slots.length===8)s.slots=o.slots.map(v=>clamp(num(v,-1)|0,-1,CHARS.length-1));if(Array.isArray(o.teams)&&o.teams.length===8)s.teams=o.teams.map(v=>v===1?1:0);if(['local','online','training'].includes(o.net))NET.mode=o.net;}}catch(e){}
-  NET.myChar=clamp(parseInt(SV.get('fb_char')||'0',10)||0,-1,CHARS.length-1);s.beginner=SV.get('fb_begin')==='1';s.hand=SV.get('fb_hand')==='left'?'left':'right';const z=parseFloat(SV.get('fb_zoom'));CAMZ=z>0?z:null;$('nmInput').value=SV.get('fb_name')||'';BGM.on=SV.get('fb_bgm')!=='0';sfx.muted=SV.get('fb_mute')==='1';
+  NET.myChar=clamp(parseInt(SV.get('fb_char')||'0',10)||0,-1,CHARS.length-1);s.beginner=SV.get('fb_begin')==='1';s.hand=SV.get('fb_hand')==='left'?'left':'right';const z=parseFloat(SV.get('fb_zoom'));CAMZ=z>0?z:null;$('nmInput').value=(q=>q==='プレイヤー'?'':q||'')(SV.get('fb_name'));BGM.on=SV.get('fb_bgm')!=='0';sfx.muted=SV.get('fb_mute')==='1';
   if(PANO[s.map])panoOf(s.map);applyHand();syncBgm();syncMute();syncZoomBtn();[...$('optMode').children].forEach(x=>x.classList.toggle('on',x.dataset.v===NET.mode));refreshTitle();renderLobby();const b=$('optMap').querySelector('.on');if(b)$('optMap').scrollLeft=b.offsetLeft-$('optMap').clientWidth/2+b.offsetWidth/2;}
-applySaved();SV.boot=false;SV.remote(()=>{if(G.state==='title'&&!NET.r)applySaved();});
+// what can be put right in the middle of a match or a room; the rest follows on the way back to the title
+function applyQuiet(){const s=G.settings,z=parseFloat(SV.get('fb_zoom'));CAMZ=z>0?z:null;s.beginner=SV.get('fb_begin')==='1';s.hand=SV.get('fb_hand')==='left'?'left':'right';BGM.on=SV.get('fb_bgm')!=='0';sfx.muted=SV.get('fb_mute')==='1';if(sfx.master&&sfx.ctx)sfx.master.gain.value=sfx.muted?0:1.25;applyHand();syncBgm();syncMute();syncZoomBtn();}
+function lateSettings(){if(SV.late&&G.state==='title'&&!NET.r){SV.late=false;const b=SV.boot;SV.boot=true;applySaved();saveRules();SV.boot=b;SV.push();}}
+applySaved();saveRules();SV.started();setInterval(lateSettings,500);SV.remote(()=>{if(G.state==='title'&&!NET.r&&!LB.intro){applySaved();saveRules();}else{SV.late=true;applyQuiet();}});
 setInterval(()=>{if(G.state==='title'&&NET.mode==='online')renderLobby();},1000);
 
 // boot: title demo scene
