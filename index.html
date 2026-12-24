@@ -537,6 +537,13 @@ body:not(.pc):not(.pick) #skinBtn{top:auto;bottom:8px;height:38px;padding:0 9px}
 #offs .off:active i{transform:scale(.92);animation:none}#offs .off:focus-visible path{stroke:#fff}
 @keyframes offp{50%{transform:scale(1.09)}}@media(prefers-reduced-motion:reduce){#offs .off i{animation:none}}
 #offBack{position:absolute;left:50%;top:142px;transform:translateX(-50%);display:none;pointer-events:auto;height:40px;padding:0 16px;font-size:14px;white-space:nowrap}#offBack.on{display:block}body.wide #offBack{top:62px}body.pc #offBack{top:92px}
+#banner{width:max-content;max-width:94vw}
+#trTgl{display:none}#trainPanel{z-index:4}
+body:not(.pc) #trainPanel#trainPanel:not(.hidden){display:flex;flex-direction:column;flex-wrap:nowrap;align-items:flex-start;gap:6px;width:max-content;max-width:none;max-height:none;padding:0;background:none;border:0;box-shadow:none;overflow:visible;pointer-events:none}body:not(.pc) #trainPanel#trainPanel>*{pointer-events:auto}
+body:not(.pc) #trainPanel#trainPanel h4,body:not(.pc) #trainPanel#trainPanel .tstat,body:not(.pc) #trainPanel#trainPanel .thelp,body:not(.pc) #trainPanel#trainPanel:not(.open) .tbtns{display:none}
+body:not(.pc) #trainPanel#trainPanel #trTgl{display:grid;grid-template-columns:auto auto;gap:0 7px;align-items:center;width:92px;height:42px;min-height:0;padding:3px 8px;font-size:10px;line-height:1.35;text-align:left;border-radius:9px}body:not(.pc) #trainPanel#trainPanel #trTgl span{grid-column:1;display:flex;justify-content:space-between;gap:6px;min-width:52px;color:#cfdad2}body:not(.pc) #trainPanel#trainPanel #trTgl b{color:#ffe3a0;font-size:12px;font-variant-numeric:tabular-nums}body:not(.pc) #trainPanel#trainPanel #trTgl i{grid-column:2;grid-row:1/3;font-style:normal;font-size:9px;justify-self:end;color:#ffe3a0}body:not(.pc) #trainPanel#trainPanel.open #trTgl i{transform:rotate(180deg)}
+body:not(.pc) #trainPanel#trainPanel .tbtns{display:grid;grid-template-columns:repeat(3,84px);width:auto;gap:4px;margin:0;padding:5px;background:var(--steel);border:2px solid #18201d;border-radius:9px;box-shadow:0 4px 8px #0006}body:not(.pc) #trainPanel#trainPanel .tbtns button{height:36px;min-height:0;padding:0 2px;font-size:11px;white-space:nowrap}
+body:not(.pc) #trainPanel#trainPanel #trRoom:not(.hidden){width:200px;padding:5px 7px;background:var(--steel);border:2px solid #18201d;border-radius:9px;font-size:11px}
 #heroDetail{display:none}
 /* battle: one console in the middle, everything within reach */
 body.pc #cin,body.pc.lefty #cin{width:1196px;left:50%;margin-left:-598px}
@@ -655,6 +662,7 @@ body:not(.pc) #netEntry .opt{display:grid;grid-template-columns:auto minmax(0,1f
   </div>
   <div id="banner"><div id="bannerMain"></div><div id="bannerSub"></div></div>
   <div id="trainPanel" class="hidden">
+    <button id="trTgl" aria-expanded="false" aria-label="トレーニングのメニュー"><span>直前<b id="trL2">-</b></span><span>最大<b id="trB2">-</b></span><i>▼</i></button>
     <h4>トレーニング</h4>
     <div id="trRoom" class="hidden"><span id="trRoomTxt"></span><button id="trHostStart">▶ この人数で対戦を開始</button><button id="trBackLobby">↩ ロビーに戻る</button></div>
     <div class="tstat"><span>直前のダメージ</span><b id="trLast">-</b></div>
@@ -2895,7 +2903,7 @@ function updateTraining(dt){
   for(const t of G.tanks)if(!t.alive&&t.respawnT!=null){t.respawnT-=dt;if(t.respawnT<=0)respawnTank(t);}
   const me=G.tanks[0];if(me&&me.alive)me.fuel=100;
   if(G.trPending&&G.state!=='flying'){G.trLast=G.trHit||0;G.trBest=Math.max(G.trBest,G.trLast);G.trHit=0;G.trPending=false;}
-  $('trLast').textContent=G.trLast==null?'-':G.trLast;$('trBest').textContent=G.trBest||'-';$('trSum').textContent=`${me?me.dmgDealt:0} / ${me?me.kills:0}`;
+  $('trLast').textContent=G.trLast==null?'-':G.trLast;$('trBest').textContent=G.trBest||'-';$('trL2').textContent=$('trLast').textContent;$('trB2').textContent=$('trBest').textContent;$('trSum').textContent=`${me?me.dmgDealt:0} / ${me?me.kills:0}`;
 }
 function startMatch(picks){setTimeout(()=>{G.forceType=null;},0);
   NET.on=false;G.training=false;picks=picks||[];G.lastPicks=picks.slice();
@@ -4193,7 +4201,7 @@ function toggleLock(t){sfx.init();sfx.tick();const me=myTank();
 const PXM=10; // 10 world pixels = 1 m
 const OFS={m:new Map(),n:0,b:null};
 function offSafe(){const r=id=>{const e=$(id);if(!e)return null;const q=e.getBoundingClientRect();return q.width&&q.height?q:null;};
-  const bt=(...a)=>a.map(r).filter(Boolean),c=bt('cards'),m=bt('minimap','trainPanel'),lo=bt('dialBox','weapons','fireBtn').filter(q=>q.top>SH*.3);
+  const bt=(...a)=>a.map(r).filter(Boolean),c=bt('cards'),m=bt('minimap',document.body.classList.contains('pc')?'trainPanel':'trTgl'),lo=bt('dialBox','weapons','fireBtn').filter(q=>q.top>SH*.3);
   const tl=Math.max(60,...c.map(q=>q.bottom),...m.filter(q=>q.left<SW/2).map(q=>q.bottom)),tr=Math.max(60,...m.filter(q=>q.right>SW/2).map(q=>q.bottom),...c.filter(q=>q.right>SW-70).map(q=>q.bottom));
   OFS.b={tl:tl+6,tr:tr+6,b:Math.min(SH-20,...lo.map(q=>q.top))-6};}
 function offTap(t){const me=myTank()||current();if(!t.alive||!me)return;sfx.init();sfx.tick();drag=null;cam.fit=0;cam.allView=false;cam.wide=1;
@@ -4995,7 +5003,7 @@ $('trReset').onclick=()=>{sfx.init();sfx.tick();for(const t of G.tanks.slice(1))
 $('trTerrain').onclick=()=>{sfx.init();sfx.tick();const keep=G.tanks.map(t=>({ci:t.ci}));const me=G.tanks[0],dd=me.dmgDealt,kk=me.kills;G.terrain=new Terrain((Math.random()*2**31)|0,'training');G.mmVer=-1;placeTrainingBots(true);trainWalls();for(const t of G.tanks){t.hp=t.maxHp;t.alive=true;t.respawnT=null;}G.deathOrder=[];me.dmgDealt=dd;me.kills=kk;G.fields=[];updateCards();};
 $('trChar').onclick=()=>{sfx.init();toTitle();};
 $('lobbyTrain').onclick=()=>{sfx.init();startTraining();};
-$('trHostStart').onclick=()=>{sfx.init();if(NET.r&&NET.host){$('trainPanel').classList.add('hidden');hostStart();}};
+function trOpen(v){$('trainPanel').classList.toggle('open',v);$('trTgl').setAttribute('aria-expanded',v);}$('trTgl').onclick=()=>{sfx.init();sfx.tick();trOpen(!$('trainPanel').classList.contains('open'));};cvs.addEventListener('pointerdown',()=>trOpen(false));$('fireBtn').addEventListener('pointerdown',()=>trOpen(false));$('trHostStart').onclick=()=>{sfx.init();if(NET.r&&NET.host){$('trainPanel').classList.add('hidden');hostStart();}};
 $('trBackLobby').onclick=()=>{sfx.init();toTitle();};
 function openMenu(){
   if(G.state==='title'||!$('result').classList.contains('hidden'))return;
