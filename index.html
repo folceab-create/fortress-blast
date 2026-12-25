@@ -1290,11 +1290,11 @@ const PAL_RGB={};for(const k in PAL){PAL_RGB[k]={};for(const f in PAL[k]){const 
 //  Sound (Web Audio synth: compressor + reverb, layered one-shots, continuous loops)
 
 // ===================== BGM: one recorded loop per place (snd/*.mp3). Each file holds a quarter second of the loop on both sides, so the seam is never heard =====================
-const BGM={FN:{peak:'peak2'},IN:{peak:22.5},on:true,vol:.4,cur:null,node:null,bufs:{},wait:0,
-  LEN:{candy:80.0,canyon:92.90322,cove:83.80952,downtown:74.48277,factory:87.27272,forest:89.49152,fortress:121.79104,islands:81.23077,moon:96.0,peak:92.42551,title:86.55737,train:86.4,volcano:77.83785},
+const BGM={on:true,vol:.4,cur:null,node:null,bufs:{},wait:0,
+  LEN:{candy:80.0,canyon:92.90322,cove:83.80952,downtown:74.48277,factory:87.27272,forest:89.49152,fortress:121.79104,islands:81.23077,moon:96.0,peak:80.0,title:86.55737,train:86.4,volcano:77.83785},
   load(){try{this.on=SV.get('fb_bgm')!=='0';}catch(e){}this.file('title').catch(()=>{});},
   set(v){this.on=v;try{SV.set('fb_bgm',v?'1':'0');}catch(e){}},
-  file(k){return this.bufs[k]||(this.bufs[k]=fetch('snd/'+(this.FN[k]||k)+'.mp3').then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer();}).catch(e=>{delete this.bufs[k];throw e;}));},
+  file(k){return this.bufs[k]||(this.bufs[k]=fetch('snd/'+k+'.mp3').then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer();}).catch(e=>{delete this.bufs[k];throw e;}));},
   want(){if(!$('title').classList.contains('hidden'))return'title';if(G.training)return'train';if(G.state==='over'||!G.terrain)return null;const k=G.terrain.type;return this.LEN[k]?k:'fortress';},
   tick(){const C=sfx.ctx;if(!C)return;if(!this.out){this.out=C.createGain();this.out.gain.value=0;this.out.connect(C.destination);} // straight to the speakers: the effects' compressor never touches the music
     this.out.gain.setTargetAtTime(sfx.muted||!this.on?0:G.paused?this.vol*.45:this.vol,C.currentTime,.12);
@@ -1302,7 +1302,7 @@ const BGM={FN:{peak:'peak2'},IN:{peak:22.5},on:true,vol:.4,cur:null,node:null,bu
     if(this.node){const n=this.node;n.g.gain.setTargetAtTime(0,C.currentTime,.22);n.s.stop(C.currentTime+1.6);this.node=null;}
     if(!w)return;this.dec=this.dec&&this.dec.k===w?this.dec:{k:w,b:this.file(w).then(b=>C.decodeAudioData(b.slice(0)))}; // only the song in use stays unpacked
     this.dec.b.then(b=>{if(this.cur===w&&!this.node)this.start(b,w);},()=>{this.dec=null;if(this.cur===w){this.cur=null;this.wait=C.currentTime+6;}});},
-  start(b,k){const C=sfx.ctx,s=C.createBufferSource(),g=C.createGain(),t=C.currentTime+.05;s.buffer=b;s.loop=true;const l0=this.IN[k]||.25;s.loopStart=l0;s.loopEnd=l0+this.LEN[k];g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+.12);s.connect(g);g.connect(this.out);s.start(t,this.IN[k]?0:.25);this.node={s,g,k};}
+  start(b,k){const C=sfx.ctx,s=C.createBufferSource(),g=C.createGain(),t=C.currentTime+.05;s.buffer=b;s.loop=true;s.loopStart=.25;s.loopEnd=.25+this.LEN[k];g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+.12);s.connect(g);g.connect(this.out);s.start(t,.25);this.node={s,g,k};}
 };
 BGM.load();
 // =====================================================================
