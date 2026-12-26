@@ -3585,8 +3585,8 @@ function motes(H,key,n,draw){const L=ART[key]||(ART[key]=[...Array(n)].map(()=>(
 const PANO={candy:{w:2472,h:547,top:[112,150,226],join:[195,191,224],bot:[239,164,165],hk:0.62,hz:[255,240,248,.16]},canyon:{w:2472,h:520,top:[86,148,206],join:[150,190,214],bot:[112,150,132],hk:0.66,hz:[214,232,236,.2]},islands:{w:2472,h:571,top:[30,98,186],join:[97,158,210],bot:[157,196,213],hk:0.7,hz:[206,232,255,.36]},volcano:{w:2472,h:512,top:[36,24,30],join:[79,52,53],bot:[55,36,32],hk:0.64,noSun:1,hz:[128,88,84,.26]},fortress:{w:2472,h:490,top:[62,132,206],join:[158,199,227],bot:[102,113,70],hk:0.62,hz:[214,232,246,.22]},factory:{w:2472,h:463,top:[74,70,72],join:[150,132,115],bot:[66,59,53],hk:0.6,noSun:1,hz:[196,176,150,.24]},downtown:{w:2472,h:516,top:[44,70,124],join:[106,134,174],bot:[85,98,114],hk:0.62,noSun:1,hz:[190,180,200,.16]},cove:{w:2472,h:417,top:[34,116,196],join:[92,172,222],bot:[76,144,159],hk:0.56,hz:[214,238,250,.16]},peak:{w:2472,h:572,top:[60,122,192],join:[135,182,217],bot:[184,205,219],hk:0.64,hz:[226,238,250,.18]},moon:{w:2472,h:531,top:[4,6,14],join:[11,19,30],bot:[94,101,110],hk:0.68,noSun:1,hz:[70,80,104,.14]},forest:{w:2472,h:529,top:[26,52,40],join:[62,91,59],bot:[74,98,53],hk:0.86,noSun:1,hz:[176,214,190,.24]}};
 const WTINT={clear:[255,255,255,0],storm:[255,206,184,0],rain:[150,164,186,.05],snow:[238,244,255,.16],blizz:[214,226,244,.42],calm:[98,112,170,0]};
 function drawSkyLights(c,P,T,vOff,L,sun){const Q=P._;
-  if(P.night>.04){const yb=L.y+L.h*.3;c.fillStyle='#fff';for(const s of G.stars){const y=s.y*SH*.8+vOff*.02,f=clamp((yb-y)/(L.h*.2),0,1),a=P.night*(.45+.55*Math.sin(T*s.tw+s.ph))*f;if(a<=0)continue;c.globalAlpha=a;const x=((s.x*SW*1.3-cam.x*.02)%SW+SW)%SW;c.fillRect(x,y,s.s,s.s);}c.globalAlpha=1;}
-  const sx=SW*P.sunX-cam.x*.01,sy=Math.min(SH*P.sunY,Math.max(L.y,SH*.09))+vOff*.03;
+  if(P.night>.04){const yb=L.y+L.h*.3;c.fillStyle='#fff';for(const s of G.stars){const y=s.y*SH*.8+vOff*.02,f=clamp((yb-y)/(L.h*.2),0,1),a=P.night*(.45+.55*Math.sin(T*s.tw+s.ph))*f;if(a<=0)continue;c.globalAlpha=a;const x=((s.x*SW*1.3-(cam.x+SW/cam.z/2)*.02)%SW+SW)%SW;c.fillRect(x,y,s.s,s.s);}c.globalAlpha=1;}
+  const sx=SW*P.sunX-(cam.x+SW/cam.z/2-800)*.01,sy=Math.min(SH*P.sunY,Math.max(L.y,SH*.09))+vOff*.03;
   if(sun&&P.sunA>.02){c.save();c.globalAlpha=P.sunA;const sg=c.createRadialGradient(sx,sy,0,sx,sy,P.sunR*5);sg.addColorStop(0,P.sun);sg.addColorStop(.2,'rgba(255,240,200,.35)');sg.addColorStop(1,'rgba(255,240,200,0)');c.fillStyle=sg;c.fillRect(sx-P.sunR*5,sy-P.sunR*5,P.sunR*10,P.sunR*10);c.fillStyle=P.sun;c.beginPath();c.arc(sx,sy,P.sunR*.8,0,Math.PI*2);c.fill();c.restore();}
   if(P.moonA>.02){c.save();c.globalAlpha=P.moonA;const mg=c.createRadialGradient(sx,sy,0,sx,sy,120);mg.addColorStop(0,'rgba(220,230,255,.4)');mg.addColorStop(1,'rgba(220,230,255,0)');c.fillStyle=mg;c.fillRect(sx-120,sy-120,240,240);c.fillStyle='#f1f0e2';c.beginPath();c.arc(sx,sy,26,0,Math.PI*2);c.fill();c.restore();}
   if(G.skyL>0){c.save();c.globalCompositeOperation='lighter';const g=c.createLinearGradient(0,0,0,SH*.75),x=G.bolt?G.bolt.pts[0][0]:SW/2;g.addColorStop(0,`rgba(170,195,255,${.62*G.skyL})`);g.addColorStop(1,'rgba(120,150,230,0)');c.fillStyle=g;c.fillRect(0,0,SW,SH);const r=c.createRadialGradient(x,0,0,x,0,SW*.7);r.addColorStop(0,`rgba(235,242,255,${.7*G.skyL})`);r.addColorStop(1,'rgba(200,215,255,0)');c.fillStyle=r;c.fillRect(0,0,SW,SH);c.restore();}
@@ -3615,25 +3615,31 @@ function propCut(im,D,q){const key=im.src.slice(-40)+q[0]+q[1];if(PCUT[key])retu
   c.globalCompositeOperation='destination-in';for(const[e,x0,x1]of[[q[3]*r,0,1],[q[4]*r,w,-1]])if(e){const g=c.createLinearGradient(x0,0,x0+x1*e,0);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'#000');c.fillStyle=g;c.fillRect(0,0,w,h);}{const g=c.createLinearGradient(0,h,0,h*.93);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'#000');c.fillStyle=g;c.fillRect(0,0,w,h);}return PCUT[key]=cv;}
 function drawProps(c,o,D,g,h0,zz,ry,R0){const z=cam.z,s=h0/D.h*g.sc*Math.pow(zz,g.zo)*(SW<SH?.8:1),by=R0+g.v*(ry-R0)+SH*g.dy,h=D.h*s,cx=cam.x+SW/z/2;
   for(const q of g.it){const im=o[q[0]];if(!im||!im.naturalWidth)continue;const w=q[2]*s,x=SW/2+(q[5]-cx)*z*g.par-w/2;if(x>SW||x+w<0||by-h>SH)continue;const cv=propCut(im,D,q);c.save();c.translate(x+w/2,by);if(q[6])c.scale(-1,1);c.drawImage(cv,-w/2,-h,w,h);c.restore();}}
+// How far a layer may travel, as a share of its own width: one number per screen and stage. It must not depend on the zoom, or the picture slides sideways while one zooms.
+const PTR={};
+function layScale(D,q,z,h0){const L=LAY[q],zz=clamp(z/Math.max(.42,SW/W),.6,2.6);return Math.max(h0/D.h*L.sc*Math.pow(zz,L.zo)*(q==='n'&&SW<SH?.78:1),SW*1.03/D.w);}
+function layTravel(k,D,q,h0){const key=k+q+SW+'x'+SH;if(PTR[key])return PTR[key];const L=LAY[q],zr=Math.max(.8,1.2*SW/W),iwr=layScale(D,q,zr,h0)*D.w;let ff=1,c=q==='n'?9:W*zr*L.par/iwr;const Z=[];for(let z=Math.min(.3,SW/W);z<2;z*=1.04)Z.push(z);
+  if(q==='n'){ff=clamp((SW+Math.max(0,W*zr-SW)*L.par)/iwr,.58,1);for(const z of Z)ff=Math.max(ff,Math.min(1,SW*1.005/(layScale(D,q,z,h0)*D.w)));}
+  for(const z of Z){const um=.5-SW/(2*W*z),sp=layScale(D,q,z,h0)*D.w*ff;if(um>.002)c=Math.min(c,Math.max(0,1-SW/sp)/(2*um));if(z>=Math.max(.45,1.3*SW/W))c=Math.min(c,W*z*.92/sp);}return PTR[key]={c,ff};}
 // part: 0 everything, 1 the sky and the far range, 2 the clouds, 3 what stands in front of them, 4 the light over it all
 function drawPano(c,k,o,P,vOff,part=0){const D=PANO[k],Q=P._,T=G.time,z=cam.z,moon=k==='moon';
   const A=WTINT[moon?'clear':G.prevWeather]||WTINT.clear,B=WTINT[moon?'clear':G.weather]||WTINT.clear,t=G.blend,w=A.map((v,i)=>lerp(v,B[i],t));
   const ry=(groundRef()-cam.y)*z,R0=SH*.72,h0=Math.max(SH*D.hk,SW*1.16*D.h/D.w),u=clamp((cam.x+SW/z/2)/W-.5,-.5,.5),zz=clamp(z/Math.max(.42,SW/W),.6,2.6);
-  const place=q=>{const L=LAY[q];let s=h0/D.h*L.sc*Math.pow(zz,L.zo)*(q==='n'&&SW<SH?.78:1);s=Math.max(s,SW*1.03/D.w);const iw=D.w*s,h=D.h*s,by=R0+L.v*(ry-R0)+SH*L.dy,pan=Math.min(iw-SW,W*z*L.par);return{x:-(iw-SW)/2-u*pan,y:by-h,iw,h,by,s};};
+  const place=q=>{const L=LAY[q];const s=layScale(D,q,z,h0),iw=D.w*s,h=D.h*s,by=R0+L.v*(ry-R0)+SH*L.dy;return{x:clamp(-(iw-SW)/2-u*layTravel(k,D,q,h0).c*iw,SW-iw,0),y:by-h,iw,h,by,s};};
   const F=place('f'),M=place('m'),Nn=place('n'),hz=D.hz,veil=a=>{if(hz){c.fillStyle=`rgba(${hz[0]},${hz[1]},${hz[2]},${hz[3]*a})`;c.fillRect(0,0,SW,SH);}};
   if(part<2){const g=c.createLinearGradient(0,0,0,Math.max(40,F.y+F.h*.22));g.addColorStop(0,`rgb(${D.top})`);g.addColorStop(1,`rgb(${D.join})`);c.fillStyle=g;c.fillRect(0,0,SW,SH);}
     const cutOf=(im,sx,sy,sw,sh,x,y,w2,h2)=>{if(!im.naturalWidth)return;const r=im.naturalWidth/D.w,v=im.naturalHeight/D.h;c.drawImage(im,sx*r,sy*v,sw*r,sh*v,x,y,w2,h2);},foot=(im,q,sx=0,sw=D.w,dx=q.x,dw=q.iw)=>{if(q.by<SH)cutOf(im,sx,D.h-5,sw,3,dx,q.by-1,dw,SH-q.by+2);}; // carry the last rows of a layer on down
   const lights=!moon&&k!=='forest',day=P.night<.5;if(part<2){c.drawImage(o.f,F.x,F.y,F.iw,F.h);foot(o.f,F);veil(.55);if(lights&&day)drawSkyLights(c,P,T,vOff,F,!D.noSun&&!(k==='canyon'&&P.sunY>.25));}
   if(part===1)return F;
   const cl=CLOUDS[CLOUDOF[k]||k];
-  if(cl&&o.cok&&part!==3&&part!==4)for(let i=0;i<7;i++){const near=i%2,r=cl[i%cl.length],s=(near?1.25:.75)*(.85+aHash(i*7+3)*.4)*Math.max(.7,SH/900)*Math.pow(zz,near?.2:.08),span=SW+r[2]*s+260,par=near?.19:.12;
-    const x=((aHash(i*13+1)*span*3+T*(near?11:5)*(G.wind<0?-1:1)-(u*W*z)*par)%span+span)%span-r[2]*s-60,y=SH*(near?.03+aHash(i*5)*.16:.12+aHash(i*5)*.2)+vOff*(near?.08:.05)*z;c.globalAlpha=Math.min(1,(performance.now()-o.cAt)/900)*(near?.92:.7)*(k==='volcano'?.38:k==='canyon'||k==='factory'?.6:1);c.drawImage(o.c,r[0],r[1],r[2],r[3],x,y,r[2]*s,r[3]*s);}
+  if(cl&&o.cok&&part!==3&&part!==4){const dT=clamp(T-(o.dT??T),0,.1);o.dT=T;o.dv=(o.dv??(G.wind<0?-1:1));o.dv+=((G.wind<0?-1:1)-o.dv)*Math.min(1,dT*.8);o.dr=(o.dr||0)+dT*o.dv;for(let i=0;i<7;i++){const near=i%2,r=cl[i%cl.length],s0=(near?1.25:.75)*(.85+aHash(i*7+3)*.4)*Math.max(.7,SH/900),zf=Math.pow(zz,near?.2:.08),sp=(SW+r[2]*s0*1.3+260)*1.14,par=near?.19:.12,s=s0*zf;
+    const fr=((aHash(i*13+1)*3+(o.dr*(near?11:5)-u*W*.8*par)/sp)%1+1)%1,x=SW/2+(fr-.5)*sp*zf-r[2]*s/2,y=SH*(near?.03+aHash(i*5)*.16:.12+aHash(i*5)*.2)+vOff*(near?.08:.05)*z;c.globalAlpha=Math.min(1,(performance.now()-o.cAt)/900)*(near?.92:.7)*(k==='volcano'?.38:k==='canyon'||k==='factory'?.6:1);c.drawImage(o.c,r[0],r[1],r[2],r[3],x,y,r[2]*s,r[3]*s);}}
   c.globalAlpha=1;if(part===2)return F;
   if(part!==4){const pr=PROPS[k];if(pr)drawProps(c,o,D,pr[0],h0,zz,ry,R0);else{c.drawImage(o.m,M.x,M.y,M.iw,M.h);foot(o.m,M);}veil(.3);if(o.i){const I=place('i');c.drawImage(o.i,I.x,I.y,I.iw,I.h);}veil(.14);
   if(pr)drawProps(c,o,D,pr[1],h0,zz,ry,R0);
   else if(k==='cove'){c.drawImage(o.n,Nn.x,Nn.y,Nn.iw,Nn.h);foot(o.n,Nn);}
   else{ // the left and right halves frame the view: pulled together so both show up as you travel, never quicker than the ground itself
-    const cut=k==='candy'?1000:D.w/2,room=Math.max(0,W*z-SW),full=clamp(SW+room*LAY.n.par,Nn.iw*.58,Nn.iw),x0=-(full-SW)*(u+.5>0&&room>1?clamp(cam.x*z/room,0,1):.5),wl=cut*Nn.s;
+    const cut=k==='candy'?1000:D.w/2,tv=layTravel(k,D,'n',h0),full=Nn.iw*tv.ff,x0=clamp(-(full-SW)/2-u*tv.c*full,Math.min(0,SW-full),0),wl=cut*Nn.s;
     cutOf(o.n,0,0,cut,D.h,x0,Nn.y,wl,Nn.h);cutOf(o.n,cut,0,D.w-cut,D.h,x0+full-(Nn.iw-wl),Nn.y,Nn.iw-wl,Nn.h);foot(o.n,Nn,0,cut,x0,wl);foot(o.n,Nn,cut,D.w-cut,x0+full-(Nn.iw-wl),Nn.iw-wl);}
   if(F.by<SH){const fg=c.createLinearGradient(0,F.by-F.h*.04,0,Math.min(SH,F.by+SH*.16));fg.addColorStop(0,`rgba(${D.bot},0)`);fg.addColorStop(1,`rgba(${D.bot},.92)`);c.fillStyle=fg;c.fillRect(0,F.by-F.h*.04,SW,SH);}veil(k==='islands'?.8:.3);}
   if(part===3)return F;
@@ -5253,7 +5259,7 @@ function drawWorld(c){
   if(G.fields&&G.fields.length){drawFields(c);c.setLineDash([]);}
   drawBeams(c);drawWaves(c);drawPlane(c);drawEdges(c);
   coinTint(c);if(G.bgDark>G.time){c.fillStyle=`rgba(6,6,26,${.5*Math.min(1,(G.bgDark-G.time)/.8)})`;c.fillRect(cam.x-50,cam.y-50,SW/cam.z+100,SH/cam.z+100);}
-  drawIce(c);drawReviveBack(c);drawNukeAim(c);drawSilo(c);SKIN.wrecks(c);drawRockets(c);for(const t of G.tanks)if(t.alive)drawTank(c,t,t===cur);drawReviveFront(c);drawFireball(c);drawDanger(c);drawSonar(c);
+  drawIce(c);drawReviveBack(c);drawNukeAim(c);drawSilo(c);SKIN.wrecks(c);drawRockets(c);{const me=myTank();for(const t of G.tanks)if(t.alive&&t!==me)drawTank(c,t,t===cur);if(me&&me.alive)drawTank(c,me,me===cur);}drawReviveFront(c);drawFireball(c);drawDanger(c);drawSonar(c);
   for(const p of G.particles){const k=p.life/p.max;
     if(p.type==='smoke'){c.fillStyle=p.rgb?`rgba(${p.rgb},${(1-k)*.36})`:p.trail?`rgba(230,230,230,${(1-k)*.35})`:`rgba(55,52,50,${(1-k)*.45})`;c.beginPath();c.arc(p.x,p.y,p.size*(1+k*1.8),0,Math.PI*2);c.fill();}
     else if(p.type==='case')SKIN.brass(c,p);
