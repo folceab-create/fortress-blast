@@ -696,6 +696,25 @@ body.pick.pc:not(.hd) .console{display:flex!important}body.pick.pc:not(.hd) #pic
 .pskl{display:flex;align-items:baseline;gap:8px;margin:0;font-size:12.5px;line-height:17px;font-weight:800}.pskl i{flex:none;font-style:normal;font-size:11px;background:#a5471b;color:#fff;border-radius:4px;padding:0 7px}.pskl b{flex:none;font-size:inherit;color:inherit}
 #pickInfo .pskl{color:#fff6dc;padding:0 2px}#pickInfo .pskl b{color:#ffe3a0}.czc .pskl{margin:0 2px 8px;color:var(--ink)}#heroDetail .pskl{justify-content:center;color:#fff6dc;font-size:13px;line-height:20px;-webkit-text-stroke:4px #18201d;paint-order:stroke fill;margin-bottom:5px}#heroDetail .pskl i{-webkit-text-stroke:0}#csGrid .pskl{font-size:11px;line-height:15px;margin:3px 0;flex-wrap:wrap;gap:2px 6px}
 @media (min-height:681px) and (max-height:780px) and (max-width:559px){#pickInfo{gap:5px!important}#pickInfo ul{gap:5px}#pickInfo li{grid-template-columns:52px minmax(0,1fr);padding:4px;gap:8px}#pickInfo img{width:52px;height:49px}#pickInfo small{font-size:12px;line-height:15.5px}#pickInfo li b{font-size:13.5px;line-height:17px}#pickInfo .pskl{font-size:12px;line-height:15.5px}}
+/* the front card's small talk */
+#talk{position:absolute;left:50%;top:0;z-index:6;width:max-content;max-width:min(250px,62%);padding:7px 13px 8px;border:3px solid var(--ink);border-radius:16px;background:#fffdf4;color:#2a2115;font:800 13px/18px var(--zen);text-align:center;text-wrap:balance;pointer-events:none;opacity:0;transform:translate(-50%,6px) scale(.8);transform-origin:50% 120%}
+#talk::before,#talk::after{content:'';position:absolute;left:50%;top:100%;border:solid transparent}#talk::before{margin-left:-4px;border-width:13px 13px 0 0;border-top-color:var(--ink)}#talk::after{margin-left:-1px;margin-top:-4px;border-width:10px 9px 0 0;border-top-color:#fffdf4}
+#talk.on{opacity:1;transform:translate(-50%,0);animation:tkIn .34s cubic-bezier(.3,1.7,.5,1)}
+@keyframes tkIn{from{opacity:0;transform:translate(-50%,10px) scale(.6)}}
+/* phones: no clock face; the seconds stand in a small plate, and big in the field when they run out */
+body.compact:not(.wide) #topCenter #windCv,body.compact.wide #topCenter #windCv{display:none}body.compact #topCenter #windGrp{display:none}
+body.compact #topCenter #timer{display:block;margin:0 0 2px;border:2px solid #7c8983;border-radius:7px;background:#18201df0;color:#ffe3a0;font:900 11px/22px var(--zen);height:22px;box-shadow:0 0 0 2px var(--ink)}
+body.compact #topCenter #timer.me{font:400 14px/22px var(--dela);color:#fff6dc}body.compact #topCenter #timer:empty{visibility:hidden}body.compact #topCenter #timer.me.warn{background:#b3201a;border-color:#ffb49a;color:#fff}
+body.compact:not(.wide) #topCenter,body.compact.wide #topCenter{top:6px}body.compact #topRight,body.compact.wide #topRight{top:52px}
+body.compact #topCenter #turnSub{background:none;padding:0;max-width:none}body.compact #topCenter #turnInfo{display:block;margin:0;background:#18201dcc;border-radius:5px;padding:1px 3px;overflow:hidden;text-overflow:ellipsis}
+body.compact #camBtns,body.compact.wide #camBtns{right:106px;top:-46px}body.compact #cards{max-width:calc(100vw - 150px)}
+#lastSec{position:absolute;left:50%;top:26%;transform:translate(-50%,-50%);font:400 92px/1 var(--dela);color:#ff5a3c;-webkit-text-stroke:3px #18201d;opacity:0;pointer-events:none;z-index:3}
+#lastSec.t{animation:lsec .95s ease-out}@keyframes lsec{0%{opacity:.95;transform:translate(-50%,-50%) scale(1.35)}35%{opacity:.8;transform:translate(-50%,-50%)}100%{opacity:0;transform:translate(-50%,-50%) scale(.9)}}
+/* phones held upright: the console steps back while it is not my turn */
+body.compact:not(.wide) #panel{transition:opacity .35s}
+body.compact.rest:not(.wide) #panel{opacity:.24!important;pointer-events:none}body.compact.rest:not(.wide) #panel *{pointer-events:none!important}
+#gauge{cursor:default!important}
+@media(prefers-reduced-motion:reduce){#talk.on,#lastSec.t{animation:none}}
 </style>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@700;900&display=swap">
 </head>
@@ -721,7 +740,7 @@ body.pick.pc:not(.hd) .console{display:flex!important}body.pick.pc:not(.hd) #pic
     <div id="cin">
       <div id="dialBox" title="ドラッグで角度を合わせる"><canvas id="dial" width="264" height="264" role="img" aria-label="角度メーター"></canvas></div>
       <div class="grp angle"><button class="hold" data-key="up" title="角度を上げる (↑/W)" aria-label="角度を上げる"><svg class="a" viewBox="0 0 26 24"><path d="M13 3l11 17H2z"/></svg></button><b id="angleVal"></b><button class="hold" data-key="down" title="角度を下げる (↓/S)" aria-label="角度を下げる"><svg class="a" viewBox="0 0 26 24"><path d="M13 21L2 4h22z"/></svg></button></div>
-      <div id="gauge" title="タップした強さですぐ発射"><div id="gFill"></div><div id="gTicks"></div><div id="gLast"></div><div id="gHover"></div><div id="gNum">0</div></div>
+      <div id="gauge"><div id="gFill"></div><div id="gTicks"></div><div id="gLast"></div><div id="gNum">0</div></div>
       <button id="fireBtn"><span>発射<small class="fbHint">長押しで装薬</small></span></button>
       <div class="grp move"><div class="row"><button class="hold" data-key="left" title="左へ移動 (←/A)" aria-label="左へ移動"><svg class="a" viewBox="0 0 26 24"><path d="M21 2L4 12l17 10z"/></svg></button><button class="hold" data-key="right" title="右へ移動 (→/D)" aria-label="右へ移動"><svg class="a" viewBox="0 0 26 24"><path d="M5 2l17 10L5 22z"/></svg></button></div><div class="mini"><div class="bar" title="燃料"><i id="fuelFill"></i></div></div></div>
       <button id="wInfo" type="button" aria-expanded="false" title="タップで開閉"></button>
@@ -729,7 +748,7 @@ body.pick.pc:not(.hd) .console{display:flex!important}body.pick.pc:not(.hd) #pic
       <div class="grp" id="weapGrp"><div id="weapons"></div></div>
     </div>
   </div>
-  <div id="banner"><div id="bannerMain"></div><div id="bannerSub"></div></div>
+  <div id="lastSec" aria-hidden="true"></div><div id="banner"><div id="bannerMain"></div><div id="bannerSub"></div></div>
   <div id="trainPanel" class="hidden">
     <button id="trTgl" aria-expanded="false" aria-label="トレーニングのメニュー"><span>直前<b id="trL2">-</b></span><span>最大<b id="trB2">-</b></span><i>▼</i></button>
     <h4>トレーニング</h4>
@@ -757,7 +776,7 @@ body.pick.pc:not(.hd) .console{display:flex!important}body.pick.pc:not(.hd) #pic
 <div id="title" class="overlay"><canvas id="lobbyCv" aria-label="出撃メンバー"></canvas><button id="titleBgm" title="BGMのオン/オフ" aria-label="BGMのオン/オフ" onclick="sfx.init();BGM.set(!BGM.on);syncBgm();"></button>
   <div class="home">
     <div class="logo"><h1><img src="img/logo_word2.webp" alt="キャノポン！" width="900" height="442"></h1></div>
-    <div id="hero"><div class="rail"></div><div id="hin">
+    <div id="hero"><div class="rail"></div><div id="talk" aria-live="polite"></div><div id="hin">
       </div>
       <button id="skinBtn">スキン</button><button id="heroList">一覧</button><button id="pickBtn">キャラ変更</button><div id="heroDetail"></div><button class="harr" id="heroPrev" aria-label="前のキャラ"><svg class="a" viewBox="0 0 26 24"><path d="M21 2L4 12l17 10z"/></svg></button><button class="harr" id="heroNext" aria-label="次のキャラ"><svg class="a" viewBox="0 0 26 24"><path d="M5 2l17 10L5 22z"/></svg></button></div>
     <div class="console"><div id="pickInfo"></div>
@@ -935,7 +954,7 @@ const CHARS=[
    shots:[{name:'大玉',look:'bomb',r:50,dmg:28,speed:.95,size:7,desc:'大きな爆発'},
           {name:'クラスター',look:'cluster',r:28,dmg:16,cluster:5,sub:{r:22,dmg:15,look:'bomblet'},ammo:3,desc:'着弾すると5つに分裂'},
           {name:'空爆',look:'flare',r:30,dmg:20,air:6,sub:{r:34,dmg:24,look:'airbomb'},size:6,desc:'着弾点の周りに6発の爆弾が降る'}]},
-  {id:'bouncer',climb:58,icon:'🏀',name:'バウンサー',role:'跳弾',hp:95,aMin:15,aMax:75,move:1.1,desc:'跳ね返る弾で物陰の敵を狙う。',
+  {id:'bouncer',climb:58,icon:'🏀',name:'バスケット',role:'跳弾',hp:95,aMin:15,aMax:75,move:1.1,desc:'跳ね返る弾で物陰の敵を狙う。',
    shots:[{name:'バウンド弾',look:'ball',r:32,dmg:30,bounces:2,desc:'地形で2回跳ねる'},
           {name:'スーパーボール',look:'superball',r:22,dmg:24,bounces:5,elast:.82,ammo:4,desc:'よく弾んで5回跳ねる'},
           {name:'爆裂バウンド',look:'spikeball',r:40,dmg:28,bounces:3,bounceBoom:1,size:7,desc:'跳ねるたびに爆発する'}]},
@@ -947,11 +966,11 @@ const CHARS=[
    shots:[{name:'透過弾',r:32,look:'tech',dmg:30,passBuilt:1,desc:'盛り土の壁をすり抜けて飛ぶ。壁の陰から一方的に撃てる'},
           {name:'盛り土弾',look:'dirt',r:74,build:1,ammo:4,desc:'着弾点に土の壁を盛る。敵の弾は防ぎ、自分の透過弾は通り抜ける'},
           {name:'緊急修理',heal:45,desc:'体力を45回復（使うとターン終了）'}]},
-  {id:'missile',climb:48,icon:'🚀',name:'ミサイラー',role:'誘導弾',hp:90,aMin:10,aMax:75,move:1,desc:'敵の近くで曲がって追いかける誘導ミサイルを撃つ。',
+  {id:'missile',climb:48,icon:'🚀',name:'ミサイル',role:'誘導弾',hp:90,aMin:10,aMax:75,move:1,desc:'敵の近くで曲がって追いかける誘導ミサイルを撃つ。',
    shots:[{name:'誘導ミサイル',look:'missile',r:30,dmg:34,home:5.5,homeR:240,desc:'敵の近くに来ると強く追尾する1発のミサイル'},
           {name:'マイクロミサイル',look:'mini',r:18,dmg:15,count:9,spread:3,home:2.2,homeR:170,ammo:3,desc:'9発の小型ミサイル。追尾は弱いが合計の威力は大きい'},
           {name:'メガミサイル',look:'missile',r:110,dmg:58,home:3.6,homeR:620,size:13,desc:'巨大な誘導ミサイル。広い範囲で敵を追いかけて大爆発'}]},
-  {id:'grav',climb:50,icon:'🪐',name:'グラビティ',role:'重力使い',hp:95,aMin:20,aMax:75,move:.95,desc:'重力を操り、敵を引き寄せて弾道をねじ曲げる。',
+  {id:'grav',climb:50,icon:'🪐',name:'グラビトン',role:'重力使い',hp:95,aMin:20,aMax:75,move:.95,desc:'重力を操り、敵を引き寄せて弾道をねじ曲げる。',
    shots:[{name:'重力弾',look:'grav',r:30,dmg:28,gMul:.6,windMul:.4,pull:90,desc:'ふわりと飛ぶ。着弾点に周りの戦車を引き寄せる'},
           {name:'ブラックホール',look:'hole',r:22,dmg:14,well:1,ammo:3,desc:'着弾点に重力井戸を作る（2ターン）。近くを通る弾を引き込む。引き込まれた弾が同じ相手に続けて当たると、1発ごとに威力が20%ずつ下がる'},
           {name:'重力崩壊',look:'hole',r:40,dmg:7,collapse:540,size:11,desc:'半径540の戦車を一点へ引きずり込み、超重力で大爆発させる。ブラックホールに撃ち込むと「特異点崩壊」になり、半径1000の戦車をまとめて吸い寄せ、爆発も大きくなる'}]},
@@ -963,7 +982,7 @@ const CHARS=[
    shots:[{name:'火炎弾',look:'oil',r:28,dmg:24,burn:3,pool:1,desc:'油の塊が着弾して燃え上がり、小さな火の海を作る。当たった戦車は炎上（3ターンの間、自分のターン開始時に6ダメージ）'},
           {name:'ナパーム',look:'spinfire',r:30,dmg:14,napalm:150,ammo:3,desc:'着弾すると燃える油が飛び散って火の海になる（2ターン）。油は斜面を流れ、足場が崩れると落ちる。中でターンを迎えた戦車は10ダメージ＋炎上'},
           {name:'インフェルノ',look:'fire',r:70,dmg:34,inferno:1,size:11,desc:'大爆発と共に燃える油を広範囲にまき散らし、半径300の戦車を炎上させる'}]},
-  {id:'thunder',climb:50,icon:'⚡',name:'サンダー',role:'連鎖雷',hp:95,aMin:15,aMax:75,move:1.05,desc:'雷が敵から敵へ飛び移る。固まっている相手に強い。',
+  {id:'thunder',climb:50,icon:'⚡',name:'ライトニング',role:'連鎖雷',hp:95,aMin:15,aMax:75,move:1.05,desc:'雷が敵から敵へ飛び移る。固まっている相手に強い。',
    shots:[{name:'雷撃弾',look:'bolt',speed:1.3,r:26,dmg:24,chain:230,desc:'着弾すると近くの敵へ雷が2回まで飛び移る（各14ダメージ）'},
           {name:'招雷針',look:'rod',r:18,dmg:10,rod:270,ammo:3,desc:'雷を呼び寄せる針を撃ち込み、刺さった場所に2ターン残る。半径270の中でターンを迎えた敵に落雷（10ダメージ）。範囲内に雷撃弾を撃つと放電し、「雷神の裁き」を撃つと針にも落ち、範囲内の全員に連鎖する'},
           {name:'雷神の裁き',look:'bolt',r:44,dmg:30,smite:16,smiteIn:42,smiteR:260,size:11,desc:'着弾点に「裁きの輪」（半径260）が現れ、輪の中の相手には特大の雷（42ダメージ）、外の相手には弱い雷（16ダメージ）が落ちる。自分も例外ではないので、敵を多く輪に入れ、自分は外にいるのがコツ。招雷針にも落ち、その範囲内の全員に連鎖（＋16ダメージ）'}]},
@@ -5359,14 +5378,18 @@ function focusSelf(){cam.allView=false;const t=current();const h=t&&!t.isCPU?t:G
 function viewAll(){cam.fit=0;cam.wide=0;cam.mode='point';cam.px=W/2;cam.py=H/2;cam.tz=minZoom();cam.allView=true;}
 document.querySelectorAll('.hold').forEach(b=>{const k=b.dataset.key;const on=e=>{e.preventDefault();sfx.init();keys[k]=true;b.setPointerCapture&&b.setPointerCapture(e.pointerId);};const off=()=>{keys[k]=false;};b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off);});
 const fb=$('fireBtn');fb.addEventListener('pointerdown',e=>{e.preventDefault();sfx.init();startCharge();fb.setPointerCapture&&fb.setPointerCapture(e.pointerId);});fb.addEventListener('pointerup',releaseCharge);fb.addEventListener('pointercancel',releaseCharge);
-const gauge=$('gauge');gauge.addEventListener('pointerdown',e=>{sfx.init();const t=current();if(!canControl()||t.charging)return;const r=gauge.getBoundingClientRect();fire(t,clamp((r.bottom-e.clientY)/r.height*100,1,100));});
-gauge.addEventListener('pointermove',e=>{const r=gauge.getBoundingClientRect(),h=$('gHover');h.style.display='block';h.style.bottom=clamp((r.bottom-e.clientY)/r.height*100,0,100)+'%';});gauge.addEventListener('pointerleave',()=>$('gHover').style.display='none');
 let drag=null;const FP=new Map();let pinch=null;
 cvs.addEventListener('pointerdown',e=>{if(G.state==='title')return;FP.set(e.pointerId,[e.clientX,e.clientY]);if(FP.size===2){const[a,b]=[...FP.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1])||1};drag=null;e.stopImmediatePropagation();}else if(FP.size>2)e.stopImmediatePropagation();});
 cvs.addEventListener('pointermove',e=>{if(!FP.has(e.pointerId))return;const o=FP.get(e.pointerId);FP.set(e.pointerId,[e.clientX,e.clientY]);if(!pinch||FP.size!==2)return;e.stopImmediatePropagation();const[a,b]=[...FP.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1])||1,f=d/pinch.d;if(cam.mode==='follow'||cam.mode==='pair')cam.mode='free';cam.x-=(e.clientX-o[0])/2/cam.z;cam.y-=(e.clientY-o[1])/2/cam.z;pinch.d=d;zoomAt(f,(a[0]+b[0])/2,(a[1]+b[1])/2);});
 for(const k of['pointerup','pointercancel','lostpointercapture'])cvs.addEventListener(k,e=>{FP.delete(e.pointerId);if(FP.size<2)pinch=null;});
 cvs.addEventListener('pointerdown',e=>{sfx.init();if(G.state==='title')return;drag={x:e.clientX,y:e.clientY,moved:false};cvs.classList.add('drag');cvs.setPointerCapture(e.pointerId);});
 cvs.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.moved&&Math.hypot(dx,dy)<4)return;drag.moved=true;cam.mode='free';cam.x-=dx/cam.z;cam.y-=dy/cam.z;drag.x=e.clientX;drag.y=e.clientY;clampCam();});
+// the tank under a finger or the mouse; a finger gets a little more room
+function tankAt(px,py,touch){const x=cam.x+px/cam.z,y=cam.y+py/cam.z;let b=null,bd=(touch?20:6)/cam.z;for(const o of G.tanks||[]){if(!o.alive)continue;const d=hitSd(o,x,y);if(d<bd){bd=d;b=o;}}return b;}
+let tapAt=null;cvs.addEventListener('pointerdown',e=>{tapAt=FP.size>1||e.button>0?null:{x:e.clientX,y:e.clientY,t:performance.now(),far:0};});
+cvs.addEventListener('pointermove',e=>{if(tapAt)tapAt.far=Math.max(tapAt.far,Math.hypot(e.clientX-tapAt.x,e.clientY-tapAt.y));else if(e.pointerType==='mouse'&&!drag&&G.state!=='title')cvs.style.cursor=tankAt(e.clientX,e.clientY)?'pointer':'';});
+cvs.addEventListener('pointerup',e=>{const q=tapAt;tapAt=null;if(!q||q.far>10||performance.now()-q.t>450||G.state==='title'||G.state==='flying'||G.paused)return;const c=current();if(c&&c.charging)return;const o=tankAt(q.x,q.y,e.pointerType!=='mouse');if(o)toggleLock(o);});
+cvs.addEventListener('pointercancel',()=>{tapAt=null;});
 cvs.addEventListener('pointerup',()=>{drag=null;cvs.classList.remove('drag');});
 cvs.addEventListener('wheel',e=>{e.preventDefault();if(G.state==='title')return;zoomAt(e.deltaY<0?1.12:1/1.12,e.clientX,e.clientY);},{passive:false});
 mm.addEventListener('pointerdown',e=>{cam.wide=0;const r=mm.getBoundingClientRect();cam.mode='point';cam.px=(e.clientX-r.left)/r.width*W;cam.py=(e.clientY-r.top)/r.height*H;});
@@ -5855,7 +5878,7 @@ function drawWind(){const c=wsCx,w=G.wind,a=clamp(Math.abs(w)/16,0,1),d=w>=0?1:-
 function placeWind(){const el=$('windPl'),a=$('cards').getBoundingClientRect(),l=[...$('cards').children].reduce((m,e)=>Math.max(m,e.getBoundingClientRect().right),0),r=Math.min($('topCenter').getBoundingClientRect().left,$('camBtns').getBoundingClientRect().left),w=el.offsetWidth;if(!w)return;const ok=r-l>w+24;el.style.left=(ok?(Math.abs(innerWidth/2-(l+r)/2)<(r-l-w)/2-10?innerWidth/2:(l+r)/2):innerWidth<720?Math.min(innerWidth/2,innerWidth-136-w/2):innerWidth/2)+'px';el.style.top=(ok?8:Math.max(...[...$('cards').children].map(e=>e.getBoundingClientRect().bottom),40)+10)+'px';}
 function updateHUDFrame(){const t=current();if(!t)return;$('panel').classList.toggle('off',!canControl());const pw=t.charging?t.chargePower:0;$('gFill').style.height=pw+'%';$('gNum').textContent=Math.round(t.charging?pw:(t.lastPower??0));$('fireBtn').classList.toggle('dn',t.charging);
   drawEye(t);const gl=$('gLast');if(t.lastPower!=null){gl.style.display='block';gl.style.bottom=t.lastPower+'%';}else gl.style.display='none';$('fuelFill').style.width=t.fuel+'%';
-  const tm=$('timer'),mine=G.state==='aim'&&!t.isCPU&&isLocal(t);tm.textContent=mine?'':G.state==='aim'?(t.isCPU?'思考中…':'相手の番'):G.state==='flying'?'発射！':G.state==='waiting'?'同期中…':'';drawDial(t);drawWindGauge();updateWeapons();}
+  const tm=$('timer'),mine=G.state==='aim'&&!t.isCPU&&isLocal(t);{const sc=G.training?-1:Math.max(0,Math.ceil(G.timer)),phone=document.body.classList.contains('compact'),low=mine&&sc>=0&&sc<=5;tm.className=mine?low?'me warn':'me':'';document.body.classList.toggle('rest',!mine);if(low&&sc>0&&phone&&G.lastSec!==G.turnCount*100+sc){G.lastSec=G.turnCount*100+sc;const e=$('lastSec');e.textContent=sc;e.className='';void e.offsetWidth;e.className='t';}}tm.textContent=mine?(document.body.classList.contains('compact')&&!G.training?'残り'+Math.max(0,Math.ceil(G.timer)):''):G.state==='aim'?(t.isCPU?'思考中…':'相手の番'):G.state==='flying'?'発射！':G.state==='waiting'?'同期中…':'';drawDial(t);drawWindGauge();updateWeapons();}
 // little portraits on the plates at the top
 function platePortrait(cv,ci,col){const c=cv.getContext('2d'),w=cv.width,h=cv.height;c.setTransform(1,0,0,1,0,0);c.fillStyle='#22302b';c.fillRect(0,0,w,h);c.globalAlpha=.42;c.fillStyle=col;c.fillRect(0,0,w,h);c.globalAlpha=1;c.save();c.translate(w*.46,h*.9);c.scale(h/54,h/54);drawTankShape(c,ci,col,1,0,34,{blinkPh:0});c.restore();}
 function sunburst(c,w,h,bg,ray){c.fillStyle=bg;c.fillRect(0,0,w,h);c.fillStyle=ray;const cx=w/2,cy=h*.58,R=w+h;for(let i=0;i<14;i++){const a=i/14*6.283,b=a+.224;c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+Math.cos(a)*R,cy+Math.sin(a)*R);c.lineTo(cx+Math.cos(b)*R,cy+Math.sin(b)*R);c.fill();}}
@@ -5883,7 +5906,26 @@ function heroGo(k){const L=heroList(),n=L.length;HR.to=k;const ci=L[((k%n)+n)%n]
 function stepHero(d){sfx.init();sfx.P('clunk',{v:.7});heroGo(Math.round(HR.to)+d);}
 // big screens: the three shells are laid out under the cards, nothing to turn over
 // while picking, the console shows what the front card can fire
-let piSig=null;function pickInfo(ci){const el=$('pickInfo'),ch=CHARS[ci],sg=ci+SKIN.mine+(ch?cardURL(ci,0).length:'');if(!el||piSig===sg)return;piSig=sg;
+// ===================== small talk: while picking, the front card says something that has nothing to do with battle =====================
+const TALK={guard:["朝はパン派。ジャムは塗りすぎるほう。", "傘を貸したまま、もう3年たつ。", "休みの日は、だいたい洗車。", "目覚ましは3つかける。1つ目で起きる。", "カレーは2日目のほうが好き。", "観葉植物に名前をつけている。", "レシートは全部とってある。", "じゃんけんは、ついグーを出す。", "集合時間の15分前には着いてしまう。", "貯金箱を割る日を決められない。", "ラジオ体操のカードは皆勤賞だった。", "弁当の卵焼きは最後に食べる。", "店員さんにすすめられると断れない。", "布団を干した日は、早く寝る。", "エコバッグを忘れて、またエコバッグが増えた。", "好きな音は、炊飯器の炊けた音。", "地図は回さずに読める。たぶん。", "くじ引きで当たるのは、いつもティッシュ。", "玄関の靴は、みんなの分もそろえる。", "日記は3日続いた。3回くらい。"],
+turtle:["コンビニまで片道40分。", "急いでるよ。これでも。", "寝る前は甲羅の中でストレッチ。", "春の新番組、いま見終わったところ。", "エスカレーターが、ちょっとこわい。", "お茶は、冷める前に飲みきれない。", "長生きの秘訣？ 二度寝かな。", "年賀状は10月から書きはじめる。", "早口言葉は、ゆっくり言うと全部言える。", "甲羅の中、わりと散らかってる。", "既読はつけた。返事は来週。", "カップ麺は3分だと、かたい気がする。", "ひなたぼっこの予定で埋まっている。", "うさぎとは、いまは仲がいい。", "去年植えた種に、やっと水をやった。", "あくびをすると、10分くらいかかる。", "待ち合わせは「だいたい夏ごろ」。", "裏返ると、しばらく空を見る。", "かくれんぼは得意。見つかっても気づかない。", "のんびりしてるね、と言われて3日考えた。"],
+mole:["写真はいつも薄目。まぶしくて。", "自宅は地下3階。眺めはない。", "ミミズと目が合うと会釈する。", "サングラスは12個持っている。", "土の味で、だいたいの住所がわかる。", "となりの家に、まちがって出たことがある。", "引っ越しは、掘るだけ。", "日焼け止めは一年中。", "砂場に誘われると断れない。", "どろんこは汚れに入らない。", "温泉を掘り当てかけたことがある。", "高い所は苦手。1階でも少しこわい。", "落とし物を拾いすぎて、店が開ける。", "ただいまと言う場所が毎日ちがう。", "地下鉄には親近感がある。", "じゃがいも掘りの季節は引っぱりだこ。", "宅配の人が、玄関を見つけてくれない。", "空って、思ったより上にあるよね。", "もぐらたたきは、見ないようにしている。", "シャベルは枕元に置いて寝る。"],
+sniper:["視力はいいのに、探し物は苦手。", "集合写真では、いつも一番うしろ。", "遠くの店の値札が読めるのが自慢。", "近くのものは、だいたい踏む。", "月のうさぎと、目が合った気がする。", "となり町の信号が青になった。", "老眼かもしれない。まだ言ってない。", "映画館は、一番うしろの真ん中。", "針の穴に糸は、一回で通す。", "UFOキャッチャーは、出禁になりかけた。", "まばたきの回数を数えて寝る。", "かくれんぼの鬼は、頼まれなくなった。", "背中がかゆい。それだけは届かない。", "手をふってる人がいる。3キロ先に。", "望遠鏡をもらった。使い道がない。", "金魚すくいだけは、なぜか下手。", "静かにしていたら、置いて帰られた。", "目薬は、必ずおでこに落ちる。", "スコープのふた、またなくした。", "長い名前の飲み物は、噛まずに言える。"],
+bomber:["ポップコーンは音を楽しむ派。", "静かな図書館が、ちょっとこわい。", "くしゃみが大きいと、よく言われる。", "風船を持つと、みんなが離れる。", "ゆで卵をレンジに入れて怒られた。", "内緒話が、いちばん苦手。", "びっくり箱を、自分で開けて驚いた。", "炭酸は、よく振ってしまう。", "声がでかいのは生まれつき。", "寝返りで、となりの家が起きる。", "静電気が、本気でこわい。", "カラオケは、マイクがいらない。", "誕生日ケーキは、ろうそくの前で緊張する。", "丸いものを見ると、つい抱えてしまう。", "床が抜けたのは、一度だけ。", "ひそひそ声で、となりの部屋から返事が来た。", "花粉の季節は、近所にあいさつに行く。", "おもちがふくらむのを、じっと見る。", "赤い線と青い線の話はしたくない。", "昼寝のいびきで、自分が起きる。"],
+bouncer:["じっとしてると、そわそわする。", "天井に頭をぶつけるのは慣れた。", "バネの調子で、明日の天気がわかる。", "階段は使わない。3回で着く。", "寝ているときも、少しはねている。", "靴下は片方だけでいい。", "映画館では、席から浮いてしまう。", "トランポリンは、仕事みたいで休まらない。", "自販機の上に、10円があった。", "スープは運ばせないほうがいい。", "新しいバネに替えた。だれも気づかない。", "縄跳びは、縄がないほうが楽。", "エレベーターで降りそこねた。跳んでて。", "床がかたい家は、住みやすい。", "しゃっくりが止まらないと、大変なことになる。", "身長は、はかるたびに変わる。", "お辞儀をすると、戻ってくる勢いがすごい。", "「落ち着いて」と、1日に5回は言われる。", "雨の日は、水たまりが楽しみ。", "油をさしてもらう時間が、至福。"],
+wind:["帽子は3つ飛ばして、あきらめた。", "洗濯物がすぐ乾くのが自慢。", "予定は決めない。風しだい。", "髪型は、毎朝ちがう。", "新聞を読めたためしがない。", "凧あげの人に、よく握手を求められる。", "部屋の換気は、いるだけで終わる。", "ソフトクリームは、横から食べる。", "傘は、開いた瞬間にお別れ。", "手紙は、投げれば届くと思っている。", "たんぽぽの前では息を止める。", "扇風機に話しかけたことがある。", "こいのぼりとは、毎年5月に会う。", "風邪は引かない。風なので。", "カーテンと、わりと気が合う。", "思いつきで来たから、財布がない。", "紙吹雪の片づけは、いつも僕のせい。", "線香花火だけは、近づかないようにしている。", "風鈴に、いつも先にあいさつされる。", "行き先？ 着いてから考える。"],
+eng:["組み立てた棚、ネジが1本余った。", "説明書は最後に読む。", "差し入れは、甘いものがうれしい。", "「5分で直る」は、だいたい2時間。", "軍手は、なぜか左だけ減る。", "叩いたら直った。理由は聞かないで。", "なくした10ミリの工具、7本目。", "図面の裏に、買い物メモを書いた。", "自分の家の雨漏りだけ、後回し。", "ガムテープは、だいたいのことを解決する。", "新しい工具は、使う前にしばらく眺める。", "はかったのに、入らない。", "コーヒーにネジが入っていた。飲んだ。", "メジャーは、勢いよく戻すのが好き。", "休日の過ごし方？ ホームセンター。", "壊れてないものも、一回開けてみる。", "ラーメンは、固めで頼む。壁も固め。", "余った木材で、余った木材入れを作った。", "「あとで片づける」の山が3つある。", "祭りの屋台は、骨組みから見る。"],
+missile:["8人きょうだいの末っ子。", "待ち合わせには必ず着く。曲がって。", "道に迷ったことはない。遠回りはする。", "おやつの取り分は、いつも8等分。", "急に止まれないので、早めに言って。", "兄が7人いる。全員おなじ顔。", "好きなカーナビの声がある。", "お風呂の順番が、全然まわってこない。", "追いかけっこは、やめどきがわからない。", "列に並ぶのは得意。", "お年玉の合計は、考えないことにした。", "「ちょっとそこまで」が遠い。", "ブランコは、行ったきり。", "家族写真は、横に長い。", "寝言まで、ほぼ同時。", "Uターンが、いちばんの見せ場。", "犬の散歩は、犬より先に帰ってくる。", "名前を呼ばれると、8人とも振り向く。", "席替えでも、まとまって動く。", "気になるお店は、もう3周した。"],
+grav:["部屋の物が、全部こっちに寄ってくる。", "体重の話はしないでほしい。", "まばたき？ 忘れてた。", "リモコンは、探したことがない。", "足あとをつけるのが、ひそかな夢。", "月とは、たまに文通している。", "磁石とまちがえられて、冷蔵庫に貼られた。", "落ちたパンは、必ずバターが下。知ってる。", "輪が1本からまった。だれか、ほどいて。", "くるくる回るものを見ると、落ち着く。", "カラスに人気がある。光るので。", "目が合ったら、そらすのは君が先。", "お皿は落とさない。浮くから。", "占い師ではない。よく並ばれるけど。", "星座は、本人たちから聞いた。", "床そうじの楽しさだけ、わからない。", "宇宙の果ては、わりと近所の感じ。", "時計が遅れるのは、たぶん私のせい。", "枕は、上でも下でもいい。", "ドーナツを見ると、親戚かと思う。"],
+frost:["夏はずっと冷蔵庫の前。", "アイスは溶ける前に食べきる主義。", "お風呂はぬるめ。いや、水。", "鍋パーティーは、窓の外から参加。", "かき氷で、頭が痛くなったことがない。", "ホットコーヒーが、来る前に冷めた。", "こたつに誘われて、三日なやんだ。", "雪だるまに、進路の相談をされた。", "手袋は、相手のためにつけている。", "滑るギャグだけは、許してほしい。", "冷凍庫の奥に、別荘がある。", "春が来ると、少しさみしい。", "うちわをもらうと、照れる。", "ペンギンの知り合いが多い。", "保冷剤を捨てられない。家族なので。", "くしゃみをすると、ひょうが出る。", "おでんの季節は、旅に出る。", "冷え性の人には、握手をことわられる。", "廊下は、滑って移動するもの。", "「冷たい人だね」は、ほめ言葉。"],
+pyro:["じつは猫舌。", "焼き芋を任せると、すごく張り切る。", "冬だけ、やたら友達が増える。", "目玉焼きは、いつも片面だけ黒い。", "雪合戦に呼ばれたことがない。", "キャンプの係は、聞かれる前に決まる。", "アイスを、無事に食べたことがない。", "辛いものは苦手。ほんとうに。", "マシュマロは、こげる寸前がいちばん。", "消防署の人と、顔なじみ。", "冬の洗濯物は、任せてほしい。", "怒ってない。顔が赤いだけ。", "お風呂をわかすのが早い。", "干物を見ると、ついあぶりたくなる。", "ろうそくの前では、鼻息に気をつける。", "サウナは、こっちが熱がられる。", "くしゃみのあと、カーテンを確認する。", "紙の本は、人から借りないと決めている。", "夏の電車では、となりが空く。", "夜ふかしすると、部屋が明るい。"],
+thunder:["毛布がいつも、くっついてくる。", "スマホの充電には困ったことがない。", "ドアノブには謝ってから触る。", "おへそは、とらない。よく聞かれる。", "セーターを着ると、ぬげなくなる。", "髪の毛が落ち着いた日がない。", "電気代の話になると、感謝される。", "プールの日は、見学。", "猫をなでると、二人ともびっくりする。", "足が6本あるので、靴屋に喜ばれる。", "ゴロゴロしてるだけで、窓を閉められる。", "光ってから音がするまで、数える派。", "停電の日だけ、急に人気者。", "電子レンジを使うと、ちょっと眠い。", "下敷きで遊ばれるのは慣れた。", "ビリッときたら、ごめん。先に言っとく。", "雨を呼ぶと言われる。半分当たり。", "ひらめくのは早い。忘れるのも早い。", "木の下で雨やどりは、しないでね。", "電球の気持ちが、少しわかる。"],
+hanabi:["夏が終わると、しばらく無口。", "「たまや」と聞くと振り向いてしまう。", "飲み会の幹事をよく頼まれる。", "浴衣は12着ある。", "天気予報は、一日に30回見る。", "りんごあめは、最後まで食べきれない。", "口笛を吹くと、犬より先に人が見上げる。", "冬の夜空を見ると、もったいないと思う。", "場所取りは、前の日の朝から。", "線香花火で、毎年泣く。", "おみくじは、大吉が出るまで引く。", "盆踊りは、二番から覚えている。", "金魚が、もう15匹いる。", "くす玉の中身が、ずっと気になる。", "耳は少し遠い。仕事がら。", "しめっぽい話は、体にわるい。", "打ち上げと聞くと、二つの意味で張り切る。", "屋台の焼きそばは、なぜか家で作れない。", "祭りの次の日は、だれとも話さない。", "手持ちの花火は、子どもに全部あげた。"]};
+let tkCi=null,tkN={},tkT=null;
+function talk(ci,next){const el=$('talk');if(!el)return;const on=document.body.classList.contains('pick')&&!document.body.classList.contains('hd');if(!on){el.className='';tkCi=null;clearInterval(tkT);tkT=null;return;}if(ci===tkCi&&!next)return;tkCi=ci;const c=CHARS[ci],L=c?TALK[c.id]:['だれが来るかな。'],k=c?c.id:'?';
+  let q=tkN[k];if(!q||!q.length){const was=el.textContent;q=tkN[k]=L.slice();for(let i=q.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[q[i],q[j]]=[q[j],q[i]];}if(q.length>1&&q[q.length-1]===was)q.unshift(q.pop());} // every line once before any comes back
+  el.textContent=q.pop();el.className='';void el.offsetWidth;el.className='on';clearInterval(tkT);tkT=setInterval(()=>talk(tkCi,1),6500);}
+let piSig=null;function pickInfo(ci){talk(ci);const el=$('pickInfo'),ch=CHARS[ci],sg=ci+SKIN.mine+(ch?cardURL(ci,0).length:'');if(!el||piSig===sg)return;piSig=sg;
   const num=s=>{const m=[],d=s.pod?s.sub.dmg+'×'+s.pod:s.dmg?s.dmg+(s.count>1?'×'+s.count:''):'';if(d)m.push('威力 '+d);if(s.r&&s.dmg)m.push('爆風 '+s.r);return m.length?`<i>${m.join('　')}</i>`:'';};
   el.innerHTML=ch?`<div class="ph"><b>${esc(ch.name)}</b><span>${esc(ch.sd||ch.desc)}</span></div><p class="pskl"><i>特性</i><b>${esc(ch.ps[0])}</b><span>${esc(ch.ps[1])}</span></p><ul>${ch.shots.map((s,k)=>`<li><img alt="" src="${cardURL(ci,k)}"><div><b>${esc(s.name)}${k===2?'<em>SS</em>':s.ammo?`<em>${s.ammo}発</em>`:''}${num(s)}</b><small>${esc(s.sd||s.desc||'')}</small></div></li>`).join('')}</ul>${ch.sc?`<p class="pk"><i>連携</i>${esc(ch.sc)}</p>`:''}`:'<div class="ph"><b>ランダム</b><span>だれが来るかは、出撃してからのお楽しみ。</span></div>';}
 let hdSig=null;function heroDetail(ci){pickInfo(ci);if(hdSig===ci||!document.body.classList.contains('hd'))return;hdSig=ci;const ch=CHARS[ci];$('heroDetail').innerHTML=ch?`<p>${esc(ch.sd||ch.desc)}${ch.sc?`<i>${esc(ch.sc)}</i>`:''}</p><div class="pskl"><i>特性</i><b>${esc(ch.ps[0])}</b><span>${esc(ch.ps[1])}</span></div><ul>${ch.shots.map((s,k)=>`<li><img alt="" src="${cardURL(ci,k)}"><div><b>${esc(s.name)}${k===2?'<em>SS</em>':s.ammo?`<em>${s.ammo}発</em>`:''}</b><small>${esc(s.sd||s.desc||'')}</small></div></li>`).join('')}</ul>`:'<p>だれが来るかは、出撃してからのお楽しみ。</p>';$('heroDetail').insertAdjacentHTML('beforeend','<button id="hdList">全キャラ一覧</button>');$('hdList').onclick=()=>$('heroList').onclick();}
