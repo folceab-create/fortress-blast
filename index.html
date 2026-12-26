@@ -665,6 +665,13 @@ body.pc .home .logo{height:auto;padding:8px 0 0;margin:0}body.pc .home .logo img
 @media (max-height:480px){#trPick{gap:5px}.tph b{font-size:16px;line-height:22px}.tph button{min-height:30px}}
 @media (prefers-reduced-motion:reduce){.tpc,#cardZoom,#trPick{animation:none}}
 @media (max-width:719px) and (max-height:760px){.czc{padding:8px 9px}.czc h3{font-size:19px;line-height:23px}.czc .ro{font-size:11px;line-height:15px}.czc .ds{font-size:12px;line-height:16px;margin:2px 2px 5px}.czc ul{padding:6px;gap:6px}.czc li{grid-template-columns:44px minmax(0,1fr);gap:7px}.czc img{width:44px;height:42px;border-width:2px}.czc b{font-size:13px;line-height:17px}.czc small{font-size:12.5px;line-height:17px}.czc .czk{margin-top:5px;font-size:11px;line-height:15px}.czc>button{min-height:34px;margin-top:6px;font-size:13px}}
+
+.czc.lore{width:min(360px,100%);text-align:center}.czc.lore canvas{display:block;width:min(150px,30vh);height:auto;margin:0 auto 4px;border:3px solid var(--ink);border-radius:8px}.czc.lore .ro{font-size:14px;line-height:20px;color:#3f3012;margin-bottom:8px}
+.czc.lore .lp{padding:11px 13px;border:3px solid var(--ink);border-radius:9px;background:var(--cream);text-align:left}.czc.lore .lp p{font-size:14.5px;line-height:24px;font-weight:700;color:#2a2115}
+.czc.lore dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 10px;margin:10px 0 0;padding-top:10px;border-top:2px dashed #cbb988;font-size:13.5px;line-height:20px;font-weight:800;color:#2a2115}.czc.lore dt{align-self:start;padding:0 8px;border-radius:4px;background:#2b3431;color:#ffe3a0;font-size:12px}.czc.lore dd{margin:0}
+.czc.lore>button{width:100%;margin:10px 0 0}
+@media (min-width:600px) and (max-height:480px){.czc.lore{width:min(620px,100%);display:grid;grid-template-columns:150px minmax(0,1fr);column-gap:14px;align-content:start}.czc.lore canvas{width:150px;grid-row:1}.czc.lore h3{grid-column:1}.czc.lore .ro{grid-column:1;font-size:13px;line-height:18px}.czc.lore .lp{grid-column:2;grid-row:1/5}.czc.lore .lp p{line-height:22px}.czc.lore>button{position:static;width:100%;min-height:34px;grid-column:1}}
+.czc.lore .ro{text-wrap:balance}
 .card.lock.lock.lock{z-index:2;background:linear-gradient(160deg,#ff8a70,#f02a12 42%,#a10a06);border-color:#fff;box-shadow:0 0 0 3px #ff2a12,0 0 16px 5px rgba(255,50,20,.85),0 4px 8px #0007;transform:scale(1.07);margin-top:14px;animation:lkp .9s ease-in-out infinite}
 @keyframes lkp{50%{box-shadow:0 0 0 4px #ff5a3c,0 0 24px 9px rgba(255,60,30,.95),0 4px 8px #0007}}
 .card.lock.lock.lock::after{content:'';position:absolute;right:-9px;top:-11px;width:25px;height:25px;z-index:3;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28' fill='none'%3E%3Ccircle cx='14' cy='14' r='12' fill='%23e8200c' stroke='%2314110c' stroke-width='2.4'/%3E%3Ccircle cx='14' cy='14' r='6' stroke='%23fff' stroke-width='2.4'/%3E%3Cpath d='M14 3.500v6M14 18.500v6M3.500 14h6M18.500 14h6' stroke='%23fff' stroke-width='2.4'/%3E%3C/svg%3E") center/contain no-repeat}
@@ -1242,7 +1249,7 @@ function coinsFall(){const L=G.coins||[];if(!L.length)return;L.forEach((q,k)=>{i
 function coinRest(t,wa,pw,sh){const L=[0,1,2].map(k=>launch(t.x,t.y,wa+(k-1)*sh.spread,pw,sh)),e=env(),out=[];coinToss(t,wa,pw,sh,L);for(const q of L){let ok=1;for(let u=0;u<q.stopT-1e-6;u+=DT){stepBall(q,e,DT);if(outOfWorld(q)||solidNear(q.x,q.y,3)){ok=0;break;}}if(ok&&q.x>14&&q.x<W-14)out.push({x:Math.round(q.x),y:Math.round(q.y)});}return out;}
 // CPU: the best shot that really passes through one of the coins now hanging in G.coins
 function* coinAim(t,e,quick){const tilt=tiltFor(t,t.x,t.y),en=G.tanks.filter(o=>foe(t,o));let best=null,n=0;
-  for(const wi of quick||!canUse(t,2)?[0]:[0,2]){const sh=shotOf(t,wi);for(const q of G.coins){if(q.hit)continue;const f=q.x>=t.x?1:-1,d0=Math.atan2(t.y-PIV-q.y,Math.abs(q.x-t.x))/RAD;
+  for(const wi of quick||!canUse(t,2)?[0]:[0,2]){const sh=shotOf(t,wi);for(const q of G.coins){if(q.hit)continue;const f=q.x>=t.x?1:-1,pv=sh.pv||[0,0],d0=Math.atan2(t.y-PIV-pv[1]-q.y,Math.max(1,Math.abs(q.x-t.x)-pv[0]))/RAD;
     for(const pw of sh.rail?[100]:quick?[100,70]:[100,90,80,68,56,44]){let hit=0;for(let k=sh.rail?-1.2:-.6;k<(sh.rail?1.3:15);k+=quick?.7:.3){const wa=f>0?d0+k:180-d0-k,rel=f>0?wa+tilt/RAD:180-wa-tilt/RAD;if(rel<t.ch.aMin||rel>t.ch.aMax)continue;if(++n%10===0)yield;
       const r=simulateShot(t,t.x,t.y,worldAngleOf(rel,f,tilt),pw,e,sh);if(!G.coinN||!r){if(hit)break;continue;}hit=1;const s=scoreImpact(t,t.x,t.y,r,sh,wi,en);if(!best||s>best.s)best={s,rel,f,pw,wi,coin:1};}}}}
   return best;}
@@ -1893,7 +1900,7 @@ function stepBall(p,e,dt){if(p.st){p.x+=p.vx*dt;p.y+=p.vy*dt;return;}
         p.vx*=1-2.6*ck*Math.max(0,1-held)*dt;if(p.vy>-480&&held<1)p.vy-=560*ck*(1-hi)*dt;
         const sg=p.fling||(p.fling=Math.sign(Math.sin(p.y*.011+f.ph*3))||1);p.vx+=sg*2300*ck*(1+held*2.2)*dt;}}} /* tornado: pull in and lift */
   p.x+=p.vx*dt;p.y+=p.vy*dt;}
-function launch(sx,sy,a,pw,shot){if(shot.dash){const lim=shot.slam?300+pw*8:150+pw*3.7;return Object.assign(launch(sx,sy,a,(230+pw*4.4)*(shot.slam?1.45:1)/VMAX*100,Object.assign({},shot,{dash:0})),{lim,run:0});}if(shot.off)a+=(Math.cos(a*RAD)>=0?1:-1)*shot.off;const r=a*RAD,c=Math.cos(r),s=Math.sin(r),v=shot.rail?VMAX*2.6:pw/100*VMAX*(shot.speed||1);return{x:sx+c*MZ,y:sy-PIV-s*MZ,vx:c*v,vy:-s*v,gm:(shot.gMul||1)*(shot.flat?1-.6*clamp((pw-30)/70,0,1):1),wm:shot.windMul===undefined?1:shot.windMul,st:shot.straight?1:0,hm:shot.home||0,hr:shot.homeR||0,ht:0,cru:shot.cruise||0,dv:shot.dive?1:0,dy0:sy,...(shot.wob?wobInit(shot.wob,sx,a,pw):null),...(shot.wobF?{wq:shot.wobF}:null)};}
+function launch(sx,sy,a,pw,shot){if(shot.dash){const lim=shot.slam?300+pw*8:150+pw*3.7;return Object.assign(launch(sx,sy,a,(230+pw*4.4)*(shot.slam?1.45:1)/VMAX*100,Object.assign({},shot,{dash:0})),{lim,run:0});}if(shot.off)a+=(Math.cos(a*RAD)>=0?1:-1)*shot.off;const r=a*RAD,c=Math.cos(r),s=Math.sin(r),v=shot.rail?VMAX*2.6:pw/100*VMAX*(shot.speed||1);const pv=shot.pv||[0,0];return{x:sx+c*MZ+(c>=0?1:-1)*pv[0],y:sy-PIV-pv[1]-s*MZ,vx:c*v,vy:-s*v,gm:(shot.gMul||1)*(shot.flat?1-.6*clamp((pw-30)/70,0,1):1),wm:shot.windMul===undefined?1:shot.windMul,st:shot.straight?1:0,hm:shot.home||0,hr:shot.homeR||0,ht:0,cru:shot.cruise||0,dv:shot.dive?1:0,dy0:sy,...(shot.wob?wobInit(shot.wob,sx,a,pw):null),...(shot.wobF?{wq:shot.wobF}:null)};}
 // unstable shells: phase comes from launch values (identical on every client) but changes with the slightest change in power or angle
 function wobInit(w,sx,a,pw){const h=k=>{const v=Math.sin(a*12.9898+pw*78.233+sx*.0731+k*37.719)*43758.5453;return v-Math.floor(v);};return{wb:w,wp:h(1)*Math.PI*2,wp2:h(2)*Math.PI*2,wt:0,wo:0};}
 function outOfWorld(p){return p.x<-300||p.x>W+300||p.y>H+80||p.y<-4000;}
@@ -3344,7 +3351,7 @@ function startMatch(picks){setTimeout(()=>{G.forceType=null;},0);
   setupMatch((Math.random()*2**31)|0,type,pl,s.diff,null);
   G.current=Math.floor(Math.random()*pl.length)-1;
 }
-{const C=id=>CHARS.find(c=>c.id===id),H={turtle:102,eng:90,pyro:84,grav:112,sniper:100,bomber:106,guard:114,frost:102,thunder:102};for(const k in H)C(k).hp=H[k];
+{const C=id=>CHARS.find(c=>c.id===id),SN=C('sniper');SN.shots[0].pv=SN.shots[2].pv=[-9,27];SN.aMin=-12;const H={turtle:102,eng:90,pyro:84,grav:112,sniper:100,bomber:106,guard:114,frost:102,thunder:102};for(const k in H)C(k).hp=H[k];
  C('guard').shots[0].dmg=35;Object.assign(C('grav').shots[0],{dmg:35});Object.assign(C('grav').shots[1],{dmg:20,direct:14});
  C('frost').shots[1].dmg=5;C('frost').shots[0].dmg=32;C('frost').shots[2].dmg=46;Object.assign(C('bouncer').shots[1],{dmg:17,direct:5});C('bouncer').shots[2].dmg=56;C('thunder').shots[1].dmg=14;C('missile').shots[0].ek=5.2;C('missile').shots[1].ek=4.7;}
 for(const c of CHARS){const g=c.id==='grav';if(g){c.aMin=-90;c.aMax=90;c.round=1;}c.aLo=g?-25:c.aMin;c.aHi=g?80:c.aMax;c.mLo=g?15:c.aMin;c.mHi=g?70:c.aMax;}
@@ -5229,8 +5236,12 @@ function updateOffs(){const box=$('offs');if(!box)return;
         for(let k=0;k<cols;k++){const c=q.slice(k*per,k*per+per).sort((a,b)=>a.y-b.y||a.t.i-b.t.i);for(let i=1;i<c.length;i++)c[i].sy=Math.max(c[i].sy,c[i-1].sy+70);
           const e=c.length-1;c[e].sy=Math.min(c[e].sy,B0);for(let i=e-1;i>=0;i--)c[i].sy=Math.min(c[i].sy,c[i+1].sy-70);}}
       else for(let i=1;i<q.length;i++)q[i].sx=Math.max(q[i].sx,q[i-1].sx+60);}}
+  {const BX=[];for(const t of G.tanks){if(!t.alive)continue;const z=cam.z,f=t.facing<0?-1:1,ln=t.ch.id==='sniper'?150:75,x=(t.x-cam.x)*z,y=(t.y-cam.y)*z,b=[x-(f<0?ln:58)*z,y-Math.max(112*z,62),x+(f>0?ln:58)*z,y+12*z];if(b[2]>0&&b[0]<SW&&b[3]>0&&b[1]<SH)BX.push([t,b]);}
+    const P=[],bad=(q,x,y)=>{let n=0;for(const[t,b]of BX)if(t!==q.t&&x+31>b[0]&&x-31<b[2]&&y+31>b[1]&&y-48<b[3])n+=t===me||t===lockOf(me)?3:2;for(const o of P)if(Math.abs(o.sx-x)<56&&Math.abs(o.sy-y)<69)n+=2.5;return n;};
+    for(const q of L){if(q.side){const o=OFS.m.get(q.t),pv=o&&o.on&&o.sy!==undefined?o.sy:null,C=[q.sy];for(const[t,b]of BX)if(q.sx+31>b[0]&&q.sx-31<b[2])C.push(b[1]-32,b[3]+49);for(const u of P)if(Math.abs(u.sx-q.sx)<56)C.push(u.sy-70,u.sy+70);
+        const X=q.side<0?33:SW-33,al=[q.sx,X,X-q.side*62,X-q.side*124];let bs=1e9,bx=q.sx,by=q.sy;for(const xx of al)for(const[t,b]of BX)if(xx+31>b[0]&&xx-31<b[2])C.push(b[1]-32,b[3]+49);for(const u of P)C.push(u.sy);for(const xx of al)for(const y0 of C){const y=clamp(y0,q.t0,q.b0),s=bad(q,xx,y)*1e4+Math.abs(y-q.sy)+Math.abs(xx-X)*4+(pv===null?0:.5*Math.abs(y-pv));if(s<bs-.01){bs=s;by=y;bx=xx;}}q.sy=by;q.sx=bx;}P.push(q);}}
   const seen=new Set();
-  for(const q of L){const o=offMark(q.t);seen.add(o);const d=Math.max(1,Math.round(Math.hypot(q.t.x-me.x,q.t.y-me.y)/PXM));if(d!==o.d){o.d=d;o.tx.textContent=d+'m';}
+  for(const q of L){const o=offMark(q.t);o.sy=q.sy;seen.add(o);const d=Math.max(1,Math.round(Math.hypot(q.t.x-me.x,q.t.y-me.y)/PXM));if(d!==o.d){o.d=d;o.tx.textContent=d+'m';}
     o.el.style.transform=`translate(${q.sx.toFixed(1)}px,${q.sy.toFixed(1)}px)`;const a=q.side?Math.atan2(clamp(q.y-q.sy,-400,400),q.side*Math.max(40,Math.abs(q.x-q.sx))):Math.atan2(q.y-q.sy,q.x-q.sx);o.sv.style.transform=`rotate(${a.toFixed(3)}rad)`;}
   for(const o of OFS.m.values()){const v=seen.has(o);if(o.on!==v){o.on=v;o.el.classList.toggle('on',v);}}}
 function framePair(a,b){cam.mode='pair';cam.pa=a;cam.pb=b;cam.obj=null;}
@@ -5892,7 +5903,7 @@ function setHero(i){if(i<0&&!(NET.mode==='online'&&NET.r)){slotsArr()[0]=-1;NET.
 const HR={pos:0,to:0,v:0,drag:null,raf:0,els:new Map(),gap:212};
 const heroList=()=>[...CHARS.keys(),-1];
 function heroCardEl(ci){let el=HR.els.get(ci);if(el)return el;const ch=CHARS[ci],bar=(l,v)=>`<div><span>${l}</span><i><b style="width:${Math.round(clamp(v,.06,1)*100)}%"></b></i></div>`;el=document.createElement('div');el.className='hc';el.dataset.ci=ci;
-  el.innerHTML=`<div class="hf"><div class="fa"><canvas width="412" height="384"></canvas><div class="heroPl">${ch?`<h3 class="${ch.name.length>7?'l':''}">${esc(ch.name)}</h3><p>${esc(ch.role)}・${angT(ch)}</p>${bar('体力',(ch.hp-60)/65)}${bar('移動',(ch.move-.3)/1.5)}${bar('登坂',(ch.climb-28)/46)}`:'<h3>ランダム</h3><p style="margin-top:14px">だれが来るかは<br>出撃してからのお楽しみ</p>'}</div>${ch?'<span class="tip">タップで弾を見る</span>':''}</div><div class="bk"></div></div>`;
+  el.innerHTML=`<div class="hf"><div class="fa"><canvas width="412" height="384"></canvas><div class="heroPl">${ch?`<h3 class="${ch.name.length>7?'l':''}">${esc(ch.name)}</h3><p>${esc(ch.role)}・${angT(ch)}</p>${bar('体力',(ch.hp-60)/65)}${bar('移動',(ch.move-.3)/1.5)}${bar('登坂',(ch.climb-28)/46)}`:'<h3>ランダム</h3><p style="margin-top:14px">だれが来るかは<br>出撃してからのお楽しみ</p>'}</div>${ch?'<span class="tip">タップで裏返す</span>':''}</div><div class="bk"></div></div>`;
   $('hin').appendChild(el);HR.els.set(ci,el);heroPaint(el.querySelector('canvas'),ci,ownCol(ci));return el;}
 function heroBack(el,ci){const ch=CHARS[ci],b=el.querySelector('.bk');if(!ch||b.innerHTML)return;b.innerHTML=`<h3>${esc(ch.name)}</h3><p class="ds">${esc(ch.desc)}</p><ul>${ch.shots.map((s,k)=>`<li><img alt="" src="${cardURL(ci,k)}"><span><b>${esc(s.name)}${k===2?'<em>SS</em>':''}</b><small>${esc(s.desc||'')}</small></span></li>`).join('')}</ul>`;}
 function heroLay(){const L=heroList(),n=L.length,hk=parseFloat(getComputedStyle($('hin')).getPropertyValue('--hk'))||1,vis=innerWidth/2/hk+170;const live=new Set();
@@ -6035,6 +6046,22 @@ $('trWind').onclick=()=>{sfx.init();sfx.tick();const ks=wxFor('training');if(Mat
 $('trWalls').onclick=()=>{sfx.init();sfx.tick();trainWalls();};
 $('trReset').onclick=()=>{sfx.init();sfx.tick();for(const t of G.tanks.slice(1)){if(!t.alive){t.alive=true;G.deathOrder=G.deathOrder.filter(o=>o!==t);}t.hp=t.maxHp;t.respawnT=null;}placeTrainingBots(false);updateCards();};
 $('trTerrain').onclick=()=>{sfx.init();sfx.tick();const keep=G.tanks.map(t=>({ci:t.ci}));const me=G.tanks[0],dd=me.dmgDealt,kk=me.kills;G.terrain=new Terrain((Math.random()*2**31)|0,'training');G.mmVer=-1;placeTrainingBots(true);trainWalls();for(const t of G.tanks){t.hp=t.maxHp;t.alive=true;t.respawnT=null;}G.deathOrder=[];me.dmgDealt=dd;me.kills=kk;G.fields=[];updateCards();};
+// ---- the back of a character's card: who they are, away from the battle ----
+const LORE={
+guard:['町いちばんの頼まれごと係','もとは町の門番。見張りのついでに荷物運びや犬の散歩まで引き受けていたら、いつのまにか「困ったらあの赤い戦車」と言われるようになった。砲撃大会に出たのも、断りきれなかったから。','町の正門','きれいに並んだ靴','断ること'],
+turtle:['生きている最古参','第1回大会から休まず出ている、ただひとりの選手。優勝したことがあるらしいが、本人は「あったかもしれない」としか言わない。背中の大砲は、三代前の町長からの借り物。まだ返していない。','南の島の砂浜','日なたと、ぬるいお茶','締め切り'],
+mole:['地面の下の地図屋','地下の道を書きとめて売るのが本業。地上の地図はまったく読めないので、試合には毎回ちがう場所から出てくる。会場の穴を埋める費用は、賞金から引かれている。','地下3階','しめった土','昼の12時'],
+sniper:['五つ先の町が見える目','灯台の見張り番だったころ、沖の船の名前を読みあげるのが得意だった。いまの銃は、その灯台の望遠鏡を外して作ったもの。灯台の人は、まだ気づいていない。','岬の灯台','晴れた日の朝','足もとの段差'],
+bomber:['町の時計がわり','毎日12時に空砲を鳴らす係を、10年つとめた。音が大きすぎて、となり町まで昼休みになった。いまは大会で思いきり鳴らせるのがうれしい。火薬の量は、だいたい勘。','丘の上の砲台','大きな返事','図書館'],
+bouncer:['じっとしていられない元用具係','体育館の用具係だったが、片づけるそばから遊んでしまい、クビになった。壊れたゴールと余ったバネで自分の体を直したら、前よりよく跳ぶ。シュートの成功率は、本人いわく9割。','体育館の倉庫','よくはずむ床','「静かに待っていて」'],
+wind:['行き先を決めない配達員','風に乗って手紙を届けていたが、向かい風の日は全部もとの家に戻してしまうので有名だった。大会には道に迷って着いた。景色がよかったので、そのまま出ている。','たぶん、谷の上のほう','追い風','約束の時間'],
+eng:['直しすぎる修理屋','町の車も橋も風呂釜も直してきた。ただし、頼まれていない機能をひとつ足すくせがある。相棒のジープには、押すと何が起きるか忘れたボタンが、いま6つ。','川ぞいの修理工場','つなぎ目がぴったり合う音','「前のままでいい」'],
+missile:['追いかけるのをやめない末っ子','8人きょうだいの末っ子で、小さいころは兄たちのうしろを追いかけて育った。そのせいか、動くものを見ると最後までついていってしまう。曲がるのだけは、兄弟でいちばんうまい。','ロケット工場の寮','鬼ごっこ','急な曲がり角の看板'],
+grav:['空から落ちてきた目','ある晩、畑に落ちていた。何者なのかは本人も知らない。近くの物が寄ってくるので、農家の人は収穫がとても楽になったという。いまも秋だけは、その畑に帰る。','空の、わりと近いところ','くるくる回るもの','置き手紙（全部くっつく）'],
+frost:['夏に弱い、氷の運び屋','山の氷を町まで運ぶのが家の仕事。溶ける前に着くよう急いでいたら、すべるのがうまくなった。帽子は、ある冬に人ちがいで手紙をどっさりもらってから、ずっとかぶっている。','雪山のふもと','よく冷えた朝','こたつ'],
+pyro:['冬の人気者','銭湯の釜たき三代目。湯かげんには自信があるが、本人は熱い湯に入れない。夏に暇だからと大会に出たところ、観客席まで暑くなり、うちわがよく売れた。','煙突のある銭湯','焼きいも','熱いお茶'],
+thunder:['雲から落ちた発電係','雲の上で電気を起こしていたが、居眠りをして落ちてきた。帰り道はわかっている。ただ、町の電球を光らせると喜ばれるので、もう少しいることにした。足は6本とも、しびれやすい。','入道雲の3階','拍手','金属のドアノブ'],
+hanabi:['夏を待っている花火職人','百年つづく花火屋の、いちばん新しい職人。毎年ひとつ、だれも見たことのない花火を作ると決めている。大会に出るのは、横から見た形を確かめるため。相手には言っていない。','川ぞいの花火工房','見あげている人の顔','雨の予報']};
 // what the cards say: one glance per weapon. The full text stays in the match panel (s.desc)
 const SHORT={
 guard:['癖のない万能型。迷ったらこれ。','まっすぐ頼れる砲弾。装甲の壊れた敵に強い','3発同時。当てるほど敵の装甲を壊す','超巨大爆発。左右へ6連鎖する','3連拡散 → 通常弾'],
@@ -6054,13 +6081,16 @@ hanabi:['空から星を降らせる。','1.5秒後に開き、14個の星が降
 {const r=CHARS.find(c=>c.id==='sniper').shots[0];r.flat=1;r.desc=r.desc.replace('パワーが高いほど威力が上がる','パワーが高いほど威力が上がり、重力の影響も減ってまっすぐ飛ぶ（最大6割減）');}
 for(const c of CHARS){const q=SHORT[c.id];if(q){c.sd=q[0];c.shots.forEach((s,k)=>s.sd=q[k+1]);c.sc=q[4];}}
 
-// ===================== a card turned over fills the screen, so nothing on its back is cut short =====================
-function cardZoom(ci,from){const ch=CHARS[ci];if(!ch||$('cardZoom'))return;const z=document.createElement('div');z.id='cardZoom';z.setAttribute('role','dialog');z.setAttribute('aria-label',ch.name);
-  z.innerHTML=`<div class="czc"><h3>${esc(ch.name)}</h3><p class="ro">${esc(ch.role)}・${angT(ch)}・体力${ch.hp}</p><p class="ds">${esc(ch.sd||ch.desc)}</p><p class="pskl"><i>特性</i><b>${esc(ch.ps[0])}</b><span>${esc(ch.ps[1])}</span></p><ul>${ch.shots.map((s,k)=>`<li><img alt="" src="${cardURL(ci,k)}"><div><b>${esc(s.name)}${k===2?'<em>SS</em>':s.ammo?`<em>${s.ammo}発</em>`:''}</b><small>${esc(s.sd||s.desc||'')}</small></div></li>`).join('')}</ul>${ch.sc?`<p class="czk"><i>連携</i>${esc(ch.sc)}</p>`:''}<button type="button">閉じる</button></div>`;
-  document.body.appendChild(z);const c=z.firstChild,r=from&&from.getBoundingClientRect(),q=c.getBoundingClientRect();
-  if(r&&r.width)c.animate([{transform:`translate(${r.left+r.width/2-q.left-q.width/2}px,${r.top+r.height/2-q.top-q.height/2}px) scale(${Math.min(1,r.width/q.width)}) perspective(900px) rotateY(-90deg)`,opacity:.6},{transform:'none',opacity:1}],{duration:300,easing:'cubic-bezier(.25,1.25,.5,1)'});
-  let sy=0,mv=0;c.addEventListener('scroll',()=>mv=1,{passive:true});z.addEventListener('pointerdown',()=>{mv=0;});
-  const shut=e=>{if(e&&e.type==='click'&&mv)return;removeEventListener('keydown',key,true);sfx.P('clunk',{v:.7,rate:.95});z.remove();},key=e=>{if(e.key==='Tab')return;e.stopPropagation();e.preventDefault();if(['Escape','Enter',' '].includes(e.key))shut();};
+// ===================== the card turns over: who the character is, on a back large enough to read =====================
+function cardZoom(ci,from){const ch=CHARS[ci],lo=ch&&LORE[ch.id];if(!lo||$('cardZoom'))return;const z=document.createElement('div');z.id='cardZoom';z.setAttribute('role','dialog');z.setAttribute('aria-label',ch.name);
+  z.innerHTML=`<div class="czc lore"><canvas width="206" height="192"></canvas><h3>${esc(ch.name)}</h3><p class="ro">${esc(lo[0])}</p><div class="lp"><p>${esc(lo[1])}</p><dl><dt>出身</dt><dd>${esc(lo[2])}</dd><dt>好き</dt><dd>${esc(lo[3])}</dd><dt>苦手</dt><dd>${esc(lo[4])}</dd></dl></div><button type="button">閉じる</button></div>`;
+  document.body.appendChild(z);const c=z.firstChild;heroPaint(c.firstChild,ci,ownCol(ci));const hf=from&&from.querySelector('.hf'),r=from&&from.getBoundingClientRect(),q=c.getBoundingClientRect(),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const at=()=>`translate(${r.left+r.width/2-q.left-q.width/2}px,${r.top+r.height/2-q.top-q.height/2}px) scale(${Math.min(1,r.width/q.width)})`;let fa=null;
+  if(r&&r.width&&hf&&!still){fa=hf.animate([{transform:'rotateY(0)'},{transform:'rotateY(90deg)'}],{duration:140,easing:'ease-in',fill:'forwards'});
+    c.animate([{transform:at()+' perspective(900px) rotateY(-90deg)'},{transform:'none'}],{duration:340,delay:140,easing:'cubic-bezier(.25,1.25,.5,1)',fill:'backwards'});}
+  let mv=0,out=0;c.addEventListener('scroll',()=>mv=1,{passive:true});z.addEventListener('pointerdown',()=>{mv=0;});
+  const shut=e=>{if(out||e&&e.type==='click'&&mv)return;out=1;removeEventListener('keydown',key,true);sfx.P('clunk',{v:.7,rate:.95});if(!fa){z.remove();return;}z.style.pointerEvents='none';z.animate([{backgroundColor:'rgba(8,12,14,.74)'},{backgroundColor:'rgba(8,12,14,0)'}],{duration:170,fill:'forwards'});
+    c.animate([{transform:'none'},{transform:at()+' perspective(900px) rotateY(-90deg)'}],{duration:170,easing:'ease-in',fill:'forwards'}).onfinish=()=>{z.remove();fa.cancel();hf.animate([{transform:'rotateY(90deg)'},{transform:'rotateY(0)'}],{duration:180,easing:'cubic-bezier(.3,1.3,.5,1)'});};},key=e=>{if(e.key==='Tab')return;e.stopPropagation();e.preventDefault();if(['Escape','Enter',' '].includes(e.key))shut();};
   z.addEventListener('click',shut);addEventListener('keydown',key,true);z.querySelector('button').focus({preventScroll:true});}
 // ===================== training: the cards are dealt over the range and the tank changes where it stands =====================
 function trPick(){if($('trPick'))return;trOpen(false);const me=G.tanks[0],z=document.createElement('div');z.id='trPick';z.setAttribute('role','dialog');z.setAttribute('aria-label','キャラ変更');
