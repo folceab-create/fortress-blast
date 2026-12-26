@@ -1633,7 +1633,8 @@ class Terrain{
     this.ctx=this.canvas.getContext('2d');
     const rng=mulberry32(seed);
     ({cove:this.genCove,peak:this.genPeak,moon:this.genMoon,forest:this.genForest,canyon:this.genCanyon,islands:this.genIslands,volcano:this.genVolcano,fortress:this.genFortress,factory:this.genFactory,downtown:this.genDowntown,candy:this.genCandy,training:this.genTraining}[type]||this.genFortress).call(this,rng);
-    this.liquidY0=this.liquidY;this.cloud=new Uint8Array(W*H);for(let i=0;i<W*H;i++)if(this.mat[i]===9)this.cloud[i]=1;this.paint();this.mat=null;if(this.decor)this.drawDecor();if(this.trees)for(const q of this.trees)paintTree(this.ctx,q);
+    if(['canyon','volcano','fortress','factory','downtown','candy','cove','peak'].includes(type))this.link({canyon:{fill:60},volcano:{s:.7,fill:280},candy:{s:.7,fill:110},peak:{s:.7,fill:170},cove:{s:.7,fill:130,span:300},downtown:{fill:26,th:11},fortress:{fill:26,th:13},factory:{fill:20,th:11}}[type]);
+    this.liquidY0=this.liquidY;this.cloud=new Uint8Array(W*H);for(let i=0;i<W*H;i++)if(this.mat[i]===9)this.cloud[i]=1;this.paint();this.mat=null;if(this.decor)this.drawDecor();if(this.trees)for(const q of this.trees)paintTree(this.ctx,q);if(this.tuns)this.drawTunnels();this.drawSpans();
   }
   fillColumn(x,y0,y1,m){x=Math.round(x);if(x<0||x>=W)return;y0=Math.max(0,Math.round(y0));y1=Math.min(H-1,Math.round(y1));for(let y=y0;y<=y1;y++){const i=y*W+x;this.solid[i]=1;this.mat[i]=m;}}
   fillRect(x0,y0,x1,y1,m){for(let x=Math.max(0,Math.round(x0));x<Math.min(W,Math.round(x1));x++)this.fillColumn(x,y0,y1,m);}
@@ -1651,6 +1652,31 @@ class Terrain{
     this.decoRect(x0+wall,top+15,x1-wall,foot,deco);
     return floors;
   }
+  // One road over the top of the whole stage: the highest line that is never steeper than any character can climb and never below the ground.
+  // Where it leaves the ground a slender bridge is laid; small dips are simply filled up.
+  link(o={}){const s=o.s||.62,fill=o.fill??70,N=W,S=new Float32Array(N),O=new Float32Array(N),P=new Float32Array(N),lq=this.liquidY-26,brg=this.brg||(this.brg=new Uint8Array(N)),r=22;
+    for(let x=0;x<N;x++){const y=this.surfaceY(x);S[x]=y<0?H:y;}
+    // slim things standing on the ground (posts, chimneys) are no part of the road
+    const E=new Float32Array(N);for(let x=0;x<N;x++){let m=0;for(let d=-r;d<=r;d++)m=Math.max(m,S[clamp(x+d,0,N-1)]);E[x]=m;}for(let x=0;x<N;x++){let m=1e9;for(let d=-r;d<=r;d++)m=Math.min(m,E[clamp(x+d,0,N-1)]);O[x]=m-S[x]>9?m:S[x];}
+    for(let x=0;x<N;x++)P[x]=Math.min(O[x],lq);for(let x=1;x<N;x++)P[x]=Math.min(P[x],P[x-1]+s);for(let x=N-2;x>=0;x--)P[x]=Math.min(P[x],P[x+1]+s);
+    // taut spans instead of deep V shapes
+    for(let a=0;a<N;){if(P[a]>=O[a]-.5){a++;continue;}let b=a,dp=0;while(b<N&&P[b]<O[b]-.5){dp=Math.max(dp,O[b]-P[b]);b++;}const i=a-1,j=b,L=j-i;
+      if(i<0||j>=N){const e=i<0?0:N-1,k=i<0?j:i;if(L<=300&&O[e]-P[e]>30)for(let x=a;x<b;x++)P[x]=Math.min(O[x],P[k]);} // a short way to the rim: straight on
+      else if(L<=(o.span||820)){const k=(P[j]-P[i])/L,sag=Math.min(L*.035,Math.max(0,(s-Math.abs(k))*L/4));for(let x=a;x<b;x++){const u=(x-i)/L;P[x]=Math.min(O[x],P[i]+k*(x-i)+sag*4*u*(1-u));}}
+      dp=0;for(let x=a;x<b;x++)dp=Math.max(dp,O[x]-P[x]);const wet=dp>fill;
+      for(let x=a;x<b;x++){const y0=Math.round(P[x]),g=Math.round(O[x]),y1=wet?Math.min(g,y0+(o.th||12)):g,m=wet?20:this.matAt(x,g);for(let y=Math.max(0,y0);y<y1&&y<H;y++){const q=y*N+x;if(!this.solid[q]||wet){this.solid[q]=1;this.mat[q]=m;}}if(wet&&g-y0>16)brg[x]=1;}
+      if(wet)(this.spans||(this.spans=[])).push([a,b]);a=b;}
+    // whatever slim thing still stands in the way becomes scenery
+    for(let x=0;x<N;x++)if(O[x]-S[x]>9||S[x]<P[x]-9)for(let y=Math.max(0,Math.round(S[x]));y<Math.round(P[x]);y++){const q=y*N+x;if(this.solid[q]){this.solid[q]=0;if(this.mat[q]<5)this.mat[q]=this.type==='downtown'||this.type==='fortress'?0:7;}}
+    for(let x=0;x<N;x++){const y0=Math.round(P[x]);let ok=0;for(let y=y0-1;y<=y0+2;y++)if(y>=0&&y<H&&this.solid[y*N+x])ok=1;if(!ok)for(let y=Math.max(0,y0);y<Math.min(H,y0+(o.th||12));y++){const q=y*N+x;if(!this.solid[q]){this.solid[q]=1;this.mat[q]=20;}}else for(let y=Math.max(0,y0);y<=y0+2&&!this.solid[y*N+x];y++){this.mat[y*N+x]=this.matAt(x,y);this.solid[y*N+x]=1;}}
+    this.road=P;}
+  matAt(x,y){for(let k=0;k<30&&y+k<H;k++){const q=(y+k)*W+x;if(this.solid[q])return this.mat[q];}return 1;}
+  // rails and hangers of the bridges, slid in behind everything
+  drawSpans(){if(!this.spans)return;const c=this.ctx,t=this.type,P=this.road,wood={canyon:1,forest:1,cove:1}[t];c.save();c.globalCompositeOperation='destination-over';
+    for(const[a,b]of this.spans){if(b-a<30)continue;const n=Math.max(2,Math.round((b-a)/46)),X=k=>a+4+(b-a-8)*k/n,Y=x=>P[clamp(Math.round(x),0,W-1)],h=wood?20:t==='candy'?18:15;
+      c.lineCap='round';c.strokeStyle=wood?'#5b3d22':t==='candy'?'#c8637c':t==='peak'?'#9fc4dc':t==='fortress'?'#4b4640':t==='volcano'?'#2c2424':'#4a535f';c.lineWidth=wood?4.5:3.4;for(let k=0;k<=n;k++){const x=X(k);c.beginPath();c.moveTo(x,Y(x)+3);c.lineTo(x,Y(x)-h);c.stroke();}
+      c.strokeStyle=wood?'#c9a56c':t==='candy'?'#ffe0ea':t==='downtown'||t==='factory'?'#e0b03a':t==='peak'?'#e4f4ff':'#7d8794';c.lineWidth=2.6;c.beginPath();for(let k=0;k<n;k++){const x0=X(k),x1=X(k+1),y0=Y(x0)-h+2,y1=Y(x1)-h+2;if(!k)c.moveTo(x0,y0);c.quadraticCurveTo((x0+x1)/2,(y0+y1)/2+(wood||t==='candy'?7:0),x1,y1);}c.stroke();}
+    c.restore();}
   genCanyon(rng){ // flat-topped mesas and buttes over a terraced valley floor, cut by river gorges
     const n=makeNoise(rng),n2=makeNoise(rng),fl=new Float32Array(W),h=new Float32Array(W);
     for(let x=0;x<W;x++){const f=H-300+(fbm(n,x/260,3)-.5)*90,v=f/40,fr=v-Math.floor(v),sm=clamp((fr-.3)/.4,0,1);fl[x]=lerp(f,(Math.floor(v)+sm*sm*(3-2*sm))*40,.28);h[x]=fl[x];} // soft terraces you can still drive over
@@ -1683,10 +1709,10 @@ class Terrain{
     const n=makeNoise(rng),base=new Float32Array(W);
     for(let x=0;x<W;x++){base[x]=H-190+(fbm(n,x/300,3)-.5)*80;this.fillColumn(x,base[x],H-1,1);}
     const footAt=(x0,x1)=>{let m=-1e9;for(let x=Math.max(0,x0|0);x<Math.min(W,x1);x+=3)m=Math.max(m,base[x]);return m;};
-    const blds=[];let x=50+rng()*50;
+    const blds=[];let x=50+rng()*50,PH=null;
     while(x<W-110){const k=rng();let w,h,gap;
       if(k<.3){w=170+rng()*40;h=320+rng()*200;gap=110;}else if(k<.66){w=230+rng()*80;h=210+rng()*160;gap=96;}else{w=320+rng()*120;h=130+rng()*80;gap=100;}
-      if(x+w>W-30)break;const foot=footAt(x,x+w),top=foot-h;
+      if(PH!==null)h=clamp(h,PH-130,PH+130);PH=h;if(x+w>W-30)break;const foot=footAt(x,x+w),top=foot-h;
       for(let xx=Math.round(x);xx<x+w;xx++)this.fillColumn(xx,base[xx|0]-2,foot+6,1); // level the ground under it
       const floors=this.hollow(x,x+w,top,foot,16,gap,2,6,true);
       for(const fy of[...floors,top])for(const sx of[x+8,x+w-8])this.clearEllipse(sx,fy+gap*.5,3.5,10); // arrow slits
@@ -1713,16 +1739,16 @@ class Terrain{
     const street=H-130,canals=[{c:W*(.24+rng()*.14),w:90+rng()*50},{c:W*(.62+rng()*.14),w:90+rng()*50}];
     const inCanal=(a,b)=>canals.some(k=>a<k.c+k.w/2+12&&b>k.c-k.w/2-12);
     for(let x=0;x<W;x++)if(!inCanal(x,x+1))this.fillColumn(x,street,H-1,4);
-    const blds=[];let x=20+rng()*30,last=-1;
+    const blds=[];let x=20+rng()*30,last=-1,PH=null;
     const roof=(x0,x1,top,f)=>{if(rng()<.55)this.fillRect(f<0?x0+4:x1-34,top-24,f<0?x0+34:x1-4,top,4);}; // plant room at one end, the rest of the roof stays clear
-    while(x<W-150){let kind=rng()<.4?0:rng()<.6?1:2;if(kind===last&&kind)kind=0;let w=kind===1?330+rng()*90:kind===2?320+rng()*80:180+rng()*90;const h=230+rng()*430;
+    while(x<W-150){let kind=rng()<.4?0:rng()<.6?1:2;if(kind===last&&kind)kind=0;let w=kind===1?330+rng()*90:kind===2?320+rng()*80:180+rng()*90;const h=PH===null?300+rng()*240:clamp(230+rng()*430,PH-120,PH+120);PH=h;
       if(inCanal(x,x+w)){const k=canals.find(k=>x<k.c+k.w/2+12&&x+w>k.c-k.w/2-12),room=k.c-k.w/2-14-x;if(room>=170){kind=0;w=Math.min(270,room);}else{x=k.c+k.w/2+16;continue;}}
       if(x+w>W-16){w=W-18-x;kind=0;if(w<150)break;}
       last=kind;const top=street-h,sg=rng()<.5?-1:1;
       if(kind===1){const lw=w*(.36+rng()*.05),f1=this.hollow(x,x+lw,top,street,12,64,4,5,false);this.hollow(x+w-lw,x+w,top,street,12,64,4,5,false); // twin towers joined by a sky deck
         this.fillRect(x+lw-4,top,x+w-lw+4,top+18,4);const lo=f1.filter(y=>y>top+110&&y<street-90);if(lo.length){const by=lo[Math.floor(rng()*lo.length)];this.fillRect(x+lw-4,by,x+w-lw+4,by+14,4);}
         roof(x,x+w,top,sg);blds.push({x0:x,x1:x+w,top,floors:f1});}
-      else if(kind===2){const pt=street-Math.min(h,170+rng()*150),uw=w*.44,ux=sg<0?x:x+w-uw,ut=pt-90-rng()*190,f1=this.hollow(x,x+w,pt,street,12,64,4,5,false);this.hollow(ux,ux+uw,ut,pt+4,12,64,4,5,false); // wide podium with a tower on one side
+      else if(kind===2){const pt=street-Math.min(h,170+rng()*150),uw=w*.44,ux=sg<0?x:x+w-uw,ut=pt-64-rng()*70,f1=this.hollow(x,x+w,pt,street,12,64,4,5,false);this.hollow(ux,ux+uw,ut,pt+4,12,64,4,5,false); // wide podium with a tower on one side
         this.clearRect(sg<0?ux+uw-13:ux,pt-50,sg<0?ux+uw+4:ux+13,pt);blds.push({x0:x,x1:x+w,top:pt,floors:f1});}
       else{const f1=this.hollow(x,x+w,top,street,12,64,4,5,false);roof(x,x+w,top,sg);blds.push({x0:x,x1:x+w,top,floors:f1});}
       x+=w+30+rng()*56;}
@@ -1737,6 +1763,7 @@ class Terrain{
     this.decor=[];for(let x=90+rng()*80;x<W-60;x+=170+rng()*190){const y=h[x|0];if(y>H-150)continue;this.decor.push({k:rng()<.5?'pop':'cane',x,y:y+4,s:.8+rng()*.6,c:Math.floor(rng()*4),flip:rng()<.5?1:-1});}
     this.liquid='choco';this.liquidY=H-110;
   }
+  drawTunnels(){const c=this.ctx;c.save();for(const P of this.tuns){const a=P[0],b=P[P.length-1],m=(a[0]+b[0])/2;c.beginPath();c.moveTo(a[0],a[1]+1);for(const p of P)c.lineTo(p[0],p[1]+1);c.lineTo(b[0],b[1]-46);c.quadraticCurveTo(b[0]-4,b[1]-64,b[0]-22,b[1]-64);c.lineTo(a[0]+22,a[1]-64);c.quadraticCurveTo(a[0]+4,a[1]-64,a[0],a[1]-46);c.closePath();const g=c.createLinearGradient(a[0],0,b[0],0);g.addColorStop(0,'#4a3019');g.addColorStop(.25,'#20130b');g.addColorStop(.75,'#20130b');g.addColorStop(1,'#4a3019');c.globalCompositeOperation='source-atop';c.fillStyle=g;c.fill();c.strokeStyle='#8a5c30';c.lineWidth=5;c.stroke();}c.restore();}
   drawDecor(){const dv=document.createElement('canvas');dv.width=W;dv.height=H;const c=dv.getContext('2d');c.save(); // drawn on its own sheet, then slid in behind the ground
     const PC=[['#ff5d8f','#fff0f6'],['#5db8ff','#f0f8ff'],['#ffc93c','#fff8e0'],['#7ad97a','#f0fff0']];
     for(const d of this.decor){c.save();c.translate(d.x,d.y);c.scale(d.s*d.flip,d.s);
@@ -1758,10 +1785,10 @@ class Terrain{
     const nb=2+Math.floor(rng()*2),bays=[];for(let i=0;i<nb;i++){const c=(i+1)*W/(nb+1)+(rng()-.5)*180,w=150+rng()*100;bays.push({c,w});
       for(let x=Math.max(0,(c-w)|0);x<Math.min(W,c+w);x++){const t=Math.abs(x-c)/w;h[x]=Math.max(h[x],lerp(H-50,h[x],t*t*t));}}
     for(let x=0;x<W;x++){if(x<380)h[x]-=(1-x/380)*280;if(x>W-380)h[x]-=((x-(W-380))/380)*280;h[x]+=(fbm(n2,x/60,2)-.5)*12;this.fillColumn(x,h[x],H-1,1);}
-    for(let k=0;k<3;k++){const c=260+rng()*(W-520);if(bays.some(b=>Math.abs(b.c-c)<b.w+60))continue;const w=88+rng()*34,ht=180+rng()*130,base=h[c|0];this.fillRect(c-w,base-ht,c+w,base+10,1);this.fillEllipse(c,base-ht+13,w*1.25,17,1);this.fillRect(c-w*1.12,base-ht,c+w*1.12,base-ht+12,1);if(rng()<.7)this.clearEllipse(c,base-ht*.36,w*.62,ht*.16);}
+    for(let k=0;k<3;k++){const c=260+rng()*(W-520);if(bays.some(b=>Math.abs(b.c-c)<b.w+60))continue;const w=88+rng()*34,ht=100+rng()*80,base=h[c|0];this.fillRect(c-w,base-ht,c+w,base+10,1);this.fillEllipse(c,base-ht+13,w*1.25,17,1);this.fillRect(c-w*1.12,base-ht,c+w*1.12,base-ht+12,1);if(rng()<.7)this.clearEllipse(c,base-ht*.36,w*.62,ht*.16);}
     {const b=bays[0],cx=b.c,deck=this.liquidY-34,r=Math.min(170,b.w*.95);this.fillEllipse(cx,deck,r,96,10);this.clearEllipse(cx,deck,r-16,80);this.clearRect(cx-r-6,deck-100,cx+r+6,deck-3);
-      this.fillRect(cx-r+8,deck-4,cx+r*.35,deck+6,10);this.fillRect(cx-r*.2-7,deck-300,cx-r*.2+7,deck,10);this.fillRect(cx-r*.2-46,deck-262,cx-r*.2+46,deck-252,10);this.fillRect(cx-r*.2-90,deck-196,cx-r*.2+90,deck-190,10);
-      this.fillRect(cx+r*.55-5,deck-150,cx+r*.55+5,deck+20,10);}
+      this.fillRect(cx-r+8,deck-4,cx+r*.35,deck+6,10);this.decoRect(cx-r*.2-7,deck-300,cx-r*.2+7,deck-5,10);this.decoRect(cx-r*.2-46,deck-262,cx-r*.2+46,deck-252,10);this.decoRect(cx-r*.2-90,deck-196,cx-r*.2+90,deck-190,10);
+      this.decoRect(cx+r*.55-5,deck-150,cx+r*.55+5,deck+20,10);}
     for(const b of bays.slice(1)){const y=this.liquidY-28,x0=b.c-b.w*.75,x1=b.c+b.w*.2;this.fillRect(x0,y,x1,y+8,10);for(let x=x0+10;x<x1;x+=56)this.fillRect(x-4,y,x+4,H-1,10);}
   }
   genPeak(rng){ // broad snow mountains: wide summits, walkable slopes, open caves, one long ice bridge; no perches too small to move on
@@ -1781,19 +1808,20 @@ class Terrain{
     for(let x=0;x<W;x++)h[x]=H-300+(fbm(n,x/360,4)-.5)*160;
     for(let k=0;k<8;k++){const c=rng()*W,Rr=95+rng()*150,dp=Rr*.31;for(let x=Math.max(0,(c-Rr*1.35)|0);x<Math.min(W,c+Rr*1.35);x++){const d=Math.abs(x-c)/Rr;const e=d<1?Math.max(0,(d-.6)/.4):1-(d-1)/.35;if(d<1)h[x]+=dp*(1-d*d);h[x]-=15*e*e*(3-2*e);}}
     for(let x=0;x<W;x++){h[x]+=(fbm(n2,x/60,2)-.5)*10;const e=h[x]-(H-270);if(e>0)h[x]=H-270+120*(1-Math.exp(-e/120));this.fillColumn(x,h[x],H-1,1);}
-    const dome=(cx,r,th)=>{const base=this.surfaceY(cx);if(base<0)return;for(let x=Math.floor(cx-r);x<=cx+r;x++){const t=(x-cx)/r,hh=r*.8*Math.sqrt(Math.max(0,1-t*t)),ti=(x-cx)/(r-th),hh2=Math.abs(ti)<1?(r-th)*.8*Math.sqrt(1-ti*ti):0;this.fillColumn(x,base-hh,base-hh2,14);this.fillColumn(x,base,base+30,1);}this.clearRect(cx+r-th-4,base-46,cx+r+4,base-2);};
+    this.link({s:.7,fill:300});const dome=(cx,r,th)=>{const base=this.surfaceY(cx);if(base<0)return;for(let x=Math.floor(cx-r);x<=cx+r;x++){const t=(x-cx)/r,hh=r*.8*Math.sqrt(Math.max(0,1-t*t)),ti=(x-cx)/(r-th),hh2=Math.abs(ti)<1?(r-th)*.8*Math.sqrt(1-ti*ti):0;this.fillColumn(x,base-hh,base-hh2,14);this.fillColumn(x,base,base+30,1);}for(const e of[1,-1])for(let x=Math.round(cx+e*(r-th-14));e>0?x<=cx+r+6:x>=cx-r-6;x+=e){const g=Math.round(this.road[clamp(x,0,W-1)]);for(let y=g-50;y<g;y++)if(x>=0&&x<W&&y>=0)this.solid[y*W+x]=0;}for(let x=Math.max(0,Math.floor(cx-r-20));x<Math.min(W,cx+r+20);x++){this.brg[x]=1;const g=Math.round(this.road[x]);for(let y=g-50;y<g;y++)if(y>=0&&Math.abs(x-cx)<r-th-4)this.solid[y*W+x]=0;}};
     for(let k=0;k<2;k++){const cx=W*(.12+k*.76)+(rng()-.5)*120;dome(cx,95+rng()*30,11);}
-    {const ax=W*.5+(rng()-.5)*300,b=this.surfaceY(ax);if(b>0){this.fillRect(ax-5,b-230,ax+5,b,14);this.fillEllipse(ax+14,b-232,34,9,14);this.fillRect(ax-40,b-140,ax+40,b-132,14);}}
+    {const ax=W*.5+(rng()-.5)*300,b=this.surfaceY(ax);if(b>0){this.decoRect(ax-5,b-230,ax+5,b,14);this.fillEllipse(ax+14,b-232,34,9,14);this.fillRect(ax-40,b-140,ax+40,b-132,14);}}
   }
   genForest(rng){ // rolling hills under giant trees whose canopies are footholds; the trees can fall (gimmick)
     const n=makeNoise(rng),n2=makeNoise(rng),h=new Float32Array(W);this.liquid='water';this.liquidY=H-95;
     for(let x=0;x<W;x++)h[x]=H-270+(fbm(n,x/400,3)-.5)*150;
     const pond=W*(.35+rng()*.3),pw=100+rng()*60;for(let x=Math.max(0,(pond-pw)|0);x<Math.min(W,pond+pw);x++){const t=Math.abs(x-pond)/pw;h[x]=Math.max(h[x],lerp(H-40,h[x],t*t*t));}
     for(let x=0;x<W;x++){h[x]+=(fbm(n2,x/60,2)-.5)*11;this.fillColumn(x,h[x],H-1,1);}
-    this.trees=[];this.tree=new Uint8Array(W*H);const nt=4;for(let i=0;i<nt;i++){let x=(i+.5)*W/nt+(rng()-.5)*140;if(Math.abs(x-pond)<pw+90)x+=pw+140;x=Math.round(clamp(x,250,W-250));const base=Math.round(Math.max(this.surfaceY(x-30),this.surfaceY(x),this.surfaceY(x+30))),w=Math.round(68+rng()*18),ht=400+rng()*110,cw=Math.round(172+rng()*36);
+    this.link({s:.7,fill:60});const GR=Float32Array.from({length:W},(_,x)=>this.surfaceY(x));this.trees=[];this.tuns=[];this.tree=new Uint8Array(W*H);const nt=4;for(let i=0;i<nt;i++){let x=(i+.5)*W/nt+(rng()-.5)*140;if(Math.abs(x-pond)<pw+90)x+=pw+140;x=Math.round(clamp(x,250,W-250));const base=Math.round(Math.max(this.surfaceY(x-30),this.surfaceY(x),this.surfaceY(x+30))),w=Math.round(68+rng()*18),ht=400+rng()*110,cw=Math.round(172+rng()*36);
       const q={x,w,base,top:Math.round(base-ht),cw,v:1+Math.floor(rng()*1e6)};this.trees.push(q);
-      for(let yy=q.top-92;yy<=base+10;yy++)for(let xx=Math.max(0,x-Math.ceil(cw*1.2));xx<=Math.min(W-1,x+cw*1.2);xx++){const i2=yy*W+xx;if(yy<0||this.solid[i2])continue;const k=treeKind(q,xx,yy);if(k){this.solid[i2]=1;this.mat[i2]=k;this.tree[i2]=i+1;}}}
-    for(let k=0;k<3;k++){const mx=200+rng()*(W-400);if(this.trees.some(t=>Math.abs(t.x-mx)<330))continue;const g=this.surfaceY(mx),my=g-90-rng()*60;this.fillRect(mx-6,my,mx+6,g+4,15);this.fillEllipse(mx,my,58,16,15);}
+      for(let yy=q.top-92;yy<=base+10;yy++)for(let xx=Math.max(0,x-Math.ceil(cw*1.2));xx<=Math.min(W-1,x+cw*1.2);xx++){const i2=yy*W+xx;if(yy<0||this.solid[i2])continue;const k=treeKind(q,xx,yy);if(k){this.solid[i2]=1;this.mat[i2]=k;this.tree[i2]=i+1;}}
+      {const pts=[];for(let xx=Math.max(0,x-w-60);xx<=Math.min(W-1,x+w+60);xx++){const g=Math.round(GR[xx]);let any=0;for(let yy=g-1;yy>=g-64;yy--){const i2=yy*W+xx;if(yy>=0&&this.tree[i2]===i+1){any=1;this.solid[i2]=0;}}if(any)pts.push([xx,g]);}if(pts.length)this.tuns.push(pts);for(let xx=Math.max(0,Math.round(x-cw*1.15));xx<Math.min(W,x+cw*1.15);xx++)this.brg[xx]=1;}}
+    for(let k=0;k<3;k++){const mx=200+rng()*(W-400);if(this.trees.some(t=>Math.abs(t.x-mx)<330))continue;const g=this.surfaceY(mx),my=g-90-rng()*60;this.decoRect(mx-6,my,mx+6,g+4,15);this.fillEllipse(mx,my,58,16,15);}
   }
   genIslands(rng){
     const n=makeNoise(rng),n2=makeNoise(rng);let x=50+rng()*60;const isl=[];
@@ -1828,12 +1856,13 @@ class Terrain{
           if(m===5){const wx=x%22,wy=y%32,win=wx>=4&&wx<18&&wy>=8&&wy<24,lit=((Math.imul((x/22)|0,73856093)^Math.imul((y/32)|0,19349663))>>>0)%5===0;if(win){if(lit){r=255;g=214;b=140;}else{r=70;g=96;b=128;}}else{r=46;g=52;b=66;}}
           else if(m===6&&TEX.brick){const F=TEX.brick.f,q=texAt(F,x*1.25,y*1.25);r=F.d[q]*.5;g=F.d[q+1]*.48;b=F.d[q+2]*.5;}
           else if(m===6){const row=(y/14)|0,bx=x+(row&1)*15;if(y%14<2||bx%30<2){r=44;g=40;b=36;}else{r=72;g=66;b=58;}}
-          else if(type==='cove'&&TEX.bark){const F=TEX.bark.f,q=texAt(F,y*1.1,x*.8),e=(y%22)<2?.3:.52;r=F.d[q]*e;g=F.d[q+1]*e;b=F.d[q+2]*e;}
+          else if(m===15){r=206;g=194;b=168;}else if(type==='cove'&&TEX.bark){const F=TEX.bark.f,q=texAt(F,y*1.1,x*.8),e=(y%22)<2?.3:.52;r=F.d[q]*e;g=F.d[q+1]*e;b=F.d[q+2]*e;}
           else{r=62;g=68;b=80;}
           d[o]=r;d[o+1]=g;d[o+2]=b;d[o+3]=255;}continue;}
         run++;
         let r,g,b;const m=M[i];const hs=((Math.imul(x,374761393)+Math.imul(y,668265263))^(x*y))>>>0;const nz=(hs%15)-7;
-        if(NPAINT[type]&&m!==9){const C=NPAINT[type](m,run,x,y,hs,wob);r=C[0];g=C[1];b=C[2];}
+        if(m===20){const p=((x%19)+19)%19,e=run<=2;let C;if(type==='canyon'||type==='forest'||type==='cove')C=p<2?[74,48,28]:e?[214,164,104]:[168,118,68];else if(type==='candy')C=((x+y)%12<2||((x-y)%12+12)%12<2)?[176,112,58]:e?[255,226,170]:[232,182,108];else if(type==='peak')C=e?[255,255,255]:p<2?[150,196,224]:[186,222,242];else if(type==='volcano')C=e?[128,112,106]:[74,62,60];else if(type==='fortress')C=p<2||run%8===0?[88,82,72]:e?[178,172,156]:[146,140,126];else C=e?[236,190,70]:run>9?[70,78,90]:p<2?[84,92,104]:[134,144,158];r=C[0];g=C[1];b=C[2];}
+        else if(NPAINT[type]&&m!==9){const C=NPAINT[type](m,run,x,y,hs,wob);r=C[0];g=C[1];b=C[2];}
         else if(m===9){if(run<=2){r=255;g=255;b=255;}else{const f=Math.min(1,run/14);r=248-f*40;g=250-f*34;b=255-f*18;}if(hs%11===0){r-=8;g-=8;b-=4;}}
         else if(type==='canyon'){if(run<=3){r=236;g=184;b=110;}else if(run<=12){r=214;g=140;b=76;}else{const C=CANY[(((y+wob)/24)|0)&3];r=C[0];g=C[1];b=C[2];}}
         else if(type==='volcano'){if(run<=3){r=112;g=100;b=94;}else if(run<=9){r=76;g=64;b=61;}else{const bd=(((y+wob)/30)|0)&1;r=bd?62:50;g=bd?48:39;b=bd?46:40;}
@@ -1897,7 +1926,7 @@ class Terrain{
   walkRoom(x,y){const r=[0,0];for(const k of[0,1]){let px=x,py=y;for(let i=0;i<220;i++){const q=stepFrom(px,py,k?1:-1,39);if(!q||!supported(q[0],q[1])||q[1]>this.liquidY-24)break;px=q[0];py=q[1];r[k]++;}}return r;}
   findSpawn(x0,placed){ // the roomiest nearby spot: 220px or more to drive, not jammed against one end
     const danger=Math.min(this.liquid==='clouds'?H-60:this.liquidY-40,this.spawnMaxY||H);let best=null;
-    for(let k=0;k<76;k++){const x=Math.round(x0+(k%2?1:-1)*Math.ceil(k/2)*10);if(x<40||x>W-40||placed.some(p=>Math.abs(p-x)<110))continue;const y=this.surfaceY(x);if(y<50||y>danger)continue;
+    for(let k=0;k<76;k++){const x=Math.round(x0+(k%2?1:-1)*Math.ceil(k/2)*10);if(x<40||x>W-40||placed.some(p=>Math.abs(p-x)<110))continue;const y=this.surfaceY(x);if(y<50||y>danger||this.brg&&this.brg[x]&&k<60)continue;
       if([-14,14].some(d=>{const v=this.surfaceY(x+d);return v<0||Math.abs(v-y)>16;}))continue;const r=this.walkRoom(x,y),tot=r[0]+r[1],sc=Math.min(280,tot)+Math.min(80,Math.min(r[0],r[1]))-Math.abs(x-x0)*.16;if(!best||sc>best.sc)best={sc,x,y,tot};}
     return best&&best.tot>=60?{x:best.x,y:best.y}:this.findSpawn0(x0,placed);}
   findSpawn0(x0,placed){
