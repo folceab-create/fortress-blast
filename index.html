@@ -1228,59 +1228,59 @@ const DIFFS={easy:{name:'かんたん',angErr:6,powErr:6,smart:false,think:.7,aS
 //  count/spread 同時発射, bounces/elast 跳弾, drill 掘削距離, pierce 貫通距離, straight 直進, cluster/sub 分裂, air/sub 空爆,
 //  push 吹き飛ばし, build 盛り土, heal 回復, shield 被ダメ半減, size 弾の見た目
 const CHARS=[
-  {id:'guard',climb:50,icon:'🛡️',name:'ガーディアン',role:'バランス型',hp:100,aMin:15,aMax:70,move:1,desc:'癖のない万能型。迷ったらこれ。',
+  {id:'guard',climb:60,icon:'🛡️',name:'ガーディアン',role:'バランス型',hp:100,aMin:15,aMax:70,move:1,desc:'癖のない万能型。迷ったらこれ。',
    shots:[{name:'通常弾',r:36,look:'shell',dmg:32,desc:'標準的な砲弾'},
           {name:'3連拡散',gb:1,wu:.55,look:'shell',r:24,dmg:18,count:3,spread:4,ammo:4,desc:'3発を扇状に同時発射'},
           {name:'メガ砲弾',look:'mega',r:76,dmg:55,size:8,desc:'超大型の爆発で地形ごと吹き飛ばす'}]},
-  {id:'turtle',climb:38,icon:'🐢',name:'タートル',role:'重装甲',hp:120,aMin:30,aMax:60,move:.6,desc:'体力最大。反射シールドで守りながら撃てる。',
+  {id:'turtle',climb:48,icon:'🐢',name:'タートル',role:'重装甲',hp:120,aMin:30,aMax:60,move:.6,desc:'体力最大。反射シールドで守りながら撃てる。',
    shots:[{name:'重砲弾',look:'heavy',r:40,dmg:36,gMul:1.25,speed:1.12,size:6,desc:'重く、すぐ落ちる'},
           {name:'鉄壁シールド',shield:1,ammo:2,desc:'次の自分の番まで被ダメージ半減（使うとターン終了）'},
           {name:'大地震',look:'quake',r:120,dmg:42,shape:'wide',size:8,desc:'横に広く地面を削り取る'}]},
-  {id:'mole',climb:72,icon:'⛏️',name:'モグラ',role:'インファイト',hp:100,aMin:0,aMax:80,move:1.8,desc:'懐に飛び込んで戦う。足が速く、近くの敵から受けるダメージは2割減。自分の技で自爆しない。',
+  {id:'mole',climb:82,icon:'⛏️',name:'モグラ',role:'インファイト',hp:100,aMin:0,aMax:80,move:1.8,desc:'懐に飛び込んで戦う。足が速く、近くの敵から受けるダメージは2割減。自分の技で自爆しない。',
    shots:[{name:'ドリルブロー',look:'drill',r:30,dmg:19,drill:290,direct:10,close:1,safe:1,desc:''},
           {name:'ドリルダッシュ',look:'claw',r:46,dmg:17,dash:1,windMul:0,pierce:330,bore:25,upper:1,size:22,ammo:4,desc:''},
           {name:'大回転もぐら落とし',look:'claw',r:92,dmg:40,dash:1,slam:1,safe:1,windMul:0,gMul:.45,pierce:480,bore:25,size:26,desc:''}]},
-  {id:'sniper',climb:42,icon:'🎯',name:'スナイパー',role:'精密射撃',hp:80,aMin:0,aMax:45,move:1,desc:'低い射角専門。弾が速く風に強い。',
+  {id:'sniper',climb:52,icon:'🎯',name:'スナイパー',role:'精密射撃',hp:80,aMin:0,aMax:45,move:1,desc:'低い射角専門。弾が速く風に強い。',
    shots:[{name:'高速弾',look:'rifle',r:22,dmg:36,speed:1.25,windMul:.5,desc:'速く、風の影響は半分'},
           {name:'徹甲弾',look:'ap',r:18,dmg:46,speed:1.25,windMul:.5,pierce:110,ammo:3,desc:'地形を少し貫通してから爆発'},
           {name:'レールガン',look:'rail',r:30,dmg:52,straight:1,size:6,desc:'重力も風も無視して一直線'}]},
-  {id:'bomber',climb:46,icon:'💣',name:'ボマー',role:'爆撃',hp:95,aMin:35,aMax:85,move:.9,desc:'高い射角専門。爆発が大きい。',
+  {id:'bomber',climb:56,icon:'💣',name:'ボマー',role:'爆撃',hp:95,aMin:35,aMax:85,move:.9,desc:'高い射角専門。爆発が大きい。',
    shots:[{name:'大玉',look:'bomb',r:50,dmg:28,speed:.95,size:7,desc:'大きな爆発'},
           {name:'クラスター',look:'cluster',r:28,dmg:16,cluster:5,sub:{r:22,dmg:15,look:'bomblet'},ammo:3,desc:'着弾すると5つに分裂'},
           {name:'空爆',look:'flare',r:30,dmg:20,air:6,sub:{r:34,dmg:24,look:'airbomb'},size:6,desc:'着弾点の周りに6発の爆弾が降る'}]},
-  {id:'bouncer',climb:58,icon:'🏀',name:'バスケット',role:'跳弾',hp:95,aMin:15,aMax:75,move:1.1,desc:'跳ね返る弾で物陰の敵を狙う。',
+  {id:'bouncer',climb:68,icon:'🏀',name:'バスケット',role:'跳弾',hp:95,aMin:15,aMax:75,move:1.1,desc:'跳ね返る弾で物陰の敵を狙う。',
    shots:[{name:'バウンド弾',look:'ball',r:32,dmg:30,bounces:2,desc:'地形で2回跳ねる'},
           {name:'スーパーボール',look:'superball',r:22,dmg:24,bounces:5,elast:.82,ammo:4,desc:'よく弾んで5回跳ねる'},
           {name:'爆裂バウンド',look:'spikeball',r:40,dmg:28,bounces:3,bounceBoom:1,size:7,desc:'跳ねるたびに爆発する'}]},
-  {id:'wind',climb:50,icon:'🌪️',name:'ウィンドライダー',role:'風使い',hp:85,aMin:20,aMax:80,move:1.4,desc:'風を味方にする快速型。ワープで高い所へ飛び、撃ち下ろしで仕留める。',
+  {id:'wind',climb:60,icon:'🌪️',name:'ウィンドライダー',role:'風使い',hp:85,aMin:20,aMax:80,move:1.4,desc:'風を味方にする快速型。ワープで高い所へ飛び、撃ち下ろしで仕留める。',
    shots:[{name:'急降下弾',look:'wind',r:36,dmg:37,windMul:1.8,dive:1,desc:'風の影響が1.8倍。自分より低い所へ落とすほど強くなり（最大1.8倍）、姿が変わるたびに追尾も鋭くなる（ツバメ→ハヤブサ）。ハヤブサになると突風で周りを吹き飛ばす。見上げて撃つと少し弱い'},
           {name:'ワープ弾',look:'warp',warp:1,r:0,dmg:0,ammo:3,desc:'帆を風に乗せて飛ばし、落ちた地点へ自分がワープする'},
           {name:'竜巻弾',look:'tornado',r:44,dmg:26,push:120,size:7,desc:'周りの戦車を吹き飛ばす'}]},
-  {id:'eng',ssk:1.5,climb:54,icon:'🔧',name:'エンジニア',role:'支援',hp:105,aMin:20,aMax:70,move:1,desc:'盛り土の壁を張り、壁をすり抜ける透過弾で陰から撃つ。',
+  {id:'eng',ssk:1.5,climb:64,icon:'🔧',name:'エンジニア',role:'支援',hp:105,aMin:20,aMax:70,move:1,desc:'盛り土の壁を張り、壁をすり抜ける透過弾で陰から撃つ。',
    shots:[{name:'透過弾',r:32,look:'tech',dmg:30,passBuilt:1,desc:'盛り土の壁をすり抜けて飛ぶ。壁の陰から一方的に撃てる'},
           {name:'盛り土弾',look:'dirt',r:74,build:1,ammo:4,desc:'着弾点に土の壁を盛る。敵の弾は防ぎ、自分の透過弾は通り抜ける'},
           {name:'緊急修理',heal:45,desc:'体力を45回復（使うとターン終了）'}]},
-  {id:'missile',climb:48,icon:'🚀',name:'ミサイル',role:'誘導弾',hp:90,aMin:10,aMax:75,move:1,desc:'敵の近くで曲がって追いかける誘導ミサイルを撃つ。',
+  {id:'missile',climb:58,icon:'🚀',name:'ミサイル',role:'誘導弾',hp:90,aMin:10,aMax:75,move:1,desc:'敵の近くで曲がって追いかける誘導ミサイルを撃つ。',
    shots:[{name:'誘導ミサイル',look:'missile',r:30,dmg:34,home:5.5,homeR:240,desc:'敵の近くに来ると強く追尾する1発のミサイル'},
           {name:'マイクロミサイル',look:'mini',r:18,dmg:15,count:9,spread:3,home:2.2,homeR:170,ammo:3,desc:'9発の小型ミサイル。追尾は弱いが合計の威力は大きい'},
           {name:'メガミサイル',look:'missile',r:110,dmg:58,home:3.6,homeR:620,size:13,desc:'巨大な誘導ミサイル。広い範囲で敵を追いかけて大爆発'}]},
-  {id:'grav',climb:50,icon:'🪐',name:'グラビトン',role:'重力使い',hp:95,aMin:20,aMax:75,move:.95,desc:'重力を操り、敵を引き寄せて弾道をねじ曲げる。',
+  {id:'grav',climb:60,icon:'🪐',name:'グラビトン',role:'重力使い',hp:95,aMin:20,aMax:75,move:.95,desc:'重力を操り、敵を引き寄せて弾道をねじ曲げる。',
    shots:[{name:'重力弾',look:'grav',r:30,dmg:28,gMul:.6,windMul:.4,pull:90,desc:'ふわりと飛ぶ。着弾点に周りの戦車を引き寄せる'},
           {name:'ブラックホール',look:'hole',r:22,dmg:14,well:1,ammo:3,desc:'着弾点に重力井戸を作る（2ターン）。近くを通る弾を引き込む。引き込まれた弾が同じ相手に続けて当たると、1発ごとに威力が20%ずつ下がる'},
           {name:'重力崩壊',look:'hole',r:40,dmg:7,collapse:540,size:11,desc:'半径540の戦車を一点へ引きずり込み、超重力で大爆発させる。ブラックホールに撃ち込むと「特異点崩壊」になり、半径1000の戦車をまとめて吸い寄せ、爆発も大きくなる'}]},
-  {id:'frost',climb:50,icon:'❄️',name:'フロスト',role:'氷滑り',hp:90,aMin:15,aMax:75,move:1,desc:'敵を冷やしてツルツルにし、氷の上を滑らせるように吹っ飛ばす。崖や水辺の敵が大好物。',
+  {id:'frost',climb:60,icon:'❄️',name:'フロスト',role:'氷滑り',hp:90,aMin:15,aMax:75,move:1,desc:'敵を冷やしてツルツルにし、氷の上を滑らせるように吹っ飛ばす。崖や水辺の敵が大好物。',
    shots:[{name:'氷結弾',look:'ice',r:30,dmg:26,freeze:1,desc:'当たった戦車を凍らせる。凍った戦車は次の自分のターンに移動できず、それまで受けるダメージが1.3倍'},
           {name:'ブリザード',look:'mist',r:26,dmg:3,freeze:1,count:16,spread:1.15,jit:.2,spray:1,ammo:3,desc:'無数の氷の粒を吹雪のように吹き付ける。広い範囲に降り注ぎ、浴びた戦車をまとめて凍らせる'},
           {name:'絶対零度',instant:1,freezeAll:1,desc:'敵全員を凍らせる（ターン続行）。凍った敵は動けず、受けるダメージ1.3倍'}]},
-  {id:'pyro',climb:48,icon:'🔥',name:'パイロ',role:'炎上',hp:95,aMin:20,aMax:70,move:1,desc:'燃やし続けるダメージと火の海で、じわじわ追い詰める。',
+  {id:'pyro',climb:58,icon:'🔥',name:'パイロ',role:'炎上',hp:95,aMin:20,aMax:70,move:1,desc:'燃やし続けるダメージと火の海で、じわじわ追い詰める。',
    shots:[{name:'火炎弾',look:'oil',r:28,dmg:24,burn:3,pool:1,desc:'油の塊が着弾して燃え上がり、小さな火の海を作る。当たった戦車は炎上（3ターンの間、自分のターン開始時に6ダメージ）'},
           {name:'ナパーム',look:'spinfire',r:30,dmg:14,napalm:150,ammo:3,desc:'着弾すると燃える油が飛び散って火の海になる（2ターン）。油は斜面を流れ、足場が崩れると落ちる。中でターンを迎えた戦車は10ダメージ＋炎上'},
           {name:'インフェルノ',look:'fire',r:70,dmg:34,inferno:1,size:11,desc:'大爆発と共に燃える油を広範囲にまき散らし、半径300の戦車を炎上させる'}]},
-  {id:'thunder',climb:50,icon:'⚡',name:'ライトニング',role:'連鎖雷',hp:95,aMin:15,aMax:75,move:1.05,desc:'雷が敵から敵へ飛び移る。固まっている相手に強い。',
+  {id:'thunder',climb:60,icon:'⚡',name:'ライトニング',role:'連鎖雷',hp:95,aMin:15,aMax:75,move:1.05,desc:'雷が敵から敵へ飛び移る。固まっている相手に強い。',
    shots:[{name:'雷撃弾',look:'bolt',speed:1.3,r:26,dmg:24,chain:230,desc:'着弾すると近くの敵へ雷が2回まで飛び移る（各14ダメージ）'},
           {name:'招雷針',look:'rod',r:18,dmg:10,rod:270,ammo:3,desc:'雷を呼び寄せる針を撃ち込み、刺さった場所に2ターン残る。半径270の中でターンを迎えた敵に落雷（10ダメージ）。範囲内に雷撃弾を撃つと放電し、「雷神の裁き」を撃つと針にも落ち、範囲内の全員に連鎖する'},
           {name:'雷神の裁き',look:'bolt',r:44,dmg:30,smite:16,smiteIn:42,smiteR:260,size:11,desc:'着弾点に「裁きの輪」（半径260）が現れ、輪の中の相手には特大の雷（42ダメージ）、外の相手には弱い雷（16ダメージ）が落ちる。自分も例外ではないので、敵を多く輪に入れ、自分は外にいるのがコツ。招雷針にも落ち、その範囲内の全員に連鎖（＋16ダメージ）'}]},
-  {id:'hanabi',climb:50,icon:'🎆',name:'花火師',role:'空中炸裂',hp:90,aMin:30,aMax:85,move:1,desc:'空で花開く弾で、物陰の敵にも上から火花を降らせる。',
+  {id:'hanabi',climb:60,icon:'🎆',name:'花火師',role:'空中炸裂',hp:90,aMin:30,aMax:85,move:1,desc:'空で花開く弾で、物陰の敵にも上から火花を降らせる。',
    shots:[{name:'打ち上げ花火',look:'firework',r:12,dmg:0,apex:10,apexV:180,sub:{r:22,dmg:13,look:'spark'},desc:'弾道の頂点で星形に開き、10個の火花が四方へ広がって降り注ぐ'},
           {name:'ねずみ花火',look:'nezumi',r:34,dmg:22,roll:1,ammo:4,sub:{r:20,dmg:9,look:'spark'},desc:'着弾すると地面を走り回りながら連続で爆発し、最後に大きく弾ける'},
           {name:'スターマイン',look:'firework',r:12,dmg:0,apex:5,apexV:380,even:1,crown:9,ssfw:1,size:9,sub:{r:12,dmg:0,look:'firework',apex:10,apexV:170,fuse:.55,sub:{r:26,dmg:12,look:'spark'}},desc:'夜空の三段花火。頂点で5つの子玉が星形に飛び、それぞれが大輪の星に開く。最後に黄金のしだれ柳が燃えながら降り注ぐ'}]},
@@ -2510,7 +2510,7 @@ function stepFrom(x,y,dir,climb){
 //  Only ground that the battle broke open (or heaped up) slumps. The stage's own cliffs, planks, clouds, engineer's walls and thin floors hold.
 //  Whole numbers in, the same ground out: whoever drives sends [x,y,dir,s] and every screen works out the same slump (G.prL: this turn's, in order).
 const SLUMP={back:70,max:160,room:46,thick:16,lift:16,ops:12};
-const slumpS=t=>Math.round(Math.tan(clamp((t.ch.climb||50)-4,30,44)*RAD)*64); // the slope it settles to, in 1/64: a little less than this tank can climb
+const slumpS=t=>Math.round(Math.tan(clamp((t.ch.climb||60)-4,30,44)*RAD)*64); // the slope it settles to, in 1/64: a little less than this tank can climb
 function slumpPlan(x,y,dir,s64){const T=G.terrain,S=T.solid,O=G.ground0,R=T.ramp,s=s64/64,F=Math.ceil(SLUMP.max/s)+40;if(!O||x<14||x>W-14||y<60||y>H-4)return null;
   const at=(k,q)=>{if(q<0||q>=H)return false;const i=q*W+x+dir*k;return S[i]===1&&!(R&&R[i]===1);},inW=k=>{const X=x+dir*k;return X>=14&&X<=W-14;};
   let g0=y;for(let q=y-8;q<=y+14;q++)if(at(0,q)){g0=q;break;}
@@ -2564,7 +2564,7 @@ function stepTank(t,dir){const r=stepFor(t,t.x,t.y,dir);if(!r)return false;if(WA
 function rowAt(x,y){const B=G.terrain.ramp;let yy=y-60;while(yy<y-24&&G.terrain.isSolid(x,yy))yy++;if(yy>=y-24)yy=y-60;for(;yy<=y+96;yy++)if(G.terrain.isSolid(x,yy)&&!(B&&yy<y-20&&yy>=0&&B[yy*W+Math.round(x)]===1))return yy;return y+97;}
 // how steeply the ground falls away towards d (radians), taken over the width of a tank; 0 at a ledge with nothing to roll on
 function fallAng(x,y,d){x=Math.round(x);y=Math.round(y);const a=rowAt(x-d*13,y),b=rowAt(x+d*13,y);if(b>y+90)return 0;const s=Math.atan2(b-a,26);return s<=0?0:rowAt(x+d*32,y)-rowAt(x-d*4,y)>=44?s:Math.min(s,.8);}
-const rollAng=t=>Math.max(55,(t.ch.climb||50)+4)*RAD,isSteep=(t,x,y,d)=>fallAng(x,y,d)>rollAng(t);
+const rollAng=t=>Math.max(55,(t.ch.climb||60)+4)*RAD,isSteep=(t,x,y,d)=>fallAng(x,y,d)>rollAng(t);
 function startRoll(t,d,v){slideTank(t,d,v||120);t.roll=d;t.rf=0;t.hug=0;t.moveAcc=0;t.spin=t.spin||0;addText(t.x,t.y-92,'ゴロゴロ…！','#ffe0a8',18);burst(t.x,t.y-4,8);}
 // after a landing: still on a steep face? then on it goes
 function rollOn(t){if(!t.alive||t.ride||t.knock)return;for(const d of[1,-1])if(isSteep(t,t.x,t.y,d)){if(t.roll===d)return;startRoll(t,d,Math.max(120,Math.abs(t.sl||0)));return;}if(!t.sl)t.roll=0;}
@@ -2595,7 +2595,7 @@ function rowIn(x,a,b){for(let yy=a;yy<=b;yy++)if(G.terrain.isSolid(x,yy))return 
 // a ledge, not a hillside: what lies ahead must level out again within a tank's length
 function walkStep(x,y,dir,hop){const T=G.terrain,nx=x+dir;if(dir<0?nx<14:nx>W-14)return null;const ny=rowIn(nx,y-hop-1,y+3);if(ny===null||ny<y-hop)return null;if(T.isSolid(nx,ny-19)||T.isSolid(nx,ny-34))return null;
   for(const k of[20,36]){const r=rowIn(x+dir*k,y-hop-40,y+30);if(r!==null&&y-r>hop+k*.45)return null;}return[nx,ny];}
-function stepFor(t,x,y,dir){const h=WALK[t.ch.id],r=stepFrom(x,y,dir,t.ch.climb||50)||(h?walkStep(x,y,dir,h):null);if(r&&h&&!supported(r[0],r[1]))for(let k=1;k<=h;k++)if(supported(r[0],r[1]+k)){r[1]+=k;break;}
+function stepFor(t,x,y,dir){const h=WALK[t.ch.id],r=stepFrom(x,y,dir,t.ch.climb||60)||(h?walkStep(x,y,dir,h):null);if(r&&h&&!supported(r[0],r[1]))for(let k=1;k<=h;k++)if(supported(r[0],r[1]+k)){r[1]+=k;break;}
   if(r&&!h){const T=G.terrain;if(!supported(r[0],r[1])){for(let k=1;k<=14;k++)if(supported(r[0],r[1]+k)){r[1]+=k;break;}}else if(!T.isSolid(r[0],r[1])&&r[1]>=y){for(let k=1;k<=16;k++)if(T.isSolid(r[0],r[1]+k)){r[1]+=Math.min(3,k);break;}}}return r;}
 function tiltFor(t,x,y){if(!WALK[t.ch.id])return tiltAt(x,y);x=Math.round(x);y=Math.round(y);const a=[-34,-12,12,34].map(k=>groundRow(x+k,y)),s=[Math.atan2(a[1]-a[0],22),Math.atan2(a[2]-a[1],24),Math.atan2(a[3]-a[2],22)].sort((p,q)=>p-q);return clamp(s[1],-1.15,1.15);}
 
@@ -4074,7 +4074,7 @@ function startMatch(picks){setTimeout(()=>{G.forceType=null;},0);
  C('guard').shots[0].dmg=35;Object.assign(C('grav').shots[0],{dmg:35});Object.assign(C('grav').shots[1],{dmg:20,direct:14});
  C('frost').shots[1].dmg=5;C('frost').shots[0].dmg=32;C('frost').shots[2].dmg=46;Object.assign(C('bouncer').shots[1],{dmg:17,direct:5});C('bouncer').shots[2].dmg=56;C('thunder').shots[1].dmg=14;C('missile').shots[0].ek=5.2;C('missile').shots[1].ek=4.7;}
 // ===================== ショーグン: the bow for afar, the sword for near. Every number of this character stands here =====================
-{const S={id:'shogun',climb:50,icon:'🏯',name:'ショーグン',role:'弓と刀',hp:104,aMin:5,aMax:72,move:1,desc:'遠くは大弓、近くは大太刀。刀で鎧にひびを入れ、弓で射抜く。',
+{const S={id:'shogun',climb:60,icon:'🏯',name:'ショーグン',role:'弓と刀',hp:104,aMin:5,aMax:72,move:1,desc:'遠くは大弓、近くは大太刀。刀で鎧にひびを入れ、弓で射抜く。',
   shots:[{name:'大弓',look:'arrow',r:38,dmg:32,direct:9,size:5.5,speed:1.12,windMul:.7,eat:{k:'crack',add:8,n:'急所射抜き'},desc:'大きな矢を放つ。少し速く、風に流されにくい。直撃すると＋9ダメージ。鎧にひびが入った敵には急所に決まり、ひび1つにつき＋8ダメージ'},
          {name:'居合斬り',look:'slash',blade:1,life:.6,wu:.42,close:1,safe:1,r:42,dmg:26,direct:8,size:20,windMul:0,gMul:0,pierce:60,ammo:4,put:{k:'crack',max:2,pv:8},desc:'大太刀を振り抜き、斬撃を飛ばす。重力も風も受けずまっすぐ飛び、薄い壁なら斬り抜ける。届く距離はパワーで決まり、近くで当てるほど強い（最大1.4倍）。当たった敵の鎧にひびを入れる（最大2）'},
          {name:'矢雨一閃',look:'arrow',ss:1,r:38,dmg:16,size:7,speed:1.12,windMul:.7,air:12,airGap:46,sub:{r:34,dmg:14,look:'arrow',size:5.5,eat:{k:'crack',add:8,n:'急所射抜き'}},oda:{r:118,dmg:42,t:2.45},desc:'矢を射ち込んだ場所に12本の矢が降り注ぎ、最後に巨大な大太刀が天から振り下ろされる'}]};
@@ -6873,7 +6873,7 @@ function charCardHTML(i){const ch=CHARS[i],bar=(v,m)=>`<i><b style="width:${Math
   return`<canvas width="240" height="132" data-ci="${i}"></canvas><div class="in"><h3>${esc(ch.name)}<small>${esc(ch.role)}</small></h3><p class="d">${esc(ch.sd||ch.desc)}</p><p class="pskl"><i>特性</i><b>${esc(ch.ps[0])}</b><span>${esc(ch.ps[1])}</span></p><p class="d cb">${esc(ch.sc||"")}</p>
   <div class="stat"><span>体力</span>${bar(ch.hp,140)}<em>${ch.hp}</em></div>
   <div class="stat"><span>移動</span>${bar(ch.move,1.4)}<em>${ch.move<.8?'遅い':ch.move>1.15?'速い':'普通'}</em></div>
-  <div class="stat"><span>登坂</span>${bar(ch.climb-30,35)}<em>${ch.climb}°まで</em></div>
+  <div class="stat"><span>登坂</span>${bar(ch.climb-40,35)}<em>${ch.climb}°まで</em></div>
   <div class="stat"><span>射角</span><i><b style="margin-left:${ch.round?0:ch.aMin/90*100}%;width:${ch.round?100:(ch.aMax-ch.aMin)/90*100}%"></b></i><em>${ch.round?'全方位':ch.aMin+'〜'+ch.aMax+'°'}</em></div>
   <ul>${ch.shots.map((s,k)=>`<li><img alt="" src="${cardURL(i,k)}"><span>${esc(s.name)}${k===2?'<em>SS</em>':''}${s.ammo?`<em>×${s.ammo}</em>`:''}<small>${esc(s.desc)}</small></span></li>`).join('')}</ul></div>`;}
 function drawPreview(cv,i,color){heroPaint(cv,i,color);}
@@ -6988,7 +6988,7 @@ function setHero(i){if(PS){slotsArr()[PS.i]=i;setTimeout(saveRules,0);if(NET.hos
 const HR={pos:0,to:0,v:0,drag:null,raf:0,els:new Map(),gap:212};
 const heroList=()=>[...CHARS.keys(),-1];
 function heroCardEl(ci){let el=HR.els.get(ci);if(el)return el;const ch=CHARS[ci],bar=(l,v)=>`<div><span>${l}</span><i><b style="width:${Math.round(clamp(v,.06,1)*100)}%"></b></i></div>`;el=document.createElement('div');el.className='hc';el.dataset.ci=ci;
-  el.innerHTML=`<div class="hf"><div class="fa"><canvas width="412" height="384"></canvas><div class="heroPl">${ch?`<h3 class="${ch.name.length>7?'l':''}">${esc(ch.name)}</h3><p>${esc(ch.role)}・${angT(ch)}</p>${bar('体力',(ch.hp-60)/65)}${bar('移動',(ch.move-.3)/1.5)}${bar('登坂',(ch.climb-28)/46)}`:'<h3>ランダム</h3><p style="margin-top:14px">だれが来るかは<br>出撃してからのお楽しみ</p>'}</div>${ch?'<span class="tip">タップで裏返す</span>':''}</div><div class="bk"></div></div>`;
+  el.innerHTML=`<div class="hf"><div class="fa"><canvas width="412" height="384"></canvas><div class="heroPl">${ch?`<h3 class="${ch.name.length>7?'l':''}">${esc(ch.name)}</h3><p>${esc(ch.role)}・${angT(ch)}</p>${bar('体力',(ch.hp-60)/65)}${bar('移動',(ch.move-.3)/1.5)}${bar('登坂',(ch.climb-38)/46)}`:'<h3>ランダム</h3><p style="margin-top:14px">だれが来るかは<br>出撃してからのお楽しみ</p>'}</div>${ch?'<span class="tip">タップで裏返す</span>':''}</div><div class="bk"></div></div>`;
   $('hin').appendChild(el);HR.els.set(ci,el);heroPaint(el.querySelector('canvas'),ci,ownCol(ci));return el;}
 function heroBack(el,ci){const ch=CHARS[ci],b=el.querySelector('.bk');if(!ch||b.innerHTML)return;b.innerHTML=`<h3>${esc(ch.name)}</h3><p class="ds">${esc(ch.desc)}</p><ul>${ch.shots.map((s,k)=>`<li><img alt="" src="${cardURL(ci,k)}"><span><b>${esc(s.name)}${k===2?'<em>SS</em>':''}</b><small>${esc(s.desc||'')}</small></span></li>`).join('')}</ul>`;}
 function heroLay(){const L=heroList(),n=L.length,hk=parseFloat(getComputedStyle($('hin')).getPropertyValue('--hk'))||1,vis=innerWidth/2/hk+170;const live=new Set();
