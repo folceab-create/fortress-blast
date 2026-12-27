@@ -4370,15 +4370,25 @@ const sgFree=s=>{s.ride=0;s.falling=false;s.vy=0;s.fallAcc=0;s.fallFrom=s.y;s.ti
 function maGround(t){const T=G.terrain,k=[Math.round(t.x),Math.round(t.y),T.version].join();if(t.maK===k)return t.maG;const L=[];let run={};
   for(let x=-SG.R;x<=SG.R;x+=3){const X=Math.round(t.x)+x,now={};if(X>2&&X<W-3)for(let y=Math.max(2,Math.round(t.y)-SG.DY),e=Math.min(H-2,Math.round(t.y)+SG.DY);y<=e;y++)if(T.isSolid(X,y)&&!T.isSolid(X,y-1)){let free=1;for(let q=3;q<=27&&free;q+=6)free=!T.isSolid(X,y-q);if(!free)continue;let b=null;for(const Y in run)if(Math.abs(Y-y)<=9&&(!b||Math.abs(Y-y)<Math.abs(b-y)))b=Y;const P=b!==null?run[b]:[];if(b!==null)delete run[b];else L.push(P);P.push([X,y]);now[y]=P;}run=now;}
   t.maK=k;return t.maG=L.filter(P=>P.length>2);}
-function drawReach(c){if(G.state!=='aim'||G.warm)return;const cur=current(),me=myTank()||cur,T=G.time;if(!cur)return;
-  for(const t of G.tanks){if(!t.alive||!isP(t,'shogun')||t.falling||t.knock)continue;const mine=t===cur;if(!mine&&!foe(t,cur))continue; // his own turn, or that of somebody he would cut
-    const bad=me&&foe(t,me),col=bad?'255,92,70':'255,206,96',al=mine&&t.weapon===2&&!onFoot(t)?.35:1,pu=.5+.5*Math.sin(T*3.2),x=t.x,y=t.y-HC,R=SG.R,D=SG.DY,z=clamp(.8/cam.z,1,1.7);
-    c.save();c.globalAlpha*=al;c.lineCap='round';c.lineJoin='round';const g=c.createLinearGradient(x-R,0,x+R,0);g.addColorStop(0,`rgba(${col},.2)`);g.addColorStop(.28,`rgba(${col},.05)`);g.addColorStop(.72,`rgba(${col},.05)`);g.addColorStop(1,`rgba(${col},.2)`);c.fillStyle=g;c.beginPath();if(c.roundRect)c.roundRect(x-R,y-D,2*R,2*D,26);else c.rect(x-R,y-D,2*R,2*D);c.fill();
-    c.setLineDash([11,9]);c.lineDashOffset=-T*16;for(const[w,k]of[[4.6*z,'rgba(20,14,26,.5)'],[2.2*z,`rgba(${col},${.7+.25*pu})`]]){c.lineWidth=w;c.strokeStyle=k;c.stroke();}c.setLineDash([]);
-    for(const P of maGround(t))for(const[w,k]of[[13,`rgba(${col},${.16+.1*pu})`],[4.4*z,`rgba(${col},${.75+.2*pu})`],[1.6*z,'rgba(255,255,255,.85)']]){c.lineWidth=w;c.strokeStyle=k;c.beginPath();P.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.stroke();}
-    // a small plate on the lower edge
-    c.save();c.translate(x,y+D);c.scale(z,z);c.fillStyle='rgba(24,18,30,.86)';c.strokeStyle=`rgb(${col})`;c.lineWidth=1.8;c.beginPath();if(c.roundRect)c.roundRect(-29,-10,58,20,10);else c.rect(-29,-10,58,20);c.fill();c.stroke();c.fillStyle=`rgb(${col})`;c.font='900 12.5px "Zen Kaku Gothic New",system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('間合い',0,.6);c.restore();c.restore();
-    c.save();for(const o of mine?G.tanks:[cur]){if(!o.alive||!foe(t,o)||!maNear(t,o))continue;const r=39+2*pu;c.strokeStyle='rgba(20,14,26,.55)';c.lineWidth=6*z;c.beginPath();c.arc(o.x,o.y-HC,r,0,6.2832);c.stroke();c.strokeStyle=`rgb(${col})`;c.lineWidth=3*z;c.stroke();}c.restore();}}
+// a slash of light along an ellipse, sharp outside and fading inward; it swells towards its end (from angle a0 to a1, w thick)
+function reachBlade(c,rx,ry,a0,a1,w,sk=1.7){const N=30;c.beginPath();for(let i=0;i<=N;i++){const a=a0+(a1-a0)*i/N;c[i?'lineTo':'moveTo'](Math.cos(a)*rx,Math.sin(a)*ry);}for(let i=N;i>=0;i--){const u=i/N,a=a0+(a1-a0)*u,h=w*Math.pow(Math.sin(Math.PI*Math.pow(u,sk)),.9);c.lineTo(Math.cos(a)*(rx-h),Math.sin(a)*(ry-h));}c.closePath();}
+// the seal under a tank that is about to be cut
+function reachSeal(c,x,y,s){c.save();c.translate(x,y);c.rotate(-.09);c.scale(s,s);c.fillStyle='#c4152a';c.strokeStyle='rgba(28,8,14,.8)';c.lineWidth=2.4;c.lineJoin='round';c.beginPath();c.moveTo(-13,-12);c.lineTo(4,-13);c.lineTo(12.4,-12.4);c.lineTo(13,3);c.lineTo(12,12.6);c.lineTo(-3,12);c.lineTo(-12.6,13);c.lineTo(-13.4,1);c.closePath();c.stroke();c.fill();c.fillStyle='#fff4e2';c.font='900 19px "Zen Kaku Gothic New",system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('斬',0,.8);c.restore();}
+const reachOf=()=>{const cur=current();if(G.state!=='aim'||G.warm||!cur)return[];return G.tanks.filter(t=>t.alive&&isP(t,'shogun')&&!t.falling&&!t.knock&&(t===cur||foe(t,cur)));}; // his own turn, or that of somebody he would cut
+const reachCol=t=>{const me=myTank()||current();return me&&foe(t,me)?['255,58,58','255,226,214','70,8,22']:['255,184,66','255,250,230','58,30,8'];};
+function drawReach(c){const cur=current(),T=G.time,z=clamp(.8/cam.z,1,1.7),R=SG.R,D=SG.DY*1.12;
+  for(const t of reachOf()){const[col,hot,dark]=reachCol(t),x=t.x,y=t.y-HC;if(t.rcN!==G.turnCount){t.rcN=G.turnCount;t.rcT=T;}
+    const e=1-Math.pow(1-clamp((T-t.rcT-.15)/.4,0,1),3),pu=.5+.5*Math.sin(T*2.6);if(e<=0)continue;c.save();c.globalAlpha*=t===cur&&t.weapon===2&&!onFoot(t)?.35:1;c.lineCap='round';c.lineJoin='round';
+    for(const P of maGround(t))for(let i=1;i<P.length;i++){const u=Math.abs(P[i][0]-x)/R,k=u*u*u;if(u>e)continue;c.strokeStyle=`rgba(${hot},${.1+.75*k})`;c.lineWidth=(1.2+2.6*k)*z;c.beginPath();c.moveTo(P[i-1][0],P[i-1][1]);c.lineTo(P[i][0],P[i][1]);c.stroke();}
+    c.translate(x,y);for(const s of[0,1]){c.save();c.rotate(s*Math.PI);const a0=-1.3+.05*Math.sin(T*1.3+s),a1=a0+2.35*e,w=23*z; // two strokes chasing each other round him
+      reachBlade(c,R+3*z,D+3*z,a0-.03,a1+.03,w*.62);c.fillStyle=`rgba(${dark},.62)`;c.fill();
+      c.save();reachBlade(c,R,D,a0,a1,w);c.scale(1,D/R);const g=c.createRadialGradient(0,0,R-w*.95,0,0,R);g.addColorStop(0,`rgba(${col},0)`);g.addColorStop(.45,`rgba(${col},.22)`);g.addColorStop(.7,`rgba(${col},.8)`);g.addColorStop(.84,`rgb(${hot})`);g.addColorStop(1,'#fff');c.fillStyle=g;c.fill();c.restore();
+      c.globalCompositeOperation='lighter';for(const[q,p0,p1,b]of[[14,.3,.92,.6],[21,.42,.98,.42],[29,.5,.9,.28]]){reachBlade(c,R-q*z,D-q*z*.8,a0+(a1-a0)*p0,a0+(a1-a0)*p1,3.2*z,1.3);c.fillStyle=`rgba(${col},${b*(.6+.5*pu)})`;c.fill();}
+      const v=(T*.42+s*.5)%1,m=v*2.6;if(m<1&&e>=1){const a=a0+(a1-a0)*m,X=Math.cos(a)*(R-3*z),Y=Math.sin(a)*(D-3*z),r=(10+16*Math.sin(Math.PI*m))*z;c.translate(X,Y);c.fillStyle='#fff';c.beginPath();for(let i=0;i<8;i++){const q=i*Math.PI/4,h=i%2?r*.12:i%4?r*.5:r;c[i?'lineTo':'moveTo'](Math.cos(q)*h,Math.sin(q)*h);}c.fill();}c.restore();}
+    c.restore();}}
+// over the tanks: whoever stands in it now
+function drawReachOn(c){const cur=current(),T=G.time,z=clamp(.8/cam.z,1,1.7);for(const t of reachOf())for(const o of t===cur?G.tanks:[cur]){if(!o.alive||!foe(t,o)||!maNear(t,o))continue;const[col]=reachCol(t),k=t.rcT?clamp((T-t.rcT-.5)/.18,0,1):1;if(!k)continue;const X=o.x,Y=o.y+25*z;
+    c.save();c.translate(X,Y);for(const s of[-1,1]){c.fillStyle='rgba(28,8,14,.6)';c.beginPath();c.moveTo(s*15*z,-4*z);c.lineTo(s*50*z,0);c.lineTo(s*15*z,4*z);c.fill();c.fillStyle=`rgb(${col})`;c.beginPath();c.moveTo(s*15*z,-2.2*z);c.lineTo(s*46*z,0);c.lineTo(s*15*z,2.2*z);c.fill();}c.restore();reachSeal(c,X,Y,z*(1.9-.9*k)*(1+.04*Math.sin(T*5)));}}
 // ---- 間合い: a turn that ends within his reach, by either side, is answered with the sword ----
 const maNear=(s,o)=>Math.abs(o.x-s.x)<=SG.R&&Math.abs(o.y-s.y)<=SG.DY;
 function maStart(){const a=current();if(G.maN===G.turnCount||!a||!a.alive||G.warm||G.turnCount<1)return false;G.maN=G.turnCount;const L=[],w=G.shotW;
@@ -6460,7 +6470,7 @@ function drawWorld(c){
   if(G.fields&&G.fields.length){drawFields(c);c.setLineDash([]);}drawReach(c);
   drawBeams(c);drawWaves(c);drawPlane(c);drawEdges(c);
   coinTint(c);if(G.bgDark>G.time){c.fillStyle=`rgba(6,6,26,${.5*Math.min(1,(G.bgDark-G.time)/.8)})`;c.fillRect(cam.x-50,cam.y-50,SW/cam.z+100,SH/cam.z+100);}
-  drawIce(c);drawReviveBack(c);drawNukeAim(c);drawSilo(c);SKIN.wrecks(c);drawRockets(c);drawDanger(c);drawHook(c);{const me=myTank();for(const t of G.tanks)if(t.alive&&t!==me)drawTank(c,t,t===cur);if(me&&me.alive)drawTank(c,me,me===cur);}drawCuts(c);drawRailSide(c,tr,true);drawReviveFront(c);drawFireball(c);drawDanger(c,1);drawSonar(c);
+  drawIce(c);drawReviveBack(c);drawNukeAim(c);drawSilo(c);SKIN.wrecks(c);drawRockets(c);drawDanger(c);drawHook(c);{const me=myTank();for(const t of G.tanks)if(t.alive&&t!==me)drawTank(c,t,t===cur);if(me&&me.alive)drawTank(c,me,me===cur);}drawReachOn(c);drawCuts(c);drawRailSide(c,tr,true);drawReviveFront(c);drawFireball(c);drawDanger(c,1);drawSonar(c);
   for(const p of G.particles){const k=p.life/p.max;
     if(p.type==='smoke'){c.fillStyle=p.rgb?`rgba(${p.rgb},${(1-k)*.36})`:p.trail?`rgba(230,230,230,${(1-k)*.35})`:`rgba(55,52,50,${(1-k)*.45})`;c.beginPath();c.arc(p.x,p.y,p.size*(1+k*1.8),0,Math.PI*2);c.fill();}
     else if(p.type==='case')SKIN.brass(c,p);
