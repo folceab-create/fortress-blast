@@ -604,6 +604,8 @@ body.pc .mlist{display:grid;grid-template-columns:1fr 1fr;gap:10px}body.pc .mlis
 body.compact #windPl{width:150px;height:43px;border-width:2px;border-radius:10px}body.compact #windSign{width:146px;height:38px}
 body.pc #windPl{width:248px;height:68px}body.pc #windSign{width:240px;height:63px}
 #optMap canvas{object-fit:cover}
+/* the chosen plate opens the stage when it is tapped again: a small lens says so */
+#optMap button.on:not([data-v=random])::after{content:"";position:absolute;right:7px;top:7px;width:20px;height:20px;border-radius:50%;pointer-events:none;background:#141b18cc url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23fff3d0' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='9' cy='9' r='3.9'/%3E%3Cpath d='M12 12l3 3'/%3E%3C/svg%3E")}
 /* ---------- the lobby deck ---------- */
 #title{background:none}#lobbyCv{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;z-index:0;display:block}.home{z-index:1}
 #hero,body.pc #hero{overflow:visible;cursor:default}.home{overflow-x:clip}
@@ -7063,7 +7065,7 @@ seg('optMode2',[['br','バトルロイヤル'],['team','チームバトル']],nu
 seg('optPlayers',[2,3,4,5,6,7,8].map(n=>[n,n+'人']),null,v=>G.settings.players=+v);
 seg('optHumans',[0,1,2,3,4,5,6,7,8].map(n=>[n,n===0?'観戦':n+'人']),null,v=>G.settings.humans=+v);
 seg('optDiff',Object.entries(DIFFS).map(([k,d])=>[k,d.name]),null,v=>G.settings.diff=v);
-seg('optMap',[['random','🎲 ランダム'],...Object.entries(MAPS).map(([k,m])=>[k,m.icon+' '+m.name])],null,v=>{G.settings.map=v;if(PANO[v])panoOf(v);if(v!=='random'&&buildStagePlates.ok)stageZoom(v,$('optMap').querySelector('.on'));});
+seg('optMap',[['random','🎲 ランダム'],...Object.entries(MAPS).map(([k,m])=>[k,m.icon+' '+m.name])],null,v=>{const again=G.settings.map===v;G.settings.map=v;if(PANO[v])panoOf(v);if(again&&v!=='random'&&buildStagePlates.ok)stageZoom(v,$('optMap').querySelector('.on'));});
 try{const hd=window.claude?.hot;if(hd){if(hd.data&&hd.data.settings)Object.assign(G.settings,hd.data.settings);hd.snapshot(()=>({settings:G.settings}));}}catch(e){}
 
 // =====================================================================
