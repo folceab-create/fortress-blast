@@ -3557,8 +3557,8 @@ function drawRaijin(c){const R=G.raijin;if(!R)return;const t=G.time-R.t0;if(t>R.
   c.globalCompositeOperation='lighter';c.strokeStyle='rgba(255,250,200,.9)';c.lineWidth=2.4;for(let k=0;k<5;k++){const a=Math.random()*6.283;let x=Math.cos(a)*150,y=Math.sin(a)*150;c.beginPath();c.moveTo(x,y);for(let m=0;m<5;m++){x*=.74;y*=.74;x+=rand(-15,15);y+=rand(-15,15);c.lineTo(x,y);}c.stroke();}
   c.restore();c.save();c.globalAlpha=al;{const jr=R.JR*Math.min(1,t/.35),q=c.createRadialGradient(R.x,R.y,jr*.3,R.x,R.y,jr);q.addColorStop(0,'rgba(255,220,90,.05)');q.addColorStop(.92,'rgba(255,220,90,.26)');q.addColorStop(1,'rgba(255,240,170,0)');c.fillStyle=q;c.beginPath();c.arc(R.x,R.y,jr,0,6.283);c.fill();c.save();c.translate(R.x,R.y);c.strokeStyle='#ffe35a';c.lineWidth=5;c.beginPath();c.arc(0,0,jr,0,6.283);c.stroke();c.lineWidth=2;c.rotate(T*.7);c.setLineDash([22,12]);c.beginPath();c.arc(0,0,Math.max(0,jr-13),0,6.283);c.stroke();c.setLineDash([]);c.restore();c.font='900 20px "Zen Kaku Gothic New",system-ui,sans-serif';c.textAlign='center';c.lineWidth=4;c.strokeStyle='rgba(0,0,0,.7)';c.strokeText('裁きの輪',R.x,R.y-jr-14);c.fillStyle='#ffe35a';c.fillText('裁きの輪',R.x,R.y-jr-14);}
   for(const o of R.tg){if(!o.alive)continue;const B=R.big.has(o);c.save();c.translate(o.x,o.y-HC);c.rotate(-T*2.4);c.strokeStyle=B?'rgba(255,90,60,.98)':'rgba(200,220,255,.7)';c.lineWidth=B?5:2;const rr=(B?62:40)+8*Math.sin(T*12);c.setLineDash([16,9]);c.beginPath();c.arc(0,0,rr,0,6.283);c.stroke();c.setLineDash([]);for(let k=0;k<4;k++){c.rotate(Math.PI/2);c.beginPath();c.moveTo(rr+14,0);c.lineTo(rr-4,-7);c.lineTo(rr-4,7);c.closePath();c.stroke();}c.restore();}c.restore();}
-// ===================== battle intro: the stage, who is who, who goes first (about 7 s), then the first turn =====================
-const INTRO={dur:7,roll:4.4,land:5.6};
+// ===================== battle intro: the stage, who is who, how a turn goes, who goes first, then the start (about 8.6 s) =====================
+const INTRO={dur:8.6,rule:2.5,shot:2.75,roll:4.7,land:5.9,go:7.25};
 function introMine(t){return!!t&&!t.isCPU&&(NET.on?t.ownerPeer===myPeer():G.settings.humans===1);}
 function startIntro(){if(G.training||!G.tanks.length)return;
   const L=G.tanks.slice().sort((a,b)=>a.x-b.x),xs=L.map(t=>t.x),ys=L.map(t=>t.y),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
@@ -3566,56 +3566,88 @@ function startIntro(){if(G.training||!G.tanks.length)return;
   const fi=G.firstIdx!=null&&G.tanks[G.firstIdx]?G.firstIdx:null,ring=L.map(t=>t.i);
   // the roulette always ends on the first player, so every screen shows the same hops
   const K=Math.max(10,ring.length*2+2),pos=fi!=null?Math.max(0,ring.indexOf(fi)):0,hops=[];for(let j=0;j<K;j++)hops.push({at:INTRO.roll+(INTRO.land-INTRO.roll)*Math.pow(j/(K-1),1.7),i:ring[((pos-(K-1-j))%ring.length+ring.length)%ring.length]});
-  G.intro={t:0,end:INTRO.dur,fi,order:L.map(t=>t.i),hops,hop:-1,x:(x0+x1)/2,y:(y0+y1)/2-50,z:z0,said:{},shown:L.map((t,k)=>1+k*Math.min(.13,1/L.length))};
+  // the sample exchange: your tank and its nearest neighbour (or the middle two) trade one shot each
+  const me=L.findIndex(introMine),pa=me>=0?me:Math.max(0,Math.floor(L.length/2)-1),pb=me>=0?(me+1<L.length?me+1:me-1):pa+1,duo=[L[pa],L[clamp(pb,0,L.length-1)]].map(t=>t.i);
+  G.intro={t:0,end:INTRO.dur,fi,order:L.map(t=>t.i),hops,hop:-1,duo,x:(x0+x1)/2,y:(y0+y1)/2-50,z:z0,said:{},shown:L.map((t,k)=>1+k*Math.min(.13,1/L.length))};
   try{clearTimeout(bannerTimer);$('banner').classList.remove('show');}catch(e){}
-  document.body.classList.add('bintro');cam.shot=0;cam.fit=0;cam.wide=0;cam.mode='point';cam.obj=null;cam.allView=true;cam.px=G.intro.x;cam.py=G.intro.y;cam.tz=z0;cam.z=z0;
+  document.body.classList.add('bintro');cam.shot=0;cam.fit=0;cam.wide=0;cam.mode='point';cam.obj=null;cam.allView=true;cam.px=G.intro.x;cam.py=G.intro.y;cam.tz=z0;
+  cam.z=z0*.55;cam.y=G.intro.y-SH/cam.z*.75; // start far out and high, then swoop down onto the field
   clampCam();}
 function endIntro(){gateClose();if(!G.intro)return;G.intro=null;document.body.classList.remove('bintro');cam.allView=false;}
+// a puff of dust and grit where a tank is named
+function introDust(o,n,big){for(let k=0;k<n;k++){const d=Math.random()<.5?-1:1;G.particles.push({type:'smoke',x:o.x+d*rand(4,26),y:o.y-4,vx:d*rand(30,big?190:110),vy:rand(-70,-15),life:0,max:rand(.6,1.1),size:rand(5,big?13:9),rgb:'205,190,160'});}
+  for(let k=0;k<(big?18:6);k++)G.particles.push({type:'debris',x:o.x+rand(-14,14),y:o.y-6,vx:rand(-160,160),vy:rand(-420,-160),g:900,life:0,max:rand(.5,.9),size:2+Math.random()*2.5,color:'#8a7a5a'});}
+function introSparks(o){for(let k=0;k<34;k++){const a=Math.random()*Math.PI*2,v=rand(220,520);G.particles.push({type:'spark',x:o.x,y:o.y-24,vx:Math.cos(a)*v,vy:Math.sin(a)*v-160,life:0,max:rand(.5,.9),col:k%3?'255,214,90':'255,255,235'});}}
 function introStep(dt){const I=G.intro;if(G.state==='title'||G.state==='over'){endIntro();return;}
   I.t+=dt;const t=I.t,say=(k,f)=>{if(!I.said[k]){I.said[k]=1;f();}};
   say('title',()=>{sfx.P('cutin',{v:.7});sfx.P('bump',{v:.8,delay:.2});});
-  I.shown.forEach((at,k)=>{if(t>=at)say('tag'+k,()=>sfx.P('clunk',{v:.35,rate:1.25,gap:0}));});
-  if(t>=2.4)say('rule',()=>sfx.P('tick',{v:.7}));
+  if(t>=.35)say('slam',()=>{G.shake=Math.max(G.shake,6);sfx.P('drum',{v:.6});});
+  I.order.forEach((ti,k)=>{if(t>=I.shown[k])say('tag'+k,()=>{const o=G.tanks[ti];sfx.P('clunk',{v:.35,rate:1.25,gap:0});if(o&&o.alive)introDust(o,7,0);});});
+  if(t>=INTRO.rule)say('rule',()=>sfx.P('tick',{v:.7}));
+  // the sample exchange: a launch, then a hit, each way
+  for(const [k,at] of [[0,INTRO.shot],[1,INTRO.shot+.9]]){const A=G.tanks[I.duo[k]],B=G.tanks[I.duo[1-k]];if(!A||!B||A===B)continue;
+    if(t>=at)say('fire'+k,()=>sfx.P('l_cannon',{v:.45}));if(t>=at+.62)say('hit'+k,()=>{sfx.P('e_s1',{v:.5});G.particles.push({type:'flash',x:B.x,y:B.y-20,R:46,life:0,max:.3});introDust(B,8,0);});}
   if(I.fi!=null){for(let j=I.hop+1;j<I.hops.length&&t>=I.hops[j].at;j++){I.hop=j;sfx.P('tick',{v:.55,rate:1.25-j/I.hops.length*.35,gap:0});}
-    if(t>=INTRO.land)say('land',()=>{sfx.P('rodset',{v:.9});sfx.P('clunk',{v:1,rate:.9});});}
+    if(t>=INTRO.land)say('land',()=>{const f=G.tanks[I.fi];sfx.P('rodset',{v:.9});sfx.P('clunk',{v:1,rate:.9});G.flash=Math.max(G.flash,.5);G.shake=Math.max(G.shake,8);if(f){introSparks(f);introDust(f,14,1);}});}
+  if(t>=INTRO.go)say('go',()=>{sfx.P('drum',{v:1});sfx.P('x_fwbig',{v:.35,delay:.05});G.shake=Math.max(G.shake,14);G.flash=Math.max(G.flash,.45);});
   cam.mode='point';cam.obj=null;cam.allView=true;cam.fit=0;
   const f=I.fi!=null&&t>=INTRO.land+.15?G.tanks[I.fi]:null;
-  if(f){cam.px=f.x;cam.py=f.y-70;cam.tz=clamp(Math.max(I.z*1.7,SW<720?.8:1),I.z,1.25);}else{cam.px=I.x;cam.py=I.y;cam.tz=I.z;}
+  if(f){cam.px=f.x;cam.py=f.y-70;cam.tz=clamp(Math.max(I.z*1.7,SW<720?.8:1),I.z,1.25)*(t>=INTRO.go?1.08:1);}else{cam.px=I.x;cam.py=I.y;cam.tz=I.z;}
   if(t>=I.end)endIntro();}
 function skipIntro(){if(G.intro&&!NET.on&&G.intro.t>.4){sfx.P('clunk',{v:.6});endIntro();return true;}return false;}
-function drawIntro(c){const I=G.intro;if(!I)return;const t=I.t,w=SW,h=SH,Z=Math.min(w*.1,h*.105);
+function drawIntro(c){const I=G.intro;if(!I)return;const t=I.t,w=SW,h=SH,Z=Math.min(w*.1,h*.105),scr=o=>[(o.x-cam.x)*cam.z,(o.y-cam.y)*cam.z];
   const fin=clamp((I.end-t)/.35,0,1),bar=h*.085*easeO(clamp(t/.4,0,1))*fin;
   c.save();c.textAlign='center';c.lineJoin='round';
+  // the roulette: the field dims and a spotlight follows the lit tank
+  {const hi=I.fi!=null&&I.hop>=0?G.tanks[I.hops[I.hop].i]:null,dim=clamp((t-INTRO.roll)/.3,0,1)*clamp((INTRO.go+.2-t)/.4,0,1);
+    if(hi&&dim>0){const[sx,sy]=scr(hi),R=Math.max(60,120*cam.z)*(t>=INTRO.land?1.25:1),g=c.createRadialGradient(sx,sy-20*cam.z,R*.55,sx,sy-20*cam.z,R*1.6);g.addColorStop(0,'rgba(6,8,8,0)');g.addColorStop(1,`rgba(6,8,8,${.55*dim})`);c.fillStyle=g;c.fillRect(0,0,w,h);
+      c.globalAlpha=.18*dim;c.fillStyle='#fff3c0';c.beginPath();c.moveTo(sx-R*.25,0);c.lineTo(sx+R*.25,0);c.lineTo(sx+R*.8,sy);c.lineTo(sx-R*.8,sy);c.closePath();c.fill();c.globalAlpha=1;}}
+  // the sample exchange: a dotted arc, a shell riding it, a burst where it lands
+  {const a=clamp(Math.min((t-INTRO.shot+.15)/.2,(INTRO.roll-.05-t)/.3),0,1);
+    for(const k of[0,1]){const A=G.tanks[I.duo[k]],B=G.tanks[I.duo[1-k]],t0=INTRO.shot+k*.9;if(!A||!B||A===B||a<=0||t<t0-.15)continue;
+      const[ax,ay0]=scr(A),[bx,by0]=scr(B),ay=ay0-22*cam.z,by=by0-22*cam.z,d=Math.abs(bx-ax),top=Math.min(ay,by)-Math.max(50,d*.42),P=u=>{const x=lerp(ax,bx,u),y=(1-u)*(1-u)*ay+2*u*(1-u)*(top*2-(ay+by)/2)+u*u*by;return[x,y];};
+      const u=clamp((t-t0)/.62,0,1),fade=a*clamp((t0+1.6-t)/.3,0,1);if(fade<=0)continue;
+      c.save();c.globalAlpha=fade*.9;c.fillStyle=k?'#7fe4ff':'#ffd257';for(let q=0;q<=u*24;q++){const[x,y]=P(q/24);c.beginPath();c.arc(x,y,2.4,0,Math.PI*2);c.fill();}
+      if(u<1){const[x,y]=P(u);c.fillStyle='#fff';c.strokeStyle='#0d1311';c.lineWidth=2;c.beginPath();c.arc(x,y,5.5,0,Math.PI*2);c.fill();c.stroke();}
+      else{const v=clamp((t-t0-.62)/.35,0,1);if(v<1){c.globalAlpha=fade*(1-v);c.strokeStyle='#ffb347';c.lineWidth=4;c.beginPath();c.arc(bx,by,10+v*36,0,Math.PI*2);c.stroke();}
+        c.globalAlpha=fade*clamp(1-v*.6,0,1);c.font=`400 ${Math.round(Math.max(14,Z*.28))}px "Dela Gothic One",sans-serif`;c.lineWidth=4;c.strokeStyle='#0d1311';c.strokeText(k?'お返し！':'ドーン！',bx,by-24-v*10);c.fillStyle=k?'#7fe4ff':'#ffd257';c.fillText(k?'お返し！':'ドーン！',bx,by-24-v*10);}
+      c.restore();}}
   c.fillStyle='#0b100e';c.fillRect(0,0,w,bar);c.fillRect(0,h-bar,w,bar);
   if(bar>6){c.save();c.beginPath();c.rect(0,bar-5,w,5);c.rect(0,h-bar,w,5);c.clip();for(let x=-40+(t*40)%28;x<w+40;x+=28){c.fillStyle='#f2b93b';c.beginPath();c.moveTo(x,0);c.lineTo(x+14,0);c.lineTo(x+14-h*.02,h);c.lineTo(x-h*.02,h);c.fill();}c.restore();}
   const big=(tx,x,y,z,col,a=1,sc=1)=>{if(a<=0)return;c.globalAlpha=a;c.font=`400 ${z}px "Dela Gothic One",sans-serif`;const m=c.measureText(tx).width,k=Math.min(sc,(w*.92)/Math.max(1,m));c.save();c.translate(x,y);c.scale(k,k);c.lineWidth=z*.24;c.strokeStyle='#0d1311';c.strokeText(tx,0,0);c.fillStyle=col;c.fillText(tx,0,0);c.restore();c.globalAlpha=1;};
   const small=(tx,x,y,z,col,a=1)=>{if(a<=0)return;c.globalAlpha=a;c.font=`800 ${z}px sans-serif`;c.lineWidth=z*.3;c.strokeStyle='rgba(8,12,10,.9)';c.strokeText(tx,x,y);c.fillStyle=col;c.fillText(tx,x,y);c.globalAlpha=1;};
-  const win=(a,b,fi=.25,fo=.3)=>clamp(Math.min((t-a)/fi,(b-t)/fo),0,1);
+  // a steel plate that slides in under a headline
+  const plate=(y,hh,col,a,from)=>{if(a<=0)return;const e=easeO(from),x0=-w*.1+(1-e)*-w;c.save();c.globalAlpha=a*.9;c.fillStyle='rgba(13,19,17,.78)';c.beginPath();c.moveTo(x0,y-hh*.62);c.lineTo(x0+w*1.2,y-hh*.62-12);c.lineTo(x0+w*1.2,y+hh*.38-12);c.lineTo(x0,y+hh*.38);c.closePath();c.fill();c.fillStyle=col;c.fillRect(x0,y+hh*.38-3,w*1.2,3);c.fillRect(x0,y-hh*.62-1,w*1.2,2);c.restore();};
+  const win=(a,b,fi=.25,fo=.3)=>clamp(Math.min((t-a)/fi,(b-t)/fo),0,1),ty=bar+Z*1.35;
   // 1) the stage and the kind of match
-  {const a=win(.2,2.35),u=easeO(clamp((t-.2)/.3,0,1)),MP=MAPS[G.terrain&&G.terrain.type]||{name:''},n=G.tanks.length,ty=bar+Z*1.35;
+  {const a=win(.2,2.4),u=easeO(clamp((t-.2)/.3,0,1)),MP=MAPS[G.terrain&&G.terrain.type]||{name:''},n=G.tanks.length;
+    plate(ty+Z*.25,Z*2.05,'#f2b93b',a,clamp((t-.05)/.35,0,1));
     big(MP.name,w/2,ty,Z*1.1,'#ffd257',a,lerp(1.6,1,u));
     const md=G.team?`🔴 ${G.tanks.filter(o=>o.team===0).length} vs ${G.tanks.filter(o=>o.team===1).length} 🔵　チームバトル`:`${n}人バトルロイヤル`;small(md,w/2,ty+Z*.62,Math.max(14,Z*.3),'#ffffff',a);
-    if(MP.gim)small('ギミック：'+MP.gim,w/2,ty+Z*.62+Math.max(18,Z*.34),Math.max(12,Z*.22),'#cfe3da',a*.95);}
+    if(MP.gim)small('ギミック：'+MP.gim,w/2,ty+Z*.62+Math.max(18,Z*.34),Math.max(12,Z*.22),'#cfe3da',a*.95);
+    if(t>.2&&t<.75){const v=(t-.2)/.55;c.save();c.globalAlpha=(1-v)*.7;c.fillStyle='#fff8d8';c.fillRect(0,ty-Z*.9,w*v*1.3-w*.3,Z*1.25);c.restore();}}
   // 2) how the match goes
-  {const a=win(2.4,4.35),u=easeO(clamp((t-2.4)/.3,0,1)),ty=bar+Z*1.35;
+  {const a=win(INTRO.rule,INTRO.roll-.05),u=easeO(clamp((t-INTRO.rule)/.3,0,1));
+    plate(ty+Z*.2,Z*1.75,'#7fe4ff',a,clamp((t-INTRO.rule+.1)/.35,0,1));
     big('交代で1発ずつ撃ち合おう！',w/2,ty,Z*.78,'#7fe4ff',a,lerp(1.3,1,u));
     small(G.team?'相手チームを全員倒したら勝ち':'最後まで生き残った人の勝ち',w/2,ty+Z*.62,Math.max(14,Z*.3),'#ffffff',a);
     if(!NET.on&&G.settings.humans>1)small('自分の番が来たら端末を交代してね',w/2,ty+Z*.62+Math.max(18,Z*.34),Math.max(12,Z*.24),'#ffe9a0',a);}
   // 3) who goes first
-  {const a=clamp((t-INTRO.roll)/.2,0,1)*fin,ty=bar+Z*1.35;
-    if(I.fi==null)big('まもなく開始！',w/2,ty,Z*.9,'#ffd257',a);
-    else if(t<INTRO.land)big('先攻は…',w/2,ty,Z*.85,'#ffd257',a);
-    else{const f=G.tanks[I.fi],u=easeO(clamp((t-INTRO.land)/.25,0,1));big(introMine(f)?'あなたが先攻！':`${f.name} から開始！`,w/2,ty,Z*.85,f.color,a,lerp(1.5,1,u));small(f.ch.name,w/2,ty+Z*.6,Math.max(14,Z*.3),'#ffffff',a);}}
+  {const a=clamp((t-INTRO.roll)/.2,0,1)*clamp((INTRO.go-t)/.2,0,1),f=I.fi!=null?G.tanks[I.fi]:null;
+    if(!f)big('まもなく開始！',w/2,ty,Z*.9,'#ffd257',a);
+    else if(t<INTRO.land){const dots='…'.slice(0,1);big('先攻は'+dots,w/2,ty,Z*.85,'#ffd257',a,1+.04*Math.sin(t*18));}
+    else{const u=easeO(clamp((t-INTRO.land)/.25,0,1));plate(ty+Z*.2,Z*1.75,f.color,a,clamp((t-INTRO.land)/.3,0,1));big(introMine(f)?'あなたが先攻！':`${f.name} から開始！`,w/2,ty,Z*.85,f.color,a,lerp(1.5,1,u));small(f.ch.name,w/2,ty+Z*.6,Math.max(14,Z*.3),'#ffffff',a);}}
   // name tags over the tanks, with "you" marked; the roulette lights one tag at a time
-  const hl=I.fi!=null&&I.hop>=0?I.hops[I.hop].i:-1,landed=t>=INTRO.land,tagA=clamp((INTRO.dur-.25-t)/.3,0,1);
+  const hl=I.fi!=null&&I.hop>=0?I.hops[I.hop].i:-1,landed=t>=INTRO.land,tagA=clamp((INTRO.go-.05-t)/.3,0,1);
   const fs=SW<720?11:13,rows=[];
   I.order.forEach((ti,k)=>{const o=G.tanks[ti];if(!o||t<I.shown[k])return;const a=clamp((t-I.shown[k])/.18,0,1)*tagA;if(a<=0)return;
-    const sx=(o.x-cam.x)*cam.z,sy=(o.y-cam.y)*cam.z;if(sx<-80||sx>w+80)return;
+    const[sx,sy]=scr(o);if(sx<-80||sx>w+80)return;
     c.font=`800 ${fs}px sans-serif`;const nm=o.name,cn=o.ch.name,mz=o.rr!=null&&!o.isCPU?fs*2.2:0,tw=Math.max(c.measureText(nm).width,c.measureText(cn).width*.85)+18+mz;
     const bx=clamp(sx,tw/2+6,w-tw/2-6),px=clamp(sx-bx,-tw/2+8,tw/2-8);const sp=introMine(o)?2:1;let lv=0;while(rows.some(r=>Math.abs(r.x-bx)<(r.w+tw)/2+4&&lv<r.lv+r.sp&&r.lv<lv+sp))lv++;rows.push({x:bx,w:tw,lv,sp});
-    const on=ti===hl,pop=on?(landed?1.18:1.1):1,y=sy-Math.max(30,58*cam.z)-lv*(fs*2.6+6)-(1-easeO(a))*12;
+    const on=ti===hl,pop=(on?(landed?1.18:1.1):1)*(1+.25*(1-easeO(a))),y=sy-Math.max(30,58*cam.z)-lv*(fs*2.6+6)-(1-easeO(a))*18;
     if(!o.alive)c.globalAlpha=a*.45;else c.globalAlpha=a;
-    if(on){c.save();c.globalAlpha=a*(landed?1:.85);c.strokeStyle=landed?o.color:'#ffd257';c.lineWidth=landed?5:4;c.beginPath();c.arc(sx,sy-14*cam.z,Math.max(22,40*cam.z)*(landed?1+.08*Math.sin(t*10):1),0,Math.PI*2);c.stroke();c.restore();}
+    if(on){c.save();c.globalAlpha=a*(landed?1:.85);c.strokeStyle=landed?o.color:'#ffd257';c.lineWidth=landed?5:4;c.beginPath();c.arc(sx,sy-14*cam.z,Math.max(22,40*cam.z)*(landed?1+.08*Math.sin(t*10):1),0,Math.PI*2);c.stroke();
+      if(landed){const v=clamp((t-INTRO.land)/.6,0,1);if(v<1){c.globalAlpha=a*(1-v);c.lineWidth=3;c.beginPath();c.arc(sx,sy-14*cam.z,Math.max(22,40*cam.z)*(1+v*2.2),0,Math.PI*2);c.stroke();}}c.restore();}
     c.save();c.translate(bx,y);c.scale(pop,pop);const bh=fs*2.3;
     c.fillStyle=on?'rgba(40,30,8,.95)':'rgba(13,19,17,.88)';rrect(c,-tw/2,-bh,tw,bh,6);c.fill();c.fillStyle=o.color;c.fillRect(-tw/2,-bh,5,bh);
     c.strokeStyle=on?'#ffd257':'rgba(255,255,255,.18)';c.lineWidth=on?2:1;rrect(c,-tw/2,-bh,tw,bh,6);c.stroke();
@@ -3623,6 +3655,11 @@ function drawIntro(c){const I=G.intro;if(!I)return;const t=I.t,w=SW,h=SH,Z=Math.
     c.textAlign='center';c.fillStyle='#fff';c.font=`800 ${fs}px sans-serif`;if(mz){drawMedal(c,o.rr,-tw/2+7+mz/2,-bh/2,mz);c.textAlign='center';c.fillStyle='#fff';c.font=`800 ${fs}px sans-serif`;}c.fillText(nm,3+mz/2,-bh+fs*1.05);c.fillStyle='#cfe3da';c.font=`700 ${Math.round(fs*.85)}px sans-serif`;c.fillText(cn,3+mz/2,-bh+fs*2);
     if(introMine(o)){const b=Math.sin(t*6)*3;c.font=`400 ${fs+3}px "Dela Gothic One",sans-serif`;c.lineWidth=4;c.strokeStyle='#0d1311';c.strokeText('あなた ▼',0,-bh-8+b);c.fillStyle='#ffd257';c.fillText('あなた ▼',0,-bh-8+b);}
     c.restore();c.globalAlpha=1;});
+  // 4) the start: a slammed headline and stripes that wipe across
+  {const v=t-INTRO.go;if(v>=0){const a=clamp(Math.min(v/.08,(I.end-t)/.3),0,1),u=easeO(clamp(v/.22,0,1)),cy=h*.45;
+      c.save();c.globalAlpha=a*.85;c.fillStyle='rgba(10,12,10,.7)';const sh=Z*1.9;c.fillRect(0,cy-sh*.62,w,sh);c.globalAlpha=a;
+      c.beginPath();c.rect(0,cy-sh*.62,w,6);c.rect(0,cy+sh*.38-6,w,6);c.clip();for(let x=-40-(v*260)%28;x<w+40;x+=28){c.fillStyle='#f2b93b';c.beginPath();c.moveTo(x,0);c.lineTo(x+14,0);c.lineTo(x+14-h*.02,h);c.lineTo(x-h*.02,h);c.fill();}c.restore();
+      big('バトル開始！',w/2,cy,Z*1.25,'#ff6a4d',a,lerp(2.6,1,u));}}
   if(!NET.on&&t>.4&&fin>0){c.textAlign='right';small('タップでスキップ ▶',w-14,h-Math.max(10,bar*.35),Math.max(11,Z*.2),'#e8eee9',.75*fin);}
   c.restore();}
 function skipLocal(t){coinsFall();showBanner('時間切れ！','#ff8a6a',`${t.name} はパス`,1.2);G.state='settling';G.settle=0;t.charging=false;if(NET.on)NET.firedN=NET.turnN;}
