@@ -2828,7 +2828,7 @@ frost:['氷の体','滑らない。炎上もすぐ消える'],
 pyro:['火遊び','炎上も火の海も効かない。火の上で番を迎えると体力+3'],
 thunder:['嵐を呼ぶ体','受ける雷が半分。雨と吹雪では移動1.3倍、被ダメージ1割減'],
 hanabi:['緊急打ち上げ','落ちて負けるとき1回だけ、花火になって吹き飛ぶ（体力-10）'],
-shogun:['間合い','すぐ近くで番を終えた敵を自動で斬る。自分から近づいて番を終えたときも斬る。状態異常の敵には、すべての斬撃が1.4倍']};
+shogun:['間合い','光る範囲の中で番を終えた敵を自動で斬る（威力30）。自分から近づいて番を終えたときも斬る。状態異常の敵には、すべての斬撃が1.4倍']};
 for(const c of CHARS)c.ps=PASSIVE[c.id];
 const isP=(t,id)=>!!t&&t.ch.id===id,stormy=()=>G.weather==='rain'||G.weather==='blizz',paTxt=(t,s,c='#ffe08a',z=17)=>addText(t.x,t.y-118,s,c,z);
 const zap=(t,d)=>isP(t,'thunder')?Math.max(1,Math.round(d*.5)):d; // lightning
@@ -4254,7 +4254,7 @@ function* planGen(t,allowMove){
     let bestC=null;const enemies=G.tanks.filter(o=>foe(t,o));
     for(const cd of cands){if((G.planMs||0)>1100&&cd!==cands[0]&&bestC)break;const ev=yield* cpuEval(t,cd.x,cd.y,e,D,true);let s=ev.best.s>-1e9&&ev.best.s>0?ev.best.s:-ev.close.d/40;s-=spotRisk(t,cd.x,cd.y,enemies,D);
       if(G.twOn&&t.ch.shots[0].close)s+=clamp((nearestFoe(t,t.x,t.y)-nearestFoe(t,cd.x,cd.y))/300,-.5,1)*9; // an infighter wants to be close
-      if(isP(t,'shogun')){const n=nearestFoe(t,cd.x,cd.y);s+=n<=SG.R*.95?15:clamp((nearestFoe(t,t.x,t.y)-n)/300,-.5,1)*7;}
+      if(isP(t,'shogun')){const n=nearestFoe(t,cd.x,cd.y);s+=n<=SG.R*.95?22:clamp((nearestFoe(t,t.x,t.y)-n)/300,-.5,1)*7;}
       if(cd.dist>0&&!cd.via)s-=mineOn(t,t.x,cd.x,cd.y)*26;if(cd.crate)s+=crateValue(t,cd.crate);s-=cd.dist*.02+(cd.drop||0)*1.2;cd.score=s;if(!bestC||s>bestC.score)bestC=cd;}
     if(bestC&&bestC.dist>0&&bestC.score>cands[0].score+3)return{move:bestC.dir,toX:bestC.toX??bestC.x};
   }
@@ -4346,8 +4346,8 @@ function startMatch(picks){setTimeout(()=>{G.forceType=null;},0);
  C('frost').shots[1].dmg=5;C('frost').shots[0].dmg=32;C('frost').shots[2].dmg=46;Object.assign(C('bouncer').shots[1],{dmg:17,direct:5});C('bouncer').shots[2].dmg=56;C('thunder').shots[1].dmg=14;C('missile').shots[0].ek=5.2;C('missile').shots[1].ek=4.7;}
 // ===================== ショーグン: he pins with arrows, comes in along his rope and cuts. Every number of this character stands here =====================
 //  間合い R wide / DY high, dmg per cut, bad: every cut on somebody with a status problem; 桜吹雪: cut each, at most max per target, fin for the last one
-const SG={R:150,DY:84,dmg:16,bad:1.4,cut:9,max:5,fin:26,ropes:3};
-{const S={id:'shogun',climb:60,icon:'🏯',name:'ショーグン',role:'接近戦',hp:106,aMin:5,aMax:72,move:1,desc:'火矢で燃やし、鉤縄で近づき、間合いに入った敵を斬る。',
+const SG={R:150,DY:84,dmg:30,bad:1.4,cut:9,max:5,fin:26,ropes:3};
+{const S={id:'shogun',climb:60,icon:'🏯',name:'ショーグン',role:'接近戦',hp:136,aMin:5,aMax:72,move:1,desc:'火矢で燃やし、鉤縄で近づき、間合いに入った敵を斬る。',
   shots:[{name:'火矢',look:'arrow',r:27,dmg:14,direct:4,size:5,count:3,gap:.42,seq:1,fan:[2.2,6],burn:2,desc:'火のついた矢を、間をおいて3本続けて撃つ。2本目からは上下に角度を変えて飛ぶ。当たった敵は2ターンのあいだ炎上する。炎上している敵は、刀で斬ると威力が'+SG.bad+'倍'},
          {name:'鉤縄',look:'hook',hook:1,reach:720,r:10,dmg:0,direct:18,size:6,speed:1.3,gMul:.7,windMul:0,ammo:3,desc:'鉤のついた縄を投げる。撃ったあとも残りの燃料で移動でき、「ターン終了」で番を終える。当たった敵は次の自分の番に移動できない。縄はそのまま残って歩ける足場になり、ショーグンは縄の上なら燃料が半分で済む。縄は2回撃たれると切れる'},
          {name:'桜吹雪',look:'petal',ss:1,sak:1,r:16,dmg:0,count:60,sct:17,pvar:.75,life:8,size:5,gMul:.55,aim:[60,90],desc:'桜の吹雪を上へ放つ（射角は60〜90度だけ）。花びらは散らばり、ひらひら舞い落ちるあいだだけ敵に当たる。当たった敵の背後へ次々に現れ、当たった数だけ斬る（1人につき最大5回）。一番多く当たった敵は最後に回り、とどめのひと太刀が入る'}]};
@@ -4366,6 +4366,19 @@ function sgCut(s,o,dm,big,mult=1){if(ailing(o)){dm*=SG.bad;if(!(G.time-(o.ailT??
   G.shake=Math.max(G.shake,big?20:6);if(big)G.flash=Math.max(G.flash,.5);sfx.P('l_blade',{v:big?1.1:.7,rate:big?.85:1.25+Math.random()*.2,gap:0});sfx.P(big?'slamhit':'punch',{v:big?.9:.45,rate:big?1.1:1.5,gap:0});applyDamage(o,dm,s);}
 const sgAt=(s,x,y,f)=>{s.x=clamp(x,16,W-16);s.y=y;s.facing=f;s.tilt=s.tiltT=0;s.falling=false;s.vy=0;s.fallAcc=0;s.fallFrom=y;};
 const sgFree=s=>{s.ride=0;s.falling=false;s.vy=0;s.fallAcc=0;s.fallFrom=s.y;s.tilt=s.tiltT=tiltFor(s,s.x,s.y);};
+// ---- the reach on the field: the ground on which a turn would end with the sword, its two edges, and whoever stands in it ----
+function maGround(t){const T=G.terrain,k=[Math.round(t.x),Math.round(t.y),T.version].join();if(t.maK===k)return t.maG;const L=[];let run={};
+  for(let x=-SG.R;x<=SG.R;x+=3){const X=Math.round(t.x)+x,now={};if(X>2&&X<W-3)for(let y=Math.max(2,Math.round(t.y)-SG.DY),e=Math.min(H-2,Math.round(t.y)+SG.DY);y<=e;y++)if(T.isSolid(X,y)&&!T.isSolid(X,y-1)){let free=1;for(let q=3;q<=27&&free;q+=6)free=!T.isSolid(X,y-q);if(!free)continue;let b=null;for(const Y in run)if(Math.abs(Y-y)<=9&&(!b||Math.abs(Y-y)<Math.abs(b-y)))b=Y;const P=b!==null?run[b]:[];if(b!==null)delete run[b];else L.push(P);P.push([X,y]);now[y]=P;}run=now;}
+  t.maK=k;return t.maG=L.filter(P=>P.length>2);}
+function drawReach(c){if(G.state!=='aim'||G.warm)return;const cur=current(),me=myTank()||cur,T=G.time;if(!cur)return;
+  for(const t of G.tanks){if(!t.alive||!isP(t,'shogun')||t.falling||t.knock)continue;const mine=t===cur;if(!mine&&!foe(t,cur))continue; // his own turn, or that of somebody he would cut
+    const bad=me&&foe(t,me),col=bad?'255,92,70':'255,206,96',al=mine&&t.weapon===2&&!onFoot(t)?.35:1,pu=.5+.5*Math.sin(T*3.2),x=t.x,y=t.y-HC,R=SG.R,D=SG.DY,z=clamp(.8/cam.z,1,1.7);
+    c.save();c.globalAlpha*=al;c.lineCap='round';c.lineJoin='round';const g=c.createLinearGradient(x-R,0,x+R,0);g.addColorStop(0,`rgba(${col},.2)`);g.addColorStop(.28,`rgba(${col},.05)`);g.addColorStop(.72,`rgba(${col},.05)`);g.addColorStop(1,`rgba(${col},.2)`);c.fillStyle=g;c.beginPath();if(c.roundRect)c.roundRect(x-R,y-D,2*R,2*D,26);else c.rect(x-R,y-D,2*R,2*D);c.fill();
+    c.setLineDash([11,9]);c.lineDashOffset=-T*16;for(const[w,k]of[[4.6*z,'rgba(20,14,26,.5)'],[2.2*z,`rgba(${col},${.7+.25*pu})`]]){c.lineWidth=w;c.strokeStyle=k;c.stroke();}c.setLineDash([]);
+    for(const P of maGround(t))for(const[w,k]of[[13,`rgba(${col},${.16+.1*pu})`],[4.4*z,`rgba(${col},${.75+.2*pu})`],[1.6*z,'rgba(255,255,255,.85)']]){c.lineWidth=w;c.strokeStyle=k;c.beginPath();P.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.stroke();}
+    // a small plate on the lower edge
+    c.save();c.translate(x,y+D);c.scale(z,z);c.fillStyle='rgba(24,18,30,.86)';c.strokeStyle=`rgb(${col})`;c.lineWidth=1.8;c.beginPath();if(c.roundRect)c.roundRect(-29,-10,58,20,10);else c.rect(-29,-10,58,20);c.fill();c.stroke();c.fillStyle=`rgb(${col})`;c.font='900 12.5px "Zen Kaku Gothic New",system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('間合い',0,.6);c.restore();c.restore();
+    c.save();for(const o of mine?G.tanks:[cur]){if(!o.alive||!foe(t,o)||!maNear(t,o))continue;const r=39+2*pu;c.strokeStyle='rgba(20,14,26,.55)';c.lineWidth=6*z;c.beginPath();c.arc(o.x,o.y-HC,r,0,6.2832);c.stroke();c.strokeStyle=`rgb(${col})`;c.lineWidth=3*z;c.stroke();}c.restore();}}
 // ---- 間合い: a turn that ends within his reach, by either side, is answered with the sword ----
 const maNear=(s,o)=>Math.abs(o.x-s.x)<=SG.R&&Math.abs(o.y-s.y)<=SG.DY;
 function maStart(){const a=current();if(G.maN===G.turnCount||!a||!a.alive||G.warm||G.turnCount<1)return false;G.maN=G.turnCount;const L=[],w=G.shotW;
@@ -6438,7 +6451,7 @@ function drawWorld(c){
     c.strokeStyle='rgba(255,230,120,.5)';c.lineWidth=1.5;c.beginPath();c.arc(ox,oy,Math.max(84,r0+22),A0,A1);c.stroke();
     const r=wa*RAD;c.setLineDash([6,6]);c.lineDashOffset=-G.time*30;c.strokeStyle='rgba(255,230,120,.9)';c.lineWidth=2;c.beginPath();{const ax=AM?AM.m[0]:ox+Math.cos(r)*34,ay=AM?AM.m[1]:oy-Math.sin(r)*34,L=AM?Math.max(70,140-r0):106;c.moveTo(ax+Math.cos(r)*4,ay-Math.sin(r)*4);c.lineTo(ax+Math.cos(r)*L,ay-Math.sin(r)*L);}c.stroke();c.restore();}
   if(G.training&&G.terrain.type==='training')drawTrainSigns(c);
-  if(G.fields&&G.fields.length){drawFields(c);c.setLineDash([]);}
+  if(G.fields&&G.fields.length){drawFields(c);c.setLineDash([]);}drawReach(c);
   drawBeams(c);drawWaves(c);drawPlane(c);drawEdges(c);
   coinTint(c);if(G.bgDark>G.time){c.fillStyle=`rgba(6,6,26,${.5*Math.min(1,(G.bgDark-G.time)/.8)})`;c.fillRect(cam.x-50,cam.y-50,SW/cam.z+100,SH/cam.z+100);}
   drawIce(c);drawReviveBack(c);drawNukeAim(c);drawSilo(c);SKIN.wrecks(c);drawRockets(c);drawDanger(c);drawHook(c);{const me=myTank();for(const t of G.tanks)if(t.alive&&t!==me)drawTank(c,t,t===cur);if(me&&me.alive)drawTank(c,me,me===cur);}drawCuts(c);drawRailSide(c,tr,true);drawReviveFront(c);drawFireball(c);drawDanger(c,1);drawSonar(c);
@@ -6614,7 +6627,7 @@ let wFold=true;
 // what the description bar talks about: the shell in flight, else the weapon selected by whoever's turn it is
 function wView(t){const q=G.shotW;if(q&&q.t===t&&q.n===G.turnCount&&(G.state!=='aim'||G.time<q.until))return{i:q.i,s:q.sh,k:'f'+q.i,fired:1};
   if(t.isCPU&&(G.state!=='aim'||G.cpu&&(G.cpu.phase==='think'||G.cpu.phase==='move')))return{i:t.weapon,s:shotOf(t,t.weapon),k:'t',think:1};return{i:t.weapon,s:shotOf(t,t.weapon),k:'s'+t.weapon};}
-function weaponInfo(){const t=current(),el=$('wInfo');if(!t||!el)return;if(G.state==='aim'&&onFoot(t)&&!t.isCPU&&isLocal(t)){el.classList.remove('foe');const fd=!document.body.classList.contains('pc')&&(wFold===null?true:wFold);el.innerHTML='<b>移動できる</b><em>攻撃はできない</em><p>残りの燃料で動ける。動き終わったら「ターン終了」を押す。敵のすぐ近くで終えると間合いで斬る</p>';el.classList.toggle('fold',fd);el.setAttribute('aria-expanded',String(!fd));return;}const v=wView(t),s=v.s,i=v.i,foe=t.isCPU||!isLocal(t),ready=!foe&&!v.fired&&canUse(t,i)&&comboReady(t,i),fold=!document.body.classList.contains('pc')&&(wFold===null?true:wFold);
+function weaponInfo(){const t=current(),el=$('wInfo');if(!t||!el)return;if(G.state==='aim'&&onFoot(t)&&!t.isCPU&&isLocal(t)){el.classList.remove('foe');const fd=!document.body.classList.contains('pc')&&(wFold===null?true:wFold);el.innerHTML='<b>移動できる</b><em>攻撃はできない</em><p>残りの燃料で動ける。動き終わったら「ターン終了」を押す。敵が光る範囲に入った所で終えると間合いで斬る</p>';el.classList.toggle('fold',fd);el.setAttribute('aria-expanded',String(!fd));return;}const v=wView(t),s=v.s,i=v.i,foe=t.isCPU||!isLocal(t),ready=!foe&&!v.fired&&canUse(t,i)&&comboReady(t,i),fold=!document.body.classList.contains('pc')&&(wFold===null?true:wFold);
   el.classList.toggle('foe',foe);const who=foe?`<u>${esc(t.name)}${v.think?'':v.fired?' が発射':' が選択中'}</u>`:'';if(v.think){el.innerHTML=who+'<em>武器を選んでいます…</em>';el.classList.toggle('fold',fold);el.setAttribute('aria-expanded',String(!fold));return;}
   const m=[];if(s.hook)m.push('威力 '+s.direct,'足止め','撃ったあとも移動できる');if(s.look==='arrow'&&s.burn)m.push('炎上');if(s.aim)m.push('射角 '+s.aim[0]+'〜'+s.aim[1]+'°');if(s.sak)m.push('斬撃 '+SG.cut+'×最大'+SG.max,'とどめ '+SG.fin);if(s.pod)m.push('威力 '+s.sub.dmg+'×'+s.pod);if(s.dmg)m.push(s.cap?'威力 最大'+s.cap:'威力 '+s.dmg+(s.count>1?'×'+s.count:'')+(s.direct?'＋直撃'+s.direct:''));if(s.r&&s.dmg)m.push('爆風 '+s.r);if(s.close)m.push('至近 ×1.4');if(s.dive)m.push('撃ち下ろし 最大×1.8');if(s.warp||s.coin)m.push('ターン消費なし');if(s.coin)m.push('コイン3枚');if(s.dash&&!s.slam)m.push('空振りならターン続行');if(s.dash&&!s.slam)m.push('連打 3×3〜7');if(i===1&&t.ch.shots[1].ammo)m.push('残り '+(G.training?'∞':t.ammo2)+'発');if(i===2)m.push('必殺技');if(s.instant)m.push('押すとすぐ発動');
   el.innerHTML=who+`<b>${esc(s.name)}</b>${m.map(q=>`<em>${esc(q)}</em>`).join('')}<p>${esc(s.desc||'')}</p>${ready?'<i>今撃つとコンボが決まる！</i>':t.ch.combo&&!foe&&!v.fired?`<i>${esc(t.ch.combo)}</i>`:''}`;el.classList.toggle('fold',fold);el.setAttribute('aria-expanded',String(!fold));}
@@ -6845,7 +6858,7 @@ async function enterRoom(code,asHost,K){
   const key=await newKey(),r=roomView(code);LK.reset();NET.key=key;NET.tk=K||null;NET.claim=null;NET.ownSeen=null;NET.ownJ='';NET.rid=asHost?rnd(8):null;
   NET.r=r;NET.code=code;NET.host=asHost;NET.hostPeer=null;NET.lastHostPr=null;NET.ignoreGame=null;NET.hostSeen=false;NET.watch=null;NET.parts=null;NET.job=null;NET.fresh=0;NET.me=null;NET.jt=Date.now();NET.known=new Set();
   r.onPeers(onPeersChange,e=>{setNetStatus('ルームとの接続が切れました（'+((e&&e.code)||'error')+'）');});
-  await r.presence({nc:14,n2:14,n3:14,n4:CHARS.length,nm:myName(),rr:RT.sent=RT.r(),ch:NET.myChar,sk:SKIN.mine,jt:NET.jt,host:asHost?1:null,game:null,turn:null,aim:null,fire:null,lobby:null,want:null,got:null,sit:null,snap:null,rv:1,mv:16,rdy:null,rgo:null,go:null,wq:null,ws:null,hb:1,bye:null,rt:null,own:null,bk:key?key[1]:null,rid:NET.rid});
+  await r.presence({nc:14,n2:14,n3:14,n4:14,n5:CHARS.length,nm:myName(),rr:RT.sent=RT.r(),ch:NET.myChar,sk:SKIN.mine,jt:NET.jt,host:asHost?1:null,game:null,turn:null,aim:null,fire:null,lobby:null,want:null,got:null,sit:null,snap:null,rv:1,mv:17,rdy:null,rgo:null,go:null,wq:null,ws:null,hb:1,bye:null,rt:null,own:null,bk:key?key[1]:null,rid:NET.rid});
   if(asHost){NET.hostPeer=myPeer();hostLobbyPresence();}
 }
 async function leaveRoom(){const r=NET.r;NET.r=null;NET.code=null;NET.host=false;NET.hostPeer=null;NET.on=false;NET.gameId=null;NET.watch=null;NET.job=null;NET.me=null;NET.claim=null;NET.ownSeen=null;LK.reset();BK.free();roomAdvert();try{if(r)await r.leave();}catch(e){}renderLobby();drawRooms();}
@@ -6887,7 +6900,7 @@ function lobbyMembers(){
   if(!NET.r)return[];
   const ps=NET.r.peers().filter(p=>p.kind==='viewer'&&p.presence&&typeof p.presence.nm==='string'&&!p.presence.bye&&LK.quiet(p.peer)<LINK.lobby);
   return ps.slice().sort((a,b)=>(b.peer===NET.hostPeer)-(a.peer===NET.hostPeer)||num(a.presence.jt)-num(b.presence.jt)||(a.peer<b.peer?-1:1))
-    .map(p=>({peer:p.peer,nm:str(p.presence.nm,12).trim()||'プレイヤー',ci:clamp(num(p.presence.ch,0)|0,-1,CHARS.length-1),sk:p.isMe?undefined:str(p.presence.sk,6),nc:p.isMe?CHARS.length:clamp(num(p.presence.n4,14)|0,1,CHARS.length),rr:p.isMe?RT.r():rrOk(p.presence.rr)}));
+    .map(p=>({peer:p.peer,nm:str(p.presence.nm,12).trim()||'プレイヤー',ci:clamp(num(p.presence.ch,0)|0,-1,CHARS.length-1),sk:p.isMe?undefined:str(p.presence.sk,6),nc:p.isMe?CHARS.length:clamp(num(p.presence.n5,14)|0,1,CHARS.length),rr:p.isMe?RT.r():rrOk(p.presence.rr)}));
 }
 function renderLobby(){
   const online=NET.mode==='online',inRoom=!!NET.r;
