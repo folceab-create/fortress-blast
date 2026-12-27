@@ -1378,9 +1378,8 @@ const mineSh=k=>({r:Math.min(128,58+k*13),dmg:30+Math.min(12,k*2),look:'bomb',is
 function mineChain(x,y,sh,owner){const wd=sh.widen,M=minesNear(x,y,sh.r);if(!M.length)return;M.sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y)||a.x-b.x);G.fields=G.fields.filter(f=>!M.includes(f));G.chain=G.chain||[];let k0=sh.wk||0;
   M.forEach((f,k)=>{const s=mineSh(wd?k0+k:0);if(!wd)delete s.widen;G.chain.push({x:f.x,y0:f.y-6,exact:1,sh:s,owner:G.tanks[f.own]||owner,mult:1,t:.16+k*.15});});addText(x,y-110,wd&&k0+M.length>1?'💣 誘爆 ×'+(k0+M.length)+'！':'💣 誘爆！','#ff9a3c',Math.min(44,30+(k0+M.length)*2));}
 // an enemy driving over a mine sets it off (a passing step counts too, so every client sees the same)
-function mineTouch(){if(G.state==='over'||G.state==='title')return;for(const t of G.tanks){const x0=t.mx??t.x;t.mx=t.x;if(!t.alive||t.ride||t.knock||t.ch.id==='grav')continue;const far=Math.abs(t.x-x0)>70,a=far?t.x:Math.min(x0,t.x),b=far?t.x:Math.max(x0,t.x);
-    for(const f of G.fields){if(f.k!=='mine'||f.dm===G.turnCount||f.fly||f.x<a-24||f.x>b+24||Math.abs(f.y-t.y)>26)continue;const o=G.tanks[f.own];if(o&&!foe(o,t))continue;G.fields=G.fields.filter(q=>q!==f);addText(f.x,f.y-96,'💥 地雷！','#ff8a3c',26);
-      explodeShot(f.x,f.y-8,{r:46,dmg:24,look:'bomb',isAfter:1,noChain:1},o||null,1);return;}}}
+function mineTouch(){if(G.state==='over'||G.state==='title')return;for(const t of G.tanks){const x0=t.mx??t.x;t.mx=t.x;if(!t.alive||t.ride||t.knock||t.ch.id==='grav'||mineMine(t)&&!isLocal(t)&&slumpOn())continue;const far=Math.abs(t.x-x0)>70,a=far?t.x:Math.min(x0,t.x),b=far?t.x:Math.max(x0,t.x);
+    for(const f of G.fields){if(f.k!=='mine'||f.dm===G.turnCount||f.fly||f.x<a-24||f.x>b+24||Math.abs(f.y-t.y)>26)continue;const o=G.tanks[f.own];if(o&&!foe(o,t))continue;if(mineMine(t)&&slumpOn()){f.x=Math.round(f.x);f.y=Math.round(f.y);if(NET.on){t.x=Math.round(t.x);t.y=Math.round(t.y);}(G.prL=G.prL||[]).push(f.x,f.y,0,t.x,t.y);}mineBlast(f);return;}}}
 const mineOn=(t,a,b,y)=>t.ch.id==='grav'?0:(G.fields||[]).filter(f=>f.k==='mine'&&(!G.tanks[f.own]||foe(G.tanks[f.own],t))&&f.x>Math.min(a,b)-24&&f.x<Math.max(a,b)+24&&Math.abs(f.y-y)<90).length;
 // what blowing up my mines from here would do
 function mineValue(t,x,y,sh,sx,sy,enemies){let L=(G.fields||[]).filter(f=>f.k==='mine'&&f.dm!==G.turnCount),k=sh.wk||0,s=0,q=[[x,y,sh.r]];while(q.length){const[a,b,r]=q.shift(),M=L.filter(f=>Math.hypot(f.x-a,f.y-b)<r+46);if(!M.length)continue;L=L.filter(f=>!M.includes(f));
@@ -2508,8 +2507,9 @@ function stepFrom(x,y,dir,climb){
 }
 // ===================== loose ground: the face that a blast left gives way under the weight of a tank that pushes against it =====================
 //  Only ground that the battle broke open (or heaped up) slumps. The stage's own cliffs, planks, clouds, engineer's walls and thin floors hold.
-//  Whole numbers in, the same ground out: whoever drives sends [x,y,dir,s] and every screen works out the same slump (G.prL: this turn's, in order).
-const SLUMP={back:70,max:160,room:46,thick:16,lift:16,ops:12};
+//  Whole numbers in, the same ground out: whoever drives sends [x,y,dir,s,0] and every screen works out the same slump (G.prL: this turn's, in order).
+//  A mine that goes off under the one who drives is in the same list, [mine x,y,0,tank x,y]: hole first or slump first makes different ground.
+const SLUMP={back:70,max:160,room:46,thick:16,lift:16,ops:12,n:5,all:40};
 const slumpS=t=>Math.round(Math.tan(clamp((t.ch.climb||60)-4,30,44)*RAD)*64); // the slope it settles to, in 1/64: a little less than this tank can climb
 function slumpPlan(x,y,dir,s64){const T=G.terrain,S=T.solid,O=G.ground0,R=T.ramp,s=s64/64,F=Math.ceil(SLUMP.max/s)+40;if(!O||x<14||x>W-14||y<60||y>H-4)return null;
   const at=(k,q)=>{if(q<0||q>=H)return false;const i=q*W+x+dir*k;return S[i]===1&&!(R&&R[i]===1);},inW=k=>{const X=x+dir*k;return X>=14&&X<=W-14;};
@@ -2536,10 +2536,14 @@ const slumpOn=()=>!G.warm&&!!G.ground0&&(!NET.on||!!G.sp);
 function slumpFor(t,x,y,dir){if(!slumpOn())return null;const P=slumpPlan(Math.floor(x),Math.floor(y),dir,slumpS(t));return P&&(t.ch.id!=='missile'||P.h>44)?P:null;} // the boosters deal with a low wall by themselves
 const slumpMsg=()=>G.prL&&G.prL.length?{pr:G.prL.slice()}:{};
 const slumpCost=P=>Math.min(30,3+Math.floor(P.area/90)); // in pixels of driving
-function slumpTry(t,dir){const T=G.terrain;if(G.state!=='aim'||t!==current()||t.fuel<=0||t.falling||t.knock||t.sl||!slumpOn())return false;const L=G.prL||(G.prL=[]),key=t.x+','+t.y+','+dir+','+T.version;if(t.prK===key||L.length>=SLUMP.ops*4)return false;
-  const P=slumpFor(t,t.x,t.y,dir);if(!P){t.prK=key;return false;}L.push(P.x,P.y,P.dir,P.s);slumpDo(P,t);t.vyo=clamp((t.vyo||0)+t.y-P.y0,-24,24);if(t.vyt===undefined)t.vyt=G.time;t.y=P.y0;t.fallFrom=t.y;t.fuel=Math.max(0,t.fuel-FUEL_PER_PX/spd(t)*slumpCost(P));return true;}
+function slumpTry(t,dir){const T=G.terrain;if(G.state!=='aim'||t!==current()||t.fuel<=0||t.falling||t.knock||t.sl||!slumpOn())return false;const L=G.prL||(G.prL=[]),key=t.x+','+t.y+','+dir+','+T.version;if(t.prK===key||L.length>=SLUMP.ops*SLUMP.n)return false;
+  const P=slumpFor(t,t.x,t.y,dir);if(!P){t.prK=key;return false;}L.push(P.x,P.y,P.dir,P.s,0);slumpDo(P,t);t.vyo=clamp((t.vyo||0)+t.y-P.y0,-24,24);if(t.vyt===undefined)t.vyt=G.time;t.y=P.y0;t.fallFrom=t.y;t.fuel=Math.max(0,t.fuel-FUEL_PER_PX/spd(t)*slumpCost(P));return true;}
 // what the one who drives has pushed down so far this turn: catch up with it
-function slumpSync(t,a){if(!Array.isArray(a)||!slumpOn())return;const L=G.prL||(G.prL=[]);for(let i=L.length;i+3<a.length&&i<SLUMP.ops*4;i+=4){const q=[clamp(num(a[i])|0,0,W-1),clamp(num(a[i+1])|0,0,H-1),a[i+2]<0?-1:1,clamp(num(a[i+3])|0,32,64)];L.push(...q);const P=slumpPlan(...q);if(P)slumpDo(P,t);}}
+function slumpSync(t,a){if(!Array.isArray(a)||!slumpOn())return;const L=G.prL||(G.prL=[]),N=SLUMP.n;for(let i=L.length;i+N<=a.length&&i<SLUMP.all*N;i+=N){const v=a.slice(i,i+N).map(q=>num(q)|0),x=clamp(v[0],0,W-1),y=clamp(v[1],0,H-1);L.push(...v);
+  if(v[2]){const P=slumpPlan(x,y,v[2]<0?-1:1,clamp(v[3],32,64));if(P)slumpDo(P,t);continue;}
+  const f=(G.fields||[]).filter(q=>q.k==='mine').sort((p,q)=>Math.hypot(p.x-x,p.y-y)-Math.hypot(q.x-x,q.y-y))[0],x0=t.x,y0=t.y;if(!f||Math.hypot(f.x-x,f.y-y)>60)continue;f.x=x;f.y=y;t.x=clamp(v[3],14,W-14);t.y=v[4];mineBlast(f);t.x=x0;t.y=y0;}}
+const mineMine=t=>G.state==='aim'&&t===current()&&!G.warm; // the one who drives
+function mineBlast(f){G.fields=G.fields.filter(q=>q!==f);addText(f.x,f.y-96,'💥 地雷！','#ff8a3c',26);explodeShot(f.x,f.y-8,{r:46,dmg:24,look:'bomb',isAfter:1,noChain:1},G.tanks[f.own]||null,1);}
 function slumpDo(P,by){const T=G.terrain,S=T.solid,R=T.ramp,{x,dir,C}=P;let x0=W,x1=0,y0=H,y1=0;for(const[k,n,a,b]of C){const X=x+dir*k;x0=Math.min(x0,X);x1=Math.max(x1,X);y0=Math.min(y0,a);y1=Math.max(y1,b);}
   y0=Math.max(0,y0);y1=Math.min(H-1,y1);const w=x1-x0+1,img=T.ctx.getImageData(x0,y0,w,y1-y0+1),D=img.data,O=(X,q)=>((q-y0)*w+X-x0)*4,pal=[];let r=0,g=0,b=0;
   for(const[k,n,a]of C)for(let q=a;q<n;q+=5){const X=x+dir*k,o=O(X,q);if(S[q*W+X]===1&&D[o+3]>200){pal.push([D[o],D[o+1],D[o+2]]);}}
@@ -6435,7 +6439,7 @@ async function enterRoom(code,asHost,K){
   const key=await newKey(),r=roomView(code);LK.reset();NET.key=key;NET.tk=K||null;NET.claim=null;NET.ownSeen=null;NET.ownJ='';NET.rid=asHost?rnd(8):null;
   NET.r=r;NET.code=code;NET.host=asHost;NET.hostPeer=null;NET.lastHostPr=null;NET.ignoreGame=null;NET.hostSeen=false;NET.watch=null;NET.parts=null;NET.job=null;NET.fresh=0;NET.me=null;NET.jt=Date.now();NET.known=new Set();
   r.onPeers(onPeersChange,e=>{setNetStatus('ルームとの接続が切れました（'+((e&&e.code)||'error')+'）');});
-  await r.presence({nc:CHARS.length,nm:myName(),rr:RT.sent=RT.r(),ch:NET.myChar,sk:SKIN.mine,jt:NET.jt,host:asHost?1:null,game:null,turn:null,aim:null,fire:null,lobby:null,want:null,got:null,sit:null,snap:null,rv:1,mv:4,rdy:null,rgo:null,go:null,wq:null,ws:null,hb:1,bye:null,rt:null,own:null,bk:key?key[1]:null,rid:NET.rid});
+  await r.presence({nc:CHARS.length,nm:myName(),rr:RT.sent=RT.r(),ch:NET.myChar,sk:SKIN.mine,jt:NET.jt,host:asHost?1:null,game:null,turn:null,aim:null,fire:null,lobby:null,want:null,got:null,sit:null,snap:null,rv:1,mv:5,rdy:null,rgo:null,go:null,wq:null,ws:null,hb:1,bye:null,rt:null,own:null,bk:key?key[1]:null,rid:NET.rid});
   if(asHost){NET.hostPeer=myPeer();hostLobbyPresence();}
 }
 async function leaveRoom(){const r=NET.r;NET.r=null;NET.code=null;NET.host=false;NET.hostPeer=null;NET.on=false;NET.gameId=null;NET.watch=null;NET.job=null;NET.me=null;NET.claim=null;NET.ownSeen=null;LK.reset();BK.free();roomAdvert();try{if(r)await r.leave();}catch(e){}renderLobby();drawRooms();}
@@ -6591,7 +6595,7 @@ async function openSnap(P,g){const s=P.a.join('');let u=unb64(s.slice(1));if(s[0
   const n=new DataView(u.buffer,u.byteOffset).getUint32(0),q=JSON.parse(new TextDecoder().decode(u.subarray(4,4+n)));if(!q.s||!Array.isArray(q.s.t))return;
   const again=NET.on&&NET.gameId===g.id&&G.terrain&&G.ground0;NET.watch=null;if(again)G.projectiles=[];else startOnlineMatch(g);endIntro();G.firstIdx=null;if(!NET.on)return;unpackGround(u.subarray(4+n));
   const T=G.terrain;T.liquidY=num(q.ly,T.liquidY);(T.trees||[]).forEach((t,i)=>{if(q.down&&q.down[i])t.down=1;});G.blend=1;G.weather=WEATHERS[q.s.w]?q.s.w:G.weather;
-  applyTurn(q.s,true);G.prL=Array.isArray(q.pr)?q.pr.slice(0,SLUMP.ops*4):[]; // these are in the ground already
+  applyTurn(q.s,true);G.prL=Array.isArray(q.pr)?q.pr.slice(0,SLUMP.all*SLUMP.n):[]; // these are in the ground already
   G.tanks.forEach((t,i)=>{const o=q.tk&&q.tk[i];if(!o)return;for(const k in o)if(/^[a-zA-Z0-9]{1,14}$/.test(k)&&k!=='constructor'&&/^(number|boolean)$/.test(typeof o[k])&&(t[k]===undefined||t[k]===null||typeof t[k]===typeof o[k]))t[k]=o[k];if(typeof o.name==='string')t.name=t.isCPU?o.name.slice(0,20):humanName(o.name.slice(0,20));t.ia=Array.isArray(o.ia)?o.ia.filter(v=>v===1||v===2):[];t.picked=Array.isArray(o.picked)?o.picked.filter(v=>typeof v==='number'):[];t.px=t.x;t.charging=false;t.tiltT=num(t.tiltT);});
   G.gimWarn=q.gw&&Array.isArray(q.gw.xs)?Object.assign({},q.gw,{xs:q.gw.xs.map(v=>num(v)),acted:[]}):null;G.actPrev=q.ap??null;if(G.meteorWarn)G.meteorWarn.fresh=0;
   G.state='aim';G.settle=0;G.timer=clamp(num(q.tm,20),1,TURN_TIME);NET.fresh=NET.turnN;NET.rb=null;$('weapons').dataset.ci='';buildCards();updateCards();buildWeapons();updateHUD();const t=current();if(t)focusTank(t);cam.tz=clamp(CAMZ||.8,minZoom(),1.6);setNetStatus('');
@@ -6734,7 +6738,7 @@ function hostStart(){
   if(G.settings.mode==='team'){const tm=fixTeams(teamsArr().slice(0,pl.length));pl.forEach((p,i)=>p.t=tm[i]);}
   const types=Object.keys(MAPS).filter(k=>k!=='castle'||!olds.length),type=G.settings.map==='random'?types[Math.floor(Math.random()*types.length)]:G.settings.map;
   const g={id:Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36),seed:(Math.random()*2**31)|0,type,pl,diff:G.settings.diff,w:wxFor(type)[Math.floor(Math.random()*wxFor(type).length)],host:me};
-  g.rm=G.settings.map==='random'?1:0;g.fi=Math.floor(Math.random()*pl.length);g.rd=1;g.rk=1;g.sp=NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=4)?1:0;if(sw)g.sw=1;netSend({game:g,turn:null,aim:null,fire:null,go:null,own:null});beginOnline(g);
+  g.rm=G.settings.map==='random'?1:0;g.fi=Math.floor(Math.random()*pl.length);g.rd=1;g.rk=1;g.sp=NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=5)?1:0;if(sw)g.sw=1;netSend({game:g,turn:null,aim:null,fire:null,go:null,own:null});beginOnline(g);
 }
 function startOnlineMatch(g){G.training=false;G.paused=false;$('pauseMenu').classList.add('hidden');$('trainPanel').classList.add('hidden');
   if(!g||!MAPS[g.type]||!Array.isArray(g.pl)||g.pl.length<2||g.pl.length>8)return;
