@@ -1274,7 +1274,7 @@ const CHARS=[
    shots:[{name:'高速弾',look:'rifle',r:22,dmg:36,speed:1.25,windMul:.5,desc:'速く、風の影響は半分'},
           {name:'徹甲弾',look:'ap',r:18,dmg:46,speed:1.25,windMul:.5,pierce:110,ammo:3,desc:'地形を少し貫通してから爆発'},
           {name:'レールガン',look:'rail',r:30,dmg:52,straight:1,size:6,desc:'重力も風も無視して一直線'}]},
-  {id:'bomber',climb:56,icon:'💣',name:'ボマー',role:'爆撃',hp:95,aMin:35,aMax:85,move:.9,desc:'高い射角専門。爆発が大きい。',
+  {id:'bomber',climb:56,icon:'💣',name:'ボマー',role:'爆撃',hp:95,aMin:0,aMax:85,move:.9,desc:'真横から真上近くまで狙える。爆発が大きい。',
    shots:[{name:'大玉',look:'bomb',r:50,dmg:28,speed:.95,size:7,desc:'大きな爆発'},
           {name:'クラスター',look:'cluster',r:28,dmg:16,cluster:5,sub:{r:22,dmg:15,look:'bomblet'},ammo:3,desc:'着弾すると5つに分裂'},
           {name:'空爆',look:'flare',r:30,dmg:20,air:6,sub:{r:34,dmg:24,look:'airbomb'},size:6,desc:'着弾点の周りに6発の爆弾が降る'}]},
@@ -1310,7 +1310,7 @@ const CHARS=[
    shots:[{name:'雷撃弾',look:'bolt',speed:1.3,r:26,dmg:24,chain:230,desc:'着弾すると近くの敵へ雷が2回まで飛び移る（各14ダメージ）'},
           {name:'招雷針',look:'rod',r:18,dmg:10,rod:270,ammo:3,desc:'雷を呼び寄せる針を撃ち込み、刺さった場所に2ターン残る。半径270の中でターンを迎えた敵に落雷（10ダメージ）。範囲内に雷撃弾を撃つと放電し、「雷神の裁き」を撃つと針にも落ち、範囲内の全員に連鎖する'},
           {name:'雷神の裁き',look:'bolt',r:44,dmg:30,smite:16,smiteIn:42,smiteR:260,size:11,desc:'着弾点に「裁きの輪」（半径260）が現れ、輪の中の相手には特大の雷（42ダメージ）、外の相手には弱い雷（16ダメージ）が落ちる。自分も例外ではないので、敵を多く輪に入れ、自分は外にいるのがコツ。招雷針にも落ち、その範囲内の全員に連鎖（＋16ダメージ）'}]},
-  {id:'hanabi',climb:60,icon:'🎆',name:'花火師',role:'空中炸裂',hp:90,aMin:30,aMax:85,move:1,desc:'空で花開く弾で、物陰の敵にも上から火花を降らせる。',
+  {id:'hanabi',climb:60,icon:'🎆',name:'花火師',role:'空中炸裂',hp:90,aMin:35,aMax:85,move:1,desc:'高い射角専門。空で花開く弾で、物陰の敵にも上から火花を降らせる。',
    shots:[{name:'打ち上げ花火',look:'firework',r:12,dmg:0,apex:10,apexV:180,sub:{r:22,dmg:13,look:'spark'},desc:'弾道の頂点で星形に開き、10個の火花が四方へ広がって降り注ぐ'},
           {name:'ねずみ花火',look:'nezumi',r:34,dmg:22,roll:1,ammo:4,sub:{r:20,dmg:9,look:'spark'},desc:'着弾すると地面を走り回りながら連続で爆発し、最後に大きく弾ける'},
           {name:'スターマイン',look:'firework',r:12,dmg:0,apex:5,apexV:380,even:1,crown:9,ssfw:1,size:9,sub:{r:12,dmg:0,look:'firework',apex:10,apexV:170,fuse:.55,sub:{r:26,dmg:12,look:'spark'}},desc:'夜空の三段花火。頂点で5つの子玉が星形に飛び、それぞれが大輪の星に開く。最後に黄金のしだれ柳が燃えながら降り注ぐ'}]},
@@ -4296,9 +4296,12 @@ function drawSamurai(c){
   if(e<0){if(e<-.95)return;const u=1+e/.95,g=c.createLinearGradient(0,o.y-900,0,o.y);g.addColorStop(0,'rgba(255,225,150,0)');g.addColorStop(.8,`rgba(255,215,130,${.3*u})`);g.addColorStop(1,'rgba(255,215,130,0)');c.save();c.globalCompositeOperation='lighter';c.fillStyle=g;c.fillRect(o.x-46*u,o.y-900,92*u,900);c.restore();}
   const dr=clamp((e+.2)/.2,0,1),y=o.y-lerp(760,0,dr*dr)+16,al=clamp((e+.6)/.3,0,1)*clamp((.95-e)/.35,0,1);if(al<=0)return;c.save();c.globalAlpha=al;c.translate(o.x,y);c.rotate(Math.PI/2);SKIN.sg.sword(c,460,1);c.restore();}
 for(const c of CHARS){const g=c.id==='grav';if(g){c.aMin=-90;c.aMax=90;c.round=1;}c.aLo=g?-25:c.aMin;c.aHi=g?80:c.aMax;c.mLo=g?15:c.aMin;c.mHi=g?70:c.aMax;}
+Object.assign(CHARS.find(c=>c.id==='bomber'),{mLo:0,mHi:22}); // at rest it lies nearly level
+// ranges changed on 12/27: in a room with a page from before that, everybody plays by the old numbers
+const ANGS={bomber:[35,0],hanabi:[30,35]},angOld=o=>{for(const k in ANGS){const c=CHARS.find(c=>c.id===k);c.aMin=c.aLo=ANGS[k][o?0:1];}};
 const angT=c=>c.round?'射角は全方位':`射角${c.aMin}〜${c.aMax}°`;
 const hpFor=h=>Math.round(h*(1+.1*Math.max(0,(G.hpN||0)-3)));
-function setupMatch(seed,type,pl,diff,weather){G.hpN=type==='training'?0:pl.length;if(type==='moon'&&weather!=='calm')weather='clear';
+function setupMatch(seed,type,pl,diff,weather,old){angOld(old);G.hpN=type==='training'?0:pl.length;if(type==='moon'&&weather!=='calm')weather='clear';
   G.settings.diff=diff;
   if(PANO[type])panoOf(type);SHARP.want(PANO[type]?type:'fortress');G.terrain=PRE.take(seed,type)||new Terrain(seed,type);
   G.team=pl.length>=2&&pl.every(p=>p.tm===0||p.tm===1)&&new Set(pl.map(p=>p.tm)).size===2;G.teamLast=[-1,-1];
@@ -6655,7 +6658,7 @@ async function enterRoom(code,asHost,K){
   const key=await newKey(),r=roomView(code);LK.reset();NET.key=key;NET.tk=K||null;NET.claim=null;NET.ownSeen=null;NET.ownJ='';NET.rid=asHost?rnd(8):null;
   NET.r=r;NET.code=code;NET.host=asHost;NET.hostPeer=null;NET.lastHostPr=null;NET.ignoreGame=null;NET.hostSeen=false;NET.watch=null;NET.parts=null;NET.job=null;NET.fresh=0;NET.me=null;NET.jt=Date.now();NET.known=new Set();
   r.onPeers(onPeersChange,e=>{setNetStatus('ルームとの接続が切れました（'+((e&&e.code)||'error')+'）');});
-  await r.presence({nc:CHARS.length,nm:myName(),rr:RT.sent=RT.r(),ch:NET.myChar,sk:SKIN.mine,jt:NET.jt,host:asHost?1:null,game:null,turn:null,aim:null,fire:null,lobby:null,want:null,got:null,sit:null,snap:null,rv:1,mv:7,rdy:null,rgo:null,go:null,wq:null,ws:null,hb:1,bye:null,rt:null,own:null,bk:key?key[1]:null,rid:NET.rid});
+  await r.presence({nc:CHARS.length,nm:myName(),rr:RT.sent=RT.r(),ch:NET.myChar,sk:SKIN.mine,jt:NET.jt,host:asHost?1:null,game:null,turn:null,aim:null,fire:null,lobby:null,want:null,got:null,sit:null,snap:null,rv:1,mv:8,rdy:null,rgo:null,go:null,wq:null,ws:null,hb:1,bye:null,rt:null,own:null,bk:key?key[1]:null,rid:NET.rid});
   if(asHost){NET.hostPeer=myPeer();hostLobbyPresence();}
 }
 async function leaveRoom(){const r=NET.r;NET.r=null;NET.code=null;NET.host=false;NET.hostPeer=null;NET.on=false;NET.gameId=null;NET.watch=null;NET.job=null;NET.me=null;NET.claim=null;NET.ownSeen=null;LK.reset();BK.free();roomAdvert();try{if(r)await r.leave();}catch(e){}renderLobby();drawRooms();}
@@ -6954,14 +6957,14 @@ function hostStart(){
   if(G.settings.mode==='team'){const tm=fixTeams(teamsArr().slice(0,pl.length));pl.forEach((p,i)=>p.t=tm[i]);}
   const types=Object.keys(MAPS).filter(k=>!oldStagePeers(k).length),type=G.settings.map==='random'?types[Math.floor(Math.random()*types.length)]:G.settings.map;
   const g={id:Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36),seed:(Math.random()*2**31)|0,type,pl,diff:G.settings.diff,w:wxFor(type)[Math.floor(Math.random()*wxFor(type).length)],host:me};
-  g.rm=G.settings.map==='random'?1:0;g.fi=Math.floor(Math.random()*pl.length);g.rd=1;g.rk=1;g.sp=NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=5)?1:0;g.th=NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=7)?1:0;if(sw)g.sw=1;netSend({game:g,turn:null,aim:null,fire:null,go:null,own:null});beginOnline(g);
+  g.rm=G.settings.map==='random'?1:0;g.fi=Math.floor(Math.random()*pl.length);g.rd=1;g.rk=1;g.sp=NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=5)?1:0;g.th=NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=7)?1:0;g.an=NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=8)?1:0;if(sw)g.sw=1;netSend({game:g,turn:null,aim:null,fire:null,go:null,own:null});beginOnline(g);
 }
 function startOnlineMatch(g){G.training=false;G.paused=false;$('pauseMenu').classList.add('hidden');$('trainPanel').classList.add('hidden');
   if(!g||!MAPS[g.type]||!Array.isArray(g.pl)||g.pl.length<2||g.pl.length>8)return;
   if(NET.on&&NET.gameId&&NET.gameId!==g.id)RT.drop(NET.gameId); // started anew before the end: the old one counts for nobody
   NET.on=true;NET.gameId=g.id;NET.job=null;NET.served=new Map();NET.fresh=0;NET.turnN=0;NET.firedN=-1;NET.pending=null;NET.lastAim='';NET.aimT=0;NET.rb=null;
   const host=str(g.host,64);
-  setupMatch(num(g.seed)|0,g.type,g.pl.map(p=>({name:str(p&&p.n,12).trim()||'プレイヤー',cpu:!!(p&&p.c),ci:clamp(num(p&&p.ci,0)|0,0,CHARS.length-1),r:p&&p.r,owner:p&&p.c?host:str(p&&p.p,64),tm:p&&(p.t===0||p.t===1)?p.t:undefined})),DIFFS[g.diff]?g.diff:'normal',WEATHERS[g.w]?g.w:'clear');G.rk=g.rk===1?1:0;G.sp=g.sp===1?1:0;G.thr=g.th===1?1:0;RT.note='';
+  setupMatch(num(g.seed)|0,g.type,g.pl.map(p=>({name:str(p&&p.n,12).trim()||'プレイヤー',cpu:!!(p&&p.c),ci:clamp(num(p&&p.ci,0)|0,0,CHARS.length-1),r:p&&p.r,owner:p&&p.c?host:str(p&&p.p,64),tm:p&&(p.t===0||p.t===1)?p.t:undefined})),DIFFS[g.diff]?g.diff:'normal',WEATHERS[g.w]?g.w:'clear',g.an!==1);G.rk=g.rk===1?1:0;G.sp=g.sp===1?1:0;G.thr=g.th===1?1:0;RT.note='';
   {const fi=num(g.fi,-1);G.firstIdx=Number.isInteger(fi)&&fi>=0&&fi<G.tanks.length?fi:null;}applyOwn(1);if(g.rd===1&&!NET.watch)gateOpen('net');else startIntro();
   const mine=G.tanks.find(t=>!t.isCPU&&t.ownerPeer===myPeer());if(!NET.host)netSend({sit:mine?null:g.id});if(g.sw)setTimeout(()=>showBanner('キャラを変更しました','#ffd98a','古いページの人がいるので、新しいキャラは使えません。再読み込みで直ります',3),600);
   if(mine)setTimeout(()=>{if(NET.on&&G.turnCount===0&&!G.intro&&!G.gate)showBanner(`あなたは ${mine.name}`,mine.color,'この色の戦車を操作します',1.6);},1700);
@@ -7395,7 +7398,7 @@ guard:['癖のない万能型。迷ったらこれ。','まっすぐ頼れる砲
 turtle:['体力最大。守りながら撃つ。','重い砲弾を4発。遠くへは飛ばない','ダメージを減らして跳ね返す。ターン続行','3連続の地震で広範囲を揺らす','シールドで力をためる → 双連重砲'],
 mole:['懐に飛び込む接近戦型。','地中を掘って爆発。近いほど強い','自分ごと突進して連続ヒット。空振りならターン続行','敵をつかんで空から叩き込む','ドリルダッシュ → ドリルブロー'],
 sniper:['低い射角の狙撃手。','速くまっすぐ飛び、薄い地形と敵を貫通する','コインに当てた弾が敵へ跳ね返る。ターン続行','地形も敵も貫く一直線のビーム','コイントス → 高速弾'],
-bomber:['高い射角専門。爆発が大きい。','特大の爆発。地雷も誘爆する','7つに分裂し、外れた分は地雷になる','14発の爆弾が降り注ぐ','クラスター → 大玉で誘爆'],
+bomber:['低くも高くも撃てる。爆発が大きい。','特大の爆発。地雷も誘爆する','7つに分裂し、外れた分は地雷になる','14発の爆弾が降り注ぐ','クラスター → 大玉で誘爆'],
 bouncer:['跳ねる弾で印を付けて踏みつける。','3回跳ねて、当てた敵に印を付ける','顔を飛ばし、印の敵を次々に踏む','最大8回跳ね回って大爆発','バスケットボール → ヘッドショット'],
 wind:['風に乗る快速型。高い所が得意。','落とすほど強くなり、姿も変わる','落ちた所へワープ。ターン続行','敵を巻き上げ、竜巻が残る','ワープで高台へ → 急降下弾'],
 eng:['壁を作って陰から撃つ。','土の壁をすり抜けて威力アップ','着弾点に土の壁を作る','回復と防壁、さらに自動で反撃','盛り土弾 → 透過弾'],
@@ -7404,7 +7407,7 @@ grav:['重力で弾道をねじ曲げる。','揺れて飛び、周りの戦車�
 frost:['敵を凍らせて滑らせる。','当てた敵をツルツルにする','広範囲をまとめてツルツルに','転がるほど大きくなり、敵を運ぶ','つらら弾 → 坂の上から巨大雪玉'],
 pyro:['炎でじわじわ追い詰める。','3連射。敵を油まみれにする','火の海を作る。油まみれの敵は爆発','大噴火で一帯を火の海に','火炎放射 → ナパーム'],
 thunder:['雷が敵から敵へ飛び移る。','着弾すると近くの敵へ連鎖する','刺さった針が周りの敵に落雷','輪の中に特大の雷。自分も注意','招雷針 → 雷撃弾で放電'],
-hanabi:['空から星を降らせる。','1.5秒後に開き、14個の星が降る','戦車を空へ打ち上げる。自分も飛べる','三段に開く特大花火','ロケット花火 → 尺玉'],
+hanabi:['高い射角から星を降らせる。','1.5秒後に開き、14個の星が降る','戦車を空へ打ち上げる。自分も飛べる','三段に開く特大花火','ロケット花火 → 尺玉'],
 shogun:['遠くは大弓、近くは大太刀。','速くて風に強い矢。ひびの入った敵の急所を射抜く','まっすぐ飛ぶ斬撃。近いほど強く、鎧にひびを入れる','矢の雨のあと、巨大な大太刀が落ちる','居合斬り → 大弓']};
 {const r=CHARS.find(c=>c.id==='sniper').shots[0];r.flat=1;r.pierce=THRU_D;r.thru=THRU_K;r.desc=r.desc.replace('パワーが高いほど威力が上がる','パワーが高いほど威力が上がり、重力の影響も減ってまっすぐ飛ぶ（最大6割減）').replace('止まったコイン','薄い地形と敵を貫通し、後ろの敵にも当たる（1体抜くごとに威力は半分）。止まったコイン');}
 for(const c of CHARS){const q=SHORT[c.id];if(q){c.sd=q[0];c.shots.forEach((s,k)=>s.sd=q[k+1]);c.sc=q[4];}}
@@ -7505,7 +7508,7 @@ $('pmMain').onclick=()=>{closeMenu();if(NET.on&&NET.r){if(NET.host){netSend({abo
 function toTitle(){G.trNext=null;endIntro();if($('trPick'))$('trPick').click();
   G.paused=false;G.training=false;$('trainPanel').classList.add('hidden');$('pauseMenu').classList.add('hidden');$('charSel').classList.add('hidden');
   $('result').classList.add('hidden');$('result').classList.remove('out');$('hud').classList.add('hidden');$('title').classList.remove('hidden');$('againBtn').classList.remove('hidden');
-  G.state='title';G.tanks=[];G.projectiles=[];G.particles=[];G.cpu=null;NET.on=false;NET.gameId=null;
+  G.state='title';angOld(0);G.tanks=[];G.projectiles=[];G.particles=[];G.cpu=null;NET.on=false;NET.gameId=null;
   if(NET.r&&NET.host){netSend({game:null,turn:null,aim:null,fire:null});hostLobbyPresence();}
   renderLobby();resize();
 }
