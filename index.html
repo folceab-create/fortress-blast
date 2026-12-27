@@ -3014,7 +3014,7 @@ function apexVels(p){const sh=p.shot,n=sh.apex,v=sh.apexV||170,out=[];for(let k=
 // where the sparks of a burst will come down, including the second burst of a shell that opens twice
 function sparkBox(L,B){const e=env();for(const q of L){let x=q.x,y=q.y,vx=q.vx,vy=q.vy;const f=q.shot.fuse?Math.max(0,q.shot.fuse-(q.t||0)):0;for(let t=0;t<(f||7);t+=.05){vx+=(e.wind*(q.wm||0)-e.drag*vx)*.05;vy+=(e.g*(q.gm||1)-e.drag*vy)*.05;x+=vx*.05;y+=vy*.05;if(y<B[2])B[2]=y;if(x<B[0])B[0]=x;if(x>B[1])B[1]=x;const X=Math.round(x),Y=Math.round(y);if(y>B[3])B[3]=Math.min(H,y);if(Y>=H||Y>0&&X>0&&X<W&&G.terrain.isSolid(X,Y))break;}
     if(f)sparkBox(apexVels({x,y,vx,vy,shot:q.shot}).map(([a,b,s,gm])=>({x,y,vx:a,vy:b,shot:s,gm,wm:.6})),B);}return B;}
-function burstView(L){if(!L.length)return;const m=Math.min(70,SW*.06)/1,B=sparkBox(L,[1e9,-1e9,1e9,-1e9]);B[0]=Math.max(B[0],-60);B[1]=Math.min(B[1],W+60);G.burst={b:B,turn:G.turnCount};cam.mode='burst';cam.obj=null;cam.fit=0;}
+function burstView(L){if(!L.length)return;const m=Math.min(70,SW*.06)/1,B=sparkBox(L,[1e9,-1e9,1e9,-1e9]);B[0]=clamp(B[0],0,W);B[1]=clamp(B[1],0,W);G.burst={b:B,turn:G.turnCount};cam.mode='burst';cam.obj=null;cam.fit=0;}
 function burstCam2(p){if(p.shot.fuse&&G.burst)return true;const L=G.projectiles.filter(q=>!q.dead&&q!==p&&q.owner===p.owner&&!(q.wait>0));burstView(L);return true;}
 function burstCam(p){if(burstCam2(p))return;const S=p.shot;if(S.fuse||!(S.ssfw||S.arm))return;const b=S.ssfw?520:430;cam.mode='point';cam.obj=null;cam.px=p.x+(S.ssfw?0:p.vx*.25);cam.py=p.y+(S.ssfw?170:150);fitCam(cam.px-b,cam.px+b,S.ssfw?900:760);}
 function apexBurst(p){const sh=p.shot,subs=[];for(const[vx,vy,sub,gm]of apexVels(p)){const q=newShell({x:p.x,y:p.y,vx,vy,gm,wm:.6,st:0,shot:sub,owner:p.owner,mult:p.mult});G.projectiles.push(q);if(sub!==WILLOW)subs.push(q);}
@@ -4128,7 +4128,9 @@ function focusTank(t,manual){cam.fit=0;cam.wide=0;cam.mode='follow';cam.obj=t;ca
 // an event wider than the current view zooms out just for that event (down to the whole map); focusTank ends it
 function fitCam(x0,x1,h){const base=cam.tz,m=SW<720?230:420,need=Math.min(SW/(x1-x0+m),(SH*.62)/(h||420));cam.fit=need<base?Math.max(SW/W,need):0;if(cam.fit)cam.tz=cam.fit;return cam.fit||base;}
 function updateCamera(dt){
-  if(cam.mode==='burst'){const q=G.burst;if(!q||q.turn!==G.turnCount||G.state==='aim'||G.state==='title'){cam.mode='free';G.burst=null;}else{const top=SW<700?112:90,bot=SH-(G.uiH||200)-8,vh2=Math.max(140,bot-top),b=q.b,z=Math.min(SW/(b[1]-b[0]+110),vh2/(b[3]-b[2]+80),1.1);cam.tz=z;const k=Math.min(1,dt*8);cam.z+=(z-cam.z)*k;{const vw=SW/cam.z,X=clamp(clamp((b[0]+b[1])/2-vw/2,0,Math.max(0,W-vw)),b[1]+40-vw,b[0]-40);cam.x+=(X-cam.x)*k;}cam.y+=((b[2]+b[3])/2-(top+vh2/2)/cam.z-cam.y)*k;return;}}
+  if(cam.mode==='burst'){const q=G.burst;if(!q||q.turn!==G.turnCount||G.state==='aim'||G.state==='title'){cam.mode='free';G.burst=null;}else{const top=SW<700?112:90,bot=SH-(G.uiH||200)-8,vh2=Math.max(140,bot-top),b=q.b,z=Math.max(SW/W,Math.min(SW/(b[1]-b[0]+110),vh2/(b[3]-b[2]+80),1.1));cam.tz=z;const k=Math.min(1,dt*8);cam.z+=(z-cam.z)*k;
+    // near an end of the stage the view slides sideways as it pulls back: it never passes the end, and never drops further below the ground than any other view
+    {const room=Math.max(0,W-SW/cam.z);cam.x=clamp(cam.x+((b[0]+b[1])/2-SW/cam.z/2-cam.x)*k,0,room);cam.y=Math.min(cam.y+((b[2]+b[3])/2-(top+vh2/2)/cam.z-cam.y)*k,H+60+((G.uiH||150)-SH)/cam.z);}return;}}
   if(cam.fit)cam.tz=cam.fit;else if(G.state==='title'||cam.allView);
   else if(G.silo)cam.tz=clamp(G.silo.tm<SILO.cam?(Math.min(SW,SH)>=600?1:.8):lerp(Math.min(SW,SH)/430,Math.min(SW,SH)>=600?.95:.72,clamp((G.silo.tm-SILO.go-.1)/.6,0,1)),minZoom(),1.9);
   else if(cam.shot&&(G.state==='flying'||G.state==='settling'||G.state==='waiting')){if(cam.man!==G.turnCount&&cam.mode!=='free'){const big=Math.min(SW,SH)>=600,o=cam.obj,tk=cam.mode==='follow'&&(o instanceof Tank||o&&o.wait>0);cam.tz=clamp(Math.max(tk?(big?1.2:1):cam.mode==='follow'?(big?.95:.76):(big?1.05:.88),Math.min(CAMZ||0,1.2)),minZoom(),1.6);}}
@@ -6293,7 +6295,8 @@ function render(){watchPace();
   ctx.setTransform(DPR,0,0,DPR,0,0);drawBackground(ctx);
   const P=palette();
   const shx=(Math.random()-.5)*G.shake,shy=(Math.random()-.5)*G.shake;
-  ctx.setTransform(DPR*cam.z,0,0,DPR*cam.z,DPR*(-cam.x*cam.z+shx),DPR*(-cam.y*cam.z+shy));
+  const ox=-cam.x*cam.z,ex=clamp(ox+shx,Math.min(ox,SW-W*cam.z),Math.max(ox,0)); // a shake never bares the end of the stage
+  ctx.setTransform(DPR*cam.z,0,0,DPR*cam.z,DPR*ex,DPR*(-cam.y*cam.z+shy));
   drawWorld(ctx);
   ctx.setTransform(DPR,0,0,DPR,0,0);
   if(P.tintA>.01){ctx.fillStyle=P.tint.replace('rgb','rgba').replace(')',`,${P.tintA})`);ctx.fillRect(0,0,SW,SH);}
