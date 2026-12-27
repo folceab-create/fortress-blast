@@ -2510,6 +2510,59 @@ function stepFrom(x,y,dir,climb){
   if(ny<y){let g=null;for(let yy=y-30;yy<=y+8;yy++)if(T.isSolid(x+dir*10,yy)&&!(B&&yy>=0&&yy<H&&B[yy*W+x+dir*10]===1&&!B[y*W+x]&&!B[(y+1)*W+x])){g=yy;break;}if(g!==null&&(y-g)/10>Math.tan(climb*RAD))return null;}
   return[nx,ny];
 }
+// ===================== loose ground: the face that a blast left gives way under the weight of a tank that pushes against it =====================
+//  Only ground that the battle broke open (or heaped up) slumps. The stage's own cliffs, planks, clouds, engineer's walls and thin floors hold.
+//  Whole numbers in, the same ground out: whoever drives sends [x,y,dir,s] and every screen works out the same slump (G.prL: this turn's, in order).
+const SLUMP={back:70,max:160,room:46,thick:16,lift:16,ops:12};
+const slumpS=t=>Math.round(Math.tan(clamp((t.ch.climb||50)-4,30,44)*RAD)*64); // the slope it settles to, in 1/64: a little less than this tank can climb
+function slumpPlan(x,y,dir,s64){const T=G.terrain,S=T.solid,O=G.ground0,R=T.ramp,s=s64/64,F=Math.ceil(SLUMP.max/s)+40;if(!O||x<14||x>W-14||y<60||y>H-4)return null;
+  const at=(k,q)=>{if(q<0||q>=H)return false;const i=q*W+x+dir*k;return S[i]===1&&!(R&&R[i]===1);},inW=k=>{const X=x+dir*k;return X>=14&&X<=W-14;};
+  let g0=y;for(let q=y-8;q<=y+14;q++)if(at(0,q)){g0=q;break;}
+  // the ground behind (it may be filled up) and ahead: tp = the highest thing in the way below 46px of open air
+  const bk=[g0];let edge=true;for(let k=1;k<=SLUMP.back&&inW(-k);k++){let p=bk[k-1],n=0;if(at(-k,p-1)){while(at(-k,p-1)&&n<20){p--;n++;}if(n>=20){edge=false;break;}}else{while(!at(-k,p)&&n<40){p++;n++;}if(n>=40)break;}bk.push(p);}
+  const tp=[g0];let p=g0;for(let k=1;k<=F&&inW(k);k++){let n=0;if(at(k,p-1)){while(at(k,p-1)&&p>1)p--;}else{while(!at(k,p)&&n<60){p++;n++;}if(n>=60){p-=n;}}
+    let top=n>=60?H:p,q=(n>=60?p:p)-1,air=0;while(air<SLUMP.room&&q>=0){if(q<g0-SLUMP.max-SLUMP.room){top=-1;break;}if(at(k,q)){top=q;air=0;}else air++;q--;}
+    tp.push(top);if(top>=0&&top<p)p=top;}
+  let best=null;for(let d=SLUMP.lift;d>=0;d-=2){const L=k=>Math.round(g0-d-s*k);let fill=0,kb=0,ok=!d;
+    for(let k=0;k<bk.length;k++){const v=bk[k]-L(-k);if(v<=0){ok=true;break;}fill+=v;kb=k;if(k===bk.length-1&&!edge&&bk.length<=SLUMP.back)ok=true;}
+    if(!ok)continue;let k0=0,k1=0,run=0,cut=0;for(let k=1;k<tp.length;k++){if(tp[k]<0){if(k0&&run>=6)k1=k-run;else k0=-1;break;}const v=L(k)-tp[k];if(v>0){if(!k0)k0=k;cut+=v;run=0;}else if(k0){if(++run>=20){k1=k-19;break;}}else if(k>28){k0=-1;break;}}
+    if(k0<1||!k1||g0-L(k1)>SLUMP.max)continue;if(d&&fill>cut*.6)continue;best={d,kb:d?kb:0,k1,cut,L};break;}
+  if(!best||best.cut<3)return null;const{d,k1,L}=best,yT=L(k1);
+  // is it a face that the battle made?
+  {let n=0,f=0;for(let q=g0-4;q>=yT-2;q-=3){let k=1;while(k<=k1+4&&!at(k,q))k++;if(k>k1+4||k<2&&at(0,q))continue;n++;let was=O[q*W+x+dir*k]!==1&&T.built[q*W+x+dir*k]!==1;for(let j=1;j<=3&&!was;j++)if(k-j>=-13&&O[q*W+x+dir*(k-j)]===1)was=true;if(was)f++;}if(!n||f*2<n)return null;}
+  // new surface column by column; the rim is rounded off
+  const C=[],w=12,ks=-best.kb;let area=0,ke=k1;for(let k=ks;k<=k1+w&&inW(k);k++){let n;if(k<=0){n=L(k);if(bk[-k]<=n)continue;C.push([k,n,n,bk[-k]]);continue;}
+    const u=k1+w-k;n=k>k1-w?Math.max(k<=k1?L(k):-1,Math.round(yT+s*u*u/(4*w))):L(k);if(k>k1){if(!(tp[k]<n&&tp[k]>n-8))break;}ke=k;
+    const X=x+dir*k,a=Math.min(tp[k],n);let sol=0;for(let q=a;q<n;q++){const i=q*W+X;if(S[i]!==1||R&&R[i]===1)continue;if(T.built[i]===1||T.cloud[i]===1)return null;area++;}
+    let g=n;while(g<n+44&&!at(k,g))g++;for(let q=g;q<g+40;q++)if(at(k,q))sol++;if(sol<24)return null;C.push([k,n,a,Math.max(g,n+SLUMP.thick)]);} // [column, new surface, clear from, solid down to]
+  return{x,y,dir,s:s64,y0:L(0),C,ke,area,h:g0-yT};}
+const slumpOn=()=>!G.warm&&!!G.ground0&&(!NET.on||!!G.sp);
+function slumpFor(t,x,y,dir){if(!slumpOn())return null;const P=slumpPlan(Math.floor(x),Math.floor(y),dir,slumpS(t));return P&&(t.ch.id!=='missile'||P.h>44)?P:null;} // the boosters deal with a low wall by themselves
+const slumpMsg=()=>G.prL&&G.prL.length?{pr:G.prL.slice()}:{};
+const slumpCost=P=>Math.min(30,3+Math.floor(P.area/90)); // in pixels of driving
+function slumpTry(t,dir){const T=G.terrain;if(G.state!=='aim'||t!==current()||t.fuel<=0||t.falling||t.knock||t.sl||!slumpOn())return false;const L=G.prL||(G.prL=[]),key=t.x+','+t.y+','+dir+','+T.version;if(t.prK===key||L.length>=SLUMP.ops*4)return false;
+  const P=slumpFor(t,t.x,t.y,dir);if(!P){t.prK=key;return false;}L.push(P.x,P.y,P.dir,P.s);slumpDo(P,t);t.vyo=clamp((t.vyo||0)+t.y-P.y0,-24,24);if(t.vyt===undefined)t.vyt=G.time;t.y=P.y0;t.fallFrom=t.y;t.fuel=Math.max(0,t.fuel-FUEL_PER_PX/spd(t)*slumpCost(P));return true;}
+// what the one who drives has pushed down so far this turn: catch up with it
+function slumpSync(t,a){if(!Array.isArray(a)||!slumpOn())return;const L=G.prL||(G.prL=[]);for(let i=L.length;i+3<a.length&&i<SLUMP.ops*4;i+=4){const q=[clamp(num(a[i])|0,0,W-1),clamp(num(a[i+1])|0,0,H-1),a[i+2]<0?-1:1,clamp(num(a[i+3])|0,32,64)];L.push(...q);const P=slumpPlan(...q);if(P)slumpDo(P,t);}}
+function slumpDo(P,by){const T=G.terrain,S=T.solid,R=T.ramp,{x,dir,C}=P;let x0=W,x1=0,y0=H,y1=0;for(const[k,n,a,b]of C){const X=x+dir*k;x0=Math.min(x0,X);x1=Math.max(x1,X);y0=Math.min(y0,a);y1=Math.max(y1,b);}
+  y0=Math.max(0,y0);y1=Math.min(H-1,y1);const w=x1-x0+1,img=T.ctx.getImageData(x0,y0,w,y1-y0+1),D=img.data,O=(X,q)=>((q-y0)*w+X-x0)*4,pal=[];let r=0,g=0,b=0;
+  for(const[k,n,a]of C)for(let q=a;q<n;q+=5){const X=x+dir*k,o=O(X,q);if(S[q*W+X]===1&&D[o+3]>200){pal.push([D[o],D[o+1],D[o+2]]);}}
+  if(pal.length>5){pal.sort((p,q)=>p[0]+p[1]+p[2]-q[0]-q[1]-q[2]);pal.splice(0,pal.length*.45|0);} // not the burnt edge
+  const m=pal.length;if(m){for(const q of pal){r+=q[0]/m;g+=q[1]/m;b+=q[2]/m;}}else{r=120;g=90;b=62;}
+  const mv=[],put=(X,q,f)=>{const o=O(X,q),h=(Math.imul(X>>1,374761393)+Math.imul(q>>1,668265263))>>>0,c=m?pal[h%m]:[r,g,b],z=(h>>>8)%13-6;D[o]=(c[0]*.25+r*.75)*f+z;D[o+1]=(c[1]*.25+g*.75)*f+z;D[o+2]=(c[2]*.25+b*.75)*f+z;D[o+3]=255;};
+  for(const[k,n,a]of C)if(k>0)for(let q=y0;q<n;q++){const i=q*W+x+dir*k;if(S[i]!==1&&(S[i-1]===1||S[i+1]===1||S[i+W]===1||S[i-W]===1)&&!(R&&R[i]===1))D[O(x+dir*k,q)+3]=0;} // the drawn edge of what falls
+  for(const[k,n,a,e]of C){const X=x+dir*k;if(k>0)for(let q=y0;q<n;q++){const i=q*W+X,o=O(X,q)+3;if(R&&R[i]===1)continue;if(S[i]===1){if(q>=a){S[i]=0;T.built[i]=0;D[o]=0;}}else if(D[o]<250)D[o]=0;}
+    for(let q=n;q<Math.min(e,H);q++){const i=q*W+X;if(S[i]!==1){S[i]=1;T.built[i]=0;put(X,q,q-n<3?1.12:.94-Math.min(.2,(q-n)*.006));}else if(q-n<6+(X*7%3)&&!(R&&R[i]===1))put(X,q,q-n<3?1.12:.92);}
+    if(a<n)mv.push([X,a,n]);}
+  T.ctx.putImageData(img,x0,y0);T.version++;
+  const ny=new Map(C.map(q=>[x+dir*q[0],q])),set=o=>{const q=ny.get(Math.floor(o.x));if(!q)return;const old=q[2]<q[1]?q[2]:q[3];if(Math.abs(o.y-old)<22&&Math.abs(q[1]-o.y)>1)o.y=q[1];}; // whoever and whatever stands on it goes with it
+  for(const o of G.tanks)if(o!==by&&o.alive&&!o.knock&&!o.falling&&!o.sl&&!o.ride){const y=o.y;set(o);if(o.y!==y){o.fallFrom=o.y;o.vyo=clamp((o.vyo||0)+y-o.y,-24,24);if(o.vyt===undefined)o.vyt=G.time;}}
+  for(const c of G.crates)if(!c.falling)set(c);
+  // earth pours down the slope, with a little dust
+  (G.slm=G.slm||[]).push({t0:G.time,mv,c:`rgb(${r|0},${g|0},${b|0})`});if(G.slm.length>6)G.slm.shift();const N=Math.min(26,6+P.area/110|0);
+  if(mv.length)for(let i=0;i<N;i++){const q=mv[Math.floor(Math.random()*mv.length)],Y=lerp(q[1],q[2],Math.random());PT({type:'debris',x:q[0],y:Y,vx:-dir*rand(20,150),vy:-rand(0,90),g:800,max:.55,size:2+Math.random()*3.4,color:i%3?`rgb(${r|0},${g|0},${b|0})`:debrisColor()});if(i%3===0)PT({type:'smoke',x:q[0]-dir*rand(0,18),y:q[2]-rand(0,8),vx:-dir*rand(8,46),vy:-rand(6,26),max:.9,size:7+Math.random()*5,rgb:`${r*.5+110|0},${g*.5+100|0},${b*.5+88|0}`});}
+  addText(x+dir*74,P.y0-62,'ザザーッ','#ffe0a8',17);sfx.P('slide',{v:.55,rate:.62});sfx.P('bump',{v:.35,rate:.7});G.shake=Math.max(G.shake,2+Math.min(3,P.area/1200));}
+function drawSlump(c){if(!G.slm||!G.slm.length)return;G.slm=G.slm.filter(q=>G.time-q.t0<.34&&G.time>=q.t0);for(const q of G.slm){const u=(G.time-q.t0)/.34,e=u*u*(3-2*u);c.fillStyle=q.c;for(const[X,a,n]of q.mv){const y=a+(n-a)*e+Math.sin(X*.7)*2.5*(1-u);if(n>y)c.fillRect(X-.3,y,1.6,n-y+1);}}}
 function stepTank(t,dir){const r=stepFor(t,t.x,t.y,dir);if(!r)return false;if(WALK[t.ch.id]&&Math.abs(r[1]-t.y)>2){t.vyo=(t.vyo||0)+t.y-r[1];if(t.vyt===undefined)t.vyt=G.time;}t.x=r[0];t.y=r[1];return true;}
 // ===================== steep ground: nobody drives down a near-cliff, they tumble down it =====================
 function rowAt(x,y){const B=G.terrain.ramp;let yy=y-60;while(yy<y-24&&G.terrain.isSolid(x,yy))yy++;if(yy>=y-24)yy=y-60;for(;yy<=y+96;yy++)if(G.terrain.isSolid(x,yy)&&!(B&&yy<y-20&&yy>=0&&B[yy*W+Math.round(x)]===1))return yy;return y+97;}
@@ -2553,7 +2606,7 @@ function tiltFor(t,x,y){if(!WALK[t.ch.id])return tiltAt(x,y);x=Math.round(x);y=M
 function moveTank(t,dir,dt,maxPx=1e9){
   if(t.fuel<=0||t.falling||t.charging)return false;t.mdir=dir;
   t.moveAcc+=MOVE_SPEED*spd(t)*dt;let moved=false;
-  while(t.moveAcc>=1){if(maxPx--<=0){t.moveAcc=0;break;}t.moveAcc-=1;if(!stepTank(t,dir)){if(t.ch.id!=='missile')break;const L=boostStep(t,dir);if(!L)break;t.moveAcc-=L-1;moved=true;if(t.fuel<=0)break;continue;}t.hug=0;t.fuel=Math.max(0,t.fuel-FUEL_PER_PX/spd(t)*(t.frozen>0?.5:1));moved=true;if(isSteep(t,t.x,t.y,dir)){startRoll(t,dir);break;}if(t.fuel<=0)break;}
+  while(t.moveAcc>=1){if(maxPx--<=0){t.moveAcc=0;break;}t.moveAcc-=1;if(!stepTank(t,dir)){if(!t.hug&&slumpTry(t,dir)){t.moveAcc=-7;moved=true;break;}if(t.ch.id!=='missile')break;const L=boostStep(t,dir);if(!L)break;t.moveAcc-=L-1;moved=true;if(t.fuel<=0)break;continue;}t.hug=0;t.fuel=Math.max(0,t.fuel-FUEL_PER_PX/spd(t)*(t.frozen>0?.5:1));moved=true;if(isSteep(t,t.x,t.y,dir)){startRoll(t,dir);break;}if(t.fuel<=0)break;}
   return moved;
 }
 
@@ -3243,7 +3296,7 @@ function fire(t,power,remote,wa){
   if(keepS(shot)){(t.ia=t.ia||[]).push(1);G.warpTurn=t;}
   if(NET.on){if(NET.firedN===NET.turnN&&!remote)return;if(!keepS(shot))NET.firedN=NET.turnN;
     if(!remote)for(const o of G.tanks)if(!o.knock&&!o.falling){o.x=Math.round(o.x);o.y=Math.round(o.y);} // whole pixels, exactly what the others receive
-    if(!remote){const msg={n:NET.turnN,wz:keepS(shot)?1:0,wd:keepS(t.ch.shots[1])&&(t.ia||[]).includes(1)?1:0,P:G.tanks.map(o=>[Math.round(o.x),Math.round(o.y)]),x:t.x,y:t.y,a:wa,p:power,w:wi,r:+t.rel.toFixed(2),f:t.facing,sd:t.sdm||0,lf:t.lifted?1:0,pk:t.picked.slice(),ts:Math.round(performance.now())};
+    if(!remote){const msg={n:NET.turnN,wz:keepS(shot)?1:0,wd:keepS(t.ch.shots[1])&&(t.ia||[]).includes(1)?1:0,P:G.tanks.map(o=>[Math.round(o.x),Math.round(o.y)]),x:t.x,y:t.y,a:wa,p:power,w:wi,r:+t.rel.toFixed(2),f:t.facing,sd:t.sdm||0,lf:t.lifted?1:0,pk:t.picked.slice(),...slumpMsg(),ts:Math.round(performance.now())};
       if(msg.wz)NET.keepMsg=msg;else if(msg.wd&&NET.keepMsg&&NET.keepMsg.n===msg.n)msg.pf=NET.keepMsg;netSend({fire:msg});}} // carries the dash along, in case someone missed it
   followWells();t.weapon=wi;t.lastPower=power;t.charging=false;t.chargePower=power;if(!keepS(shot)){t.turnsTaken++;stShot(t,shot);}G.cpu=null;t.firedFrom={x:t.x,y:t.y};if(!shot.heal&&!shot.shield)t.recoil=1;
   for(const o of G.tanks)o.kA=0;cam.shot=1;cam.man=-1;G.shotW={n:G.turnCount,t,i:wi,sh:shot,until:0};
@@ -3501,7 +3554,7 @@ function beginTurn(){cam.shot=0;
   if(gev){applyMapEvent(gev,wChanged);return;}
   startTurnPhase(wChanged);
 }
-function enterTurn(wChanged){
+function enterTurn(wChanged){G.prL=[];
   {const f=icbmDue();if(f){icbmFall(f,wChanged);return;}}
   {const q=current();if(q&&canRevive(q)){startRevive(q,wChanged);return;}if(q)q.had=1;}
   {const q=current();if(q&&q.alive&&q.strikeN!==G.turnCount){q.strikeN=G.turnCount;const rods=(G.fields||[]).filter(f=>f.k==='rod'&&(!G.tanks[f.own]||foe(G.tanks[f.own],q))&&Math.hypot(q.x-f.x,q.y-f.y)<f.w);
@@ -3755,7 +3808,9 @@ function dashSafe(t,wi,rel,f,pw){const sh=t.ch.shots[wi],wa=worldAngleOf(rel,f,t
 function climbOver(t,x,y,dir){const T=G.terrain;for(let h=3;h<=88;h++){if(T.isSolid(x,y-47-h)||T.isSolid(x-dir*9,y-47-h))return null;const r=stepFor(t,x,y-h,dir);if(r&&supported(r[0],r[1])){let a=r[0],b=r[1];for(let k=0;k<16;k++){const q=stepFor(t,a,b,dir);if(!q)return null;a=q[0];b=q[1];}return{x:r[0],y:r[1],cost:Math.ceil(h*2.05)};}}return null;}
 function walkPath(t,dir,maxPx){const lim=dryLine();
   const pts=[];pts.via=null;let x=t.x,y=t.y;
-  for(let i=0;i<maxPx;i++){if(i%3===0&&isSteep(t,x+dir*3,y,dir))break;const r=stepFor(t,x,y,dir);if(!r&&!t.oldAI&&t.ch.id==='missile'){const c=climbOver(t,x,y,dir);if(c&&i+c.cost<maxPx-6){for(let k=0;k<c.cost;k++)pts.push([x,y]);i+=c.cost;x=c.x;y=c.y;pts.push([x,y]);continue;}}if(!r)break;let[nx,ny]=r;
+  for(let i=0;i<maxPx;i++){if(i%3===0&&isSteep(t,x+dir*3,y,dir))break;const r=stepFor(t,x,y,dir);if(!r&&!t.oldAI&&t.ch.id==='missile'){const c=climbOver(t,x,y,dir);if(c&&i+c.cost<maxPx-6){for(let k=0;k<c.cost;k++)pts.push([x,y]);i+=c.cost;x=c.x;y=c.y;pts.push([x,y]);continue;}}
+    if(!r&&y===Math.round(y)&&t===current()){const P=slumpFor(t,x,y,dir);if(P){const n=slumpCost(P);if(i+n>=maxPx)break;for(let k=0;k<n;k++)pts.push([x,P.y0]);i+=n;let k=0;for(const q of P.C)if(q[0]>0&&i<maxPx){pts.push([x+dir*q[0],q[1]]);k=q[0];y=q[1];i++;}x+=dir*k;i--;continue;}} // the face will give way
+    if(!r)break;let[nx,ny]=r;
     if(!supported(nx,ny)){let g=null;for(let yy=ny+1;yy<=ny+40;yy++)if(supported(nx,yy)){g=yy;break;}if(g===null)break;ny=g;} // small drops only
     if(ny>lim&&ny>=y)break; // that way leads into the water
     x=nx;y=ny;const f=(G.fields||[]).length?portalAt(x,y):null;if(f){const e=portalExit(t,f,dir);if(e){pts.via={x:e.x,y:e.y,dist:i+1,dir,toX:x+dir*10};break;}}pts.push([x,y]);}
@@ -4044,7 +4099,7 @@ function setupMatch(seed,type,pl,diff,weather){G.hpN=type==='training'?0:pl.leng
   if(PANO[type])panoOf(type);G.terrain=new Terrain(seed,type);
   G.team=pl.length>=2&&pl.every(p=>p.tm===0||p.tm===1)&&new Set(pl.map(p=>p.tm)).size===2;G.teamLast=[-1,-1];
   const tcols=G.team?teamColors(pl.map(p=>p.tm)):ownColors(pl.map(p=>p.ci));
-  endIntro();G.firstIdx=null;G.tanks=[];G.deathOrder=[];G.projectiles=[];G.particles=[];G.texts=[];G.turnCount=0;G.round=0;G.roundSeen=new Set();G.roundFull=false;G.meteorWarn=null;G.meteorNext=4;G.cutin=null;G.hold=0;G.oda=null;G.cuts=[];G.fields=[];G.beams=[];G.chain=[];G.waves=[];G.flood=null;G.floodPending=null;G.gimNext=3;G.plane=null;G.jets=[];G.wave=G.waveOut=G.aval=G.timber=G.strike=G.ball=null;G.actPrev=null;G.fwDark=G.bgDark=0;G.emit=[];G.raijin=null;G.singu=null;G.birth=null;G.revive=null;G.regrow=null;G.silo=null;G.orbit=null;G.nukeAt=null;G.fball=null;G.coins=[];G.coinOwner=null;G.ice=[];G.gimPending=null;G.gimWarn=null;G.afterMeteor=null;G.afterPreview=null;G.wind=0;G.cpu=null;G.crates=[];G.crateId=0;G.locks={};G.joins=[];G.prio=[];G.back=null;G.rk=0;G.rz=null;G.oseq=0;G.ground0=NET.on?G.terrain.solid.slice():null;
+  endIntro();G.firstIdx=null;G.tanks=[];G.deathOrder=[];G.projectiles=[];G.particles=[];G.texts=[];G.turnCount=0;G.round=0;G.roundSeen=new Set();G.roundFull=false;G.meteorWarn=null;G.meteorNext=4;G.cutin=null;G.hold=0;G.oda=null;G.cuts=[];G.slm=[];G.prL=[];G.fields=[];G.beams=[];G.chain=[];G.waves=[];G.flood=null;G.floodPending=null;G.gimNext=3;G.plane=null;G.jets=[];G.wave=G.waveOut=G.aval=G.timber=G.strike=G.ball=null;G.actPrev=null;G.fwDark=G.bgDark=0;G.emit=[];G.raijin=null;G.singu=null;G.birth=null;G.revive=null;G.regrow=null;G.silo=null;G.orbit=null;G.nukeAt=null;G.fball=null;G.coins=[];G.coinOwner=null;G.ice=[];G.gimPending=null;G.gimWarn=null;G.afterMeteor=null;G.afterPreview=null;G.wind=0;G.cpu=null;G.crates=[];G.crateId=0;G.locks={};G.joins=[];G.prio=[];G.back=null;G.rk=0;G.rz=null;G.oseq=0;G.ground0=G.terrain.solid.slice();
   const rng=mulberry32(seed^0x5bd1e995),n=pl.length,slots=[...Array(n).keys()],placed=[];
   for(let i=n-1;i>0;i--){const j=Math.floor(rng()*(i+1));[slots[i],slots[j]]=[slots[j],slots[i]];}
   // fewer players = closer together: a spacing per player count, packed into a band near the map centre (8 players still use the whole map)
@@ -5961,7 +6016,7 @@ function drawWorld(c){
   const sx=Math.max(0,Math.floor(cam.x)),sy=Math.max(0,Math.floor(cam.y)),ex=Math.min(W,Math.ceil(cam.x+SW/cam.z)+1),ey=Math.min(H,Math.ceil(cam.y+SH/cam.z)+1);
   if(ex>sx&&ey>sy)c.drawImage(tr.canvas,sx,sy,ex-sx,ey-sy,sx,sy,ex-sx,ey-sy);
   {const yb=cam.y+SH/cam.z;if(yb>H&&ex>sx)c.drawImage(tr.canvas,sx,H-3,ex-sx,2,sx,H-1,ex-sx,yb-H+2);} // ground carries on below the map edge
-  for(const cr of G.crates)drawCrate(c,cr);
+  drawSlump(c);for(const cr of G.crates)drawCrate(c,cr);
   if(G.meteorWarn)drawMeteorWarn(c);
   if(G.gimWarn)drawGimWarn(c);
   if(G.jets&&G.jets.length)drawJets(c);
@@ -6203,7 +6258,7 @@ function update(dt){
   if(NET.on&&G.state==='aim'){scanActions();const ct=current();if(ct&&ct.alive&&!isLocal(ct))updateRemoteActor(ct,dt);}
   if(G.state==='aim'&&t&&!G.training&&(!NET.on||NET.host)&&matchDone()&&!G.tanks.some(o=>o.alive&&o.falling)){const d=matchDone();t.charging=false;G.cpu=null;if(NET.on)hostNextTurn();else gameOver(d.w);return;} // decided mid-turn (drowned, fell...)
   if(G.state==='aim'&&t){
-    if(!t.alive){if(NET.on&&isLocal(t)&&NET.firedN!==NET.turnN){NET.firedN=NET.turnN;netSend({fire:{n:NET.turnN,skip:1,ko:1,x:Math.round(t.x),y:Math.round(t.y),lf:t.lifted?1:0}});}G.state='settling';G.settle=0;}
+    if(!t.alive){if(NET.on&&isLocal(t)&&NET.firedN!==NET.turnN){NET.firedN=NET.turnN;netSend({fire:{n:NET.turnN,skip:1,ko:1,x:Math.round(t.x),y:Math.round(t.y),lf:t.lifted?1:0,...slumpMsg()}});}G.state='settling';G.settle=0;}
     else if(t.isCPU){if(!NET.on||NET.host)updateCPU(t,dt);else G.timer-=dt;}
     else if(!isLocal(t)){if(NET.lateN!==NET.turnN){NET.lateN=NET.turnN;NET.lateT=0;}
       if(hostHold()){}else if(NET.host&&NET.seenN!==NET.turnN&&NET.lateT<20&&!isCut(t.ownerPeer))NET.lateT+=dt;else G.timer-=dt;
@@ -6212,7 +6267,7 @@ function update(dt){
       steer(t,dt);
       checkPickup(t);
       {const before=Math.ceil(G.timer);G.timer-=dt;const after=Math.ceil(G.timer);if(after<before&&after>0)sfx.clock(after);}
-      if(G.timer<=0){if(t.charging)fire(t,t.chargePower);else{skipLocal(t);if(NET.on)netSend({fire:{n:NET.turnN,skip:1}});}}
+      if(G.timer<=0){if(t.charging)fire(t,t.chargePower);else{skipLocal(t);if(NET.on)netSend({fire:{n:NET.turnN,skip:1,...slumpMsg()}});}}
     }
   }
   if(G.state==='preview'){G.previewT-=dt;if(G.previewT<=0){const ap=G.afterPreview||{w:false};G.afterPreview=null;enterTurn(ap.w);if(NET.on)scanActions();}}
@@ -6222,7 +6277,7 @@ function update(dt){
   if(G.state==='settling'){if(G.regrow)stepRegrow(dt);if(G.silo)stepSilo(dt);G.settle+=dt;if(G.silo||G.fball&&G.time-G.fball.t0<3.5||G.regrow||G.tanks.some(o=>o.alive&&o.falling)||G.wave||G.aval&&!G.aval.done||G.timber&&!G.timber.done||G.ball&&!G.ball.done||G.strike||G.revive||G.intro||G.gate||G.birth&&G.time-G.birth.t0<1.5||(G.fields||[]).some(f=>f.fly))G.settle=Math.min(G.settle,.4);if(G.settle>.75&&G.afterMeteor){const am=G.afterMeteor;G.afterMeteor=null;const ct=current();if(ct&&(ct.alive||canRevive(ct)))startTurnPhase(am.w);else G.settle=0;}
     else if(G.settle>.75){if(NET.on){if(NET.host){if(!holdTurn()&&!hostHold())hostNextTurn();}else G.state='waiting';}else if(G.turnCount===0)beginTurn();else endTurn();}}
   if(NET.on&&G.state==='aim'&&t&&t.alive&&isLocal(t)){NET.aimT-=dt;if(NET.aimT<=0){NET.aimT=1/15;
-    const a={n:NET.turnN,x:t.x,y:t.y,r:Math.round(t.rel*10)/10,f:t.facing,w:t.weapon,ch:t.charging?1:0,cp:Math.round(t.chargePower*10)/10,sd:t.sdm||0,lf:t.lifted?1:0,pk:t.picked.slice(),ia:(t.ia||[]).slice()};if(t.roll||t.knock||t.hug)a.v=[t.roll||t.knock?1:0,Math.round((t.spin||0)*100),t.hug||0,Math.round((t.hugA||0)*100)];
+    const a={n:NET.turnN,x:t.x,y:t.y,r:Math.round(t.rel*10)/10,f:t.facing,w:t.weapon,ch:t.charging?1:0,cp:Math.round(t.chargePower*10)/10,sd:t.sdm||0,lf:t.lifted?1:0,pk:t.picked.slice(),ia:(t.ia||[]).slice(),...slumpMsg()};if(t.roll||t.knock||t.hug)a.v=[t.roll||t.knock?1:0,Math.round((t.spin||0)*100),t.hug||0,Math.round((t.hugA||0)*100)];
     const js=JSON.stringify(a);if(js!==NET.lastAim){NET.lastAim=js;NET.aimRepeat=1;a.ts=Math.round(performance.now());netSend({aim:a});}else if(NET.aimRepeat>0){NET.aimRepeat--;a.ts=Math.round(performance.now());netSend({aim:a});}}}
   }
   for(const p of G.particles){p.life+=dt;p.x+=(p.vx||0)*dt;p.y+=(p.vy||0)*dt;if(p.g)p.vy+=p.g*dt;if(p.type==='fire'){p.vx*=.93;p.vy*=.93;p.vy-=60*dt;}if(p.type==='smoke')p.vx+=G.wind*2*dt;if(p.type==='spark')p.vy+=600*dt;}
@@ -6378,7 +6433,7 @@ async function enterRoom(code,asHost,K){
   const key=await newKey(),r=roomView(code);LK.reset();NET.key=key;NET.tk=K||null;NET.claim=null;NET.ownSeen=null;NET.ownJ='';NET.rid=asHost?rnd(8):null;
   NET.r=r;NET.code=code;NET.host=asHost;NET.hostPeer=null;NET.lastHostPr=null;NET.ignoreGame=null;NET.hostSeen=false;NET.watch=null;NET.parts=null;NET.job=null;NET.fresh=0;NET.me=null;NET.jt=Date.now();NET.known=new Set();
   r.onPeers(onPeersChange,e=>{setNetStatus('ルームとの接続が切れました（'+((e&&e.code)||'error')+'）');});
-  await r.presence({nc:CHARS.length,nm:myName(),rr:RT.sent=RT.r(),ch:NET.myChar,sk:SKIN.mine,jt:NET.jt,host:asHost?1:null,game:null,turn:null,aim:null,fire:null,lobby:null,want:null,got:null,sit:null,snap:null,rv:1,mv:3,rdy:null,rgo:null,go:null,wq:null,ws:null,hb:1,bye:null,rt:null,own:null,bk:key?key[1]:null,rid:NET.rid});
+  await r.presence({nc:CHARS.length,nm:myName(),rr:RT.sent=RT.r(),ch:NET.myChar,sk:SKIN.mine,jt:NET.jt,host:asHost?1:null,game:null,turn:null,aim:null,fire:null,lobby:null,want:null,got:null,sit:null,snap:null,rv:1,mv:4,rdy:null,rgo:null,go:null,wq:null,ws:null,hb:1,bye:null,rt:null,own:null,bk:key?key[1]:null,rid:NET.rid});
   if(asHost){NET.hostPeer=myPeer();hostLobbyPresence();}
 }
 async function leaveRoom(){const r=NET.r;NET.r=null;NET.code=null;NET.host=false;NET.hostPeer=null;NET.on=false;NET.gameId=null;NET.watch=null;NET.job=null;NET.me=null;NET.claim=null;NET.ownSeen=null;LK.reset();BK.free();roomAdvert();try{if(r)await r.leave();}catch(e){}renderLobby();drawRooms();}
@@ -6502,7 +6557,7 @@ function hostServe(){if(!NET.host||!NET.on||!NET.r)return;const now=performance.
   if(now<(NET.jobAt||0)||G.state!=='aim'||G.turnCount<1||G.warpTurn||G.coins.length||tumbling()||G.tanks.some(o=>o.alive&&(o.falling||o.sl))||G.cutin||(G.chain||[]).length)return;
   const ps=NET.r.peers().filter(p=>peerWants(p)&&NET.served.get(p.peer)!==p.presence.want);if(!ps.length)return;
   const job=NET.job={id:Math.floor(Math.random()*1e9).toString(36),n:G.turnCount,i:0,t0:now,at:now,who:new Set(ps.map(p=>p.peer)),parts:null};
-  const T=G.terrain,head={s:turnBase(G.turnCount,G.current,G.weather,G.wind),tm:Math.round(G.timer*10)/10,ly:T.liquidY,down:(T.trees||[]).map(q=>q.down?1:0),gw:G.gimWarn?Object.assign({},G.gimWarn,{acted:null}):null,ap:G.actPrev??null,
+  const T=G.terrain,head={s:turnBase(G.turnCount,G.current,G.weather,G.wind),pr:G.prL||[],tm:Math.round(G.timer*10)/10,ly:T.liquidY,down:(T.trees||[]).map(q=>q.down?1:0),gw:G.gimWarn?Object.assign({},G.gimWarn,{acted:null}):null,ap:G.actPrev??null,
     tk:G.tanks.map(t=>{const o={};for(const k in t)if(/^(number|string|boolean)$/.test(typeof t[k])&&!/^(i|ch|ci|threats|x|y|ownerPeer|isCPU|color)$/.test(k))o[k]=typeof t[k]==='number'?Math.round(t[k]*1000)/1000:t[k];o.ia=(t.ia||[]).slice();o.picked=(t.picked||[]).slice();return o;})};
   const h=new TextEncoder().encode(JSON.stringify(head)),gr=packGround(),u=new Uint8Array(4+h.length+gr.length);new DataView(u.buffer).setUint32(0,h.length);u.set(h,4);u.set(gr,4+h.length);
   const zip=canZip()&&ps.every(p=>p.presence.want.endsWith(':z'));
@@ -6534,7 +6589,7 @@ async function openSnap(P,g){const s=P.a.join('');let u=unb64(s.slice(1));if(s[0
   const n=new DataView(u.buffer,u.byteOffset).getUint32(0),q=JSON.parse(new TextDecoder().decode(u.subarray(4,4+n)));if(!q.s||!Array.isArray(q.s.t))return;
   const again=NET.on&&NET.gameId===g.id&&G.terrain&&G.ground0;NET.watch=null;if(again)G.projectiles=[];else startOnlineMatch(g);endIntro();G.firstIdx=null;if(!NET.on)return;unpackGround(u.subarray(4+n));
   const T=G.terrain;T.liquidY=num(q.ly,T.liquidY);(T.trees||[]).forEach((t,i)=>{if(q.down&&q.down[i])t.down=1;});G.blend=1;G.weather=WEATHERS[q.s.w]?q.s.w:G.weather;
-  applyTurn(q.s,true);
+  applyTurn(q.s,true);G.prL=Array.isArray(q.pr)?q.pr.slice(0,SLUMP.ops*4):[]; // these are in the ground already
   G.tanks.forEach((t,i)=>{const o=q.tk&&q.tk[i];if(!o)return;for(const k in o)if(/^[a-zA-Z0-9]{1,14}$/.test(k)&&k!=='constructor'&&/^(number|boolean)$/.test(typeof o[k])&&(t[k]===undefined||t[k]===null||typeof t[k]===typeof o[k]))t[k]=o[k];if(typeof o.name==='string')t.name=t.isCPU?o.name.slice(0,20):humanName(o.name.slice(0,20));t.ia=Array.isArray(o.ia)?o.ia.filter(v=>v===1||v===2):[];t.picked=Array.isArray(o.picked)?o.picked.filter(v=>typeof v==='number'):[];t.px=t.x;t.charging=false;t.tiltT=num(t.tiltT);});
   G.gimWarn=q.gw&&Array.isArray(q.gw.xs)?Object.assign({},q.gw,{xs:q.gw.xs.map(v=>num(v)),acted:[]}):null;G.actPrev=q.ap??null;if(G.meteorWarn)G.meteorWarn.fresh=0;
   G.state='aim';G.settle=0;G.timer=clamp(num(q.tm,20),1,TURN_TIME);NET.fresh=NET.turnN;NET.rb=null;$('weapons').dataset.ci='';buildCards();updateCards();buildWeapons();updateHUD();const t=current();if(t)focusTank(t);cam.tz=clamp(CAMZ||.8,minZoom(),1.6);setNetStatus('');
@@ -6677,14 +6732,14 @@ function hostStart(){
   if(G.settings.mode==='team'){const tm=fixTeams(teamsArr().slice(0,pl.length));pl.forEach((p,i)=>p.t=tm[i]);}
   const types=Object.keys(MAPS).filter(k=>k!=='castle'||!olds.length),type=G.settings.map==='random'?types[Math.floor(Math.random()*types.length)]:G.settings.map;
   const g={id:Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36),seed:(Math.random()*2**31)|0,type,pl,diff:G.settings.diff,w:wxFor(type)[Math.floor(Math.random()*wxFor(type).length)],host:me};
-  g.rm=G.settings.map==='random'?1:0;g.fi=Math.floor(Math.random()*pl.length);g.rd=1;g.rk=1;if(sw)g.sw=1;netSend({game:g,turn:null,aim:null,fire:null,go:null,own:null});beginOnline(g);
+  g.rm=G.settings.map==='random'?1:0;g.fi=Math.floor(Math.random()*pl.length);g.rd=1;g.rk=1;g.sp=NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=4)?1:0;if(sw)g.sw=1;netSend({game:g,turn:null,aim:null,fire:null,go:null,own:null});beginOnline(g);
 }
 function startOnlineMatch(g){G.training=false;G.paused=false;$('pauseMenu').classList.add('hidden');$('trainPanel').classList.add('hidden');
   if(!g||!MAPS[g.type]||!Array.isArray(g.pl)||g.pl.length<2||g.pl.length>8)return;
   if(NET.on&&NET.gameId&&NET.gameId!==g.id)RT.drop(NET.gameId); // started anew before the end: the old one counts for nobody
   NET.on=true;NET.gameId=g.id;NET.job=null;NET.served=new Map();NET.fresh=0;NET.turnN=0;NET.firedN=-1;NET.pending=null;NET.lastAim='';NET.aimT=0;NET.rb=null;
   const host=str(g.host,64);
-  setupMatch(num(g.seed)|0,g.type,g.pl.map(p=>({name:str(p&&p.n,12).trim()||'プレイヤー',cpu:!!(p&&p.c),ci:clamp(num(p&&p.ci,0)|0,0,CHARS.length-1),r:p&&p.r,owner:p&&p.c?host:str(p&&p.p,64),tm:p&&(p.t===0||p.t===1)?p.t:undefined})),DIFFS[g.diff]?g.diff:'normal',WEATHERS[g.w]?g.w:'clear');G.rk=g.rk===1?1:0;RT.note='';
+  setupMatch(num(g.seed)|0,g.type,g.pl.map(p=>({name:str(p&&p.n,12).trim()||'プレイヤー',cpu:!!(p&&p.c),ci:clamp(num(p&&p.ci,0)|0,0,CHARS.length-1),r:p&&p.r,owner:p&&p.c?host:str(p&&p.p,64),tm:p&&(p.t===0||p.t===1)?p.t:undefined})),DIFFS[g.diff]?g.diff:'normal',WEATHERS[g.w]?g.w:'clear');G.rk=g.rk===1?1:0;G.sp=g.sp===1?1:0;RT.note='';
   {const fi=num(g.fi,-1);G.firstIdx=Number.isInteger(fi)&&fi>=0&&fi<G.tanks.length?fi:null;}applyOwn(1);if(g.rd===1&&!NET.watch)gateOpen('net');else startIntro();
   const mine=G.tanks.find(t=>!t.isCPU&&t.ownerPeer===myPeer());if(!NET.host)netSend({sit:mine?null:g.id});if(g.sw)setTimeout(()=>showBanner('キャラを変更しました','#ffd98a','古いページの人がいるので、新しいキャラは使えません。再読み込みで直ります',3),600);
   if(mine)setTimeout(()=>{if(NET.on&&G.turnCount===0&&!G.intro&&!G.gate)showBanner(`あなたは ${mine.name}`,mine.color,'この色の戦車を操作します',1.6);},1700);
@@ -6746,13 +6801,13 @@ function scanActions(){
   if(a&&a.n===NET.turnN){NET.seenN=NET.turnN;if(a!==NET.lastRemoteAim){NET.lastRemoteAim=a;pushRemoteSample(t,a);}}
   let f=pr.fire;if(f&&!f.wz&&f.wd&&f.pf&&typeof f.pf==='object'&&f.pf.wz&&(t.ch.shots[1].dash||t.ch.shots[1].coin)&&!(t.ia||[]).includes(1))f=f.pf; // the dash was missed: play it first, the ground depends on it
   if(f&&f.n===NET.turnN&&NET.firedN!==NET.turnN&&!(f.wz&&(t.ia||[]).includes(1))){
-    if(f.skip&&f.ko){if(t.alive){if(f.lf)t.lifted=1;t.x=clamp(Math.round(num(f.x,t.x)),14,W-14);t.y=Math.round(num(f.y,t.y));groundRest(t);killTank(t,t.lastHitBy,G.terrain.type==='moon'?'奈落へ落下KO！':{water:'水没KO！',lava:'溶岩KO！',clouds:'落下KO！',acid:'溶解KO！',choco:'チョコまみれKO！'}[G.terrain.liquid]||'KO！');}NET.firedN=NET.turnN;t.charging=false;G.state='settling';G.settle=0;return;}
+    if(f.skip)slumpSync(t,f.pr);if(f.skip&&f.ko){if(t.alive){if(f.lf)t.lifted=1;t.x=clamp(Math.round(num(f.x,t.x)),14,W-14);t.y=Math.round(num(f.y,t.y));groundRest(t);killTank(t,t.lastHitBy,G.terrain.type==='moon'?'奈落へ落下KO！':{water:'水没KO！',lava:'溶岩KO！',clouds:'落下KO！',acid:'溶解KO！',choco:'チョコまみれKO！'}[G.terrain.liquid]||'KO！');}NET.firedN=NET.turnN;t.charging=false;G.state='settling';G.settle=0;return;}
     if(f.skip){skipLocal(t);return;}
     if(f!==NET.fireSeen){NET.fireSeen=f;NET.fireSeenAt=performance.now();}
     if(typeof f.ts==='number'&&NET.rb&&NET.rb.length&&remoteClock()<f.ts&&performance.now()-NET.fireSeenAt<300)return; // let playback catch up
     if(tumbling()&&performance.now()-NET.fireSeenAt<2500)return; // the push must finish here too before positions are taken over
     if(!f.wz&&f.wd&&t.ch.shots[1].warp&&!(t.ia||[]).includes(1)){(t.ia=t.ia||[]).push(1);t.ammo2=Math.max(0,t.ammo2-1);} // the warp itself was missed: just stand where it ended
-    applyRemotePicks(t,f.pk);selfSync(t,f);
+    slumpSync(t,f.pr);applyRemotePicks(t,f.pk);selfSync(t,f);
     if(Array.isArray(f.P)&&f.P.length===G.tanks.length)f.P.forEach((q,i)=>{const o=G.tanks[i];if(!Array.isArray(q)||!o.alive||Math.hypot(num(q[0],o.x)-o.x,num(q[1],o.y)-o.y)>60)return;o.x=clamp(Math.round(num(q[0],o.x)),14,W-14);o.y=Math.round(num(q[1],o.y));o.knock=false;groundRest(o);}); // everyone's targets stand where the shooter saw them
     t.x=clamp(Math.round(num(f.x,t.x)),14,W-14);t.y=Math.round(num(f.y,t.y));groundRest(t);t.rel=clamp(num(f.r,t.rel),t.ch.aMin,t.ch.aMax);t.facing=f.f===-1?-1:1;
     const w=num(f.w,0)|0;t.weapon=(w>=0&&w<3&&canUse(t,w))?w:0;fire(t,clamp(num(f.p,50),1,100),true,clamp(num(f.a,90),-360,540));return;}
@@ -6766,7 +6821,7 @@ function pushRemoteSample(t,a){
   if(!NET.rb||NET.rbTurn!==NET.turnN||NET.rbPeer!==t.ownerPeer){NET.rb=[];NET.rbTurn=NET.turnN;NET.rbPeer=t.ownerPeer;NET.rbOff=null;}
   const off=now-ts;NET.rbOff=NET.rbOff===null?off:Math.min(off,NET.rbOff+1); // fastest observed delay, slowly relaxing
   if(keepS(t.ch.shots[1])&&(t.ia||[]).includes(1)!==(Array.isArray(a.ia)&&a.ia.includes(1)))return; // sample from the other side of a warp
-  applyRemotePicks(t,a.pk);selfSync(t,a);viewIn(t,a.v);
+  slumpSync(t,a.pr);applyRemotePicks(t,a.pk);selfSync(t,a);viewIn(t,a.v);
   if(Array.isArray(a.ia))for(const w of a.ia)if((w===1||w===2)&&!(t.ia||[]).includes(w)&&t.ch.shots[w].instant)instantAct(t,w,true);
   const last=NET.rb[NET.rb.length-1];if(last&&ts<=last.ts)return;
   NET.rb.push({ts,x:clamp(num(a.x,t.x),14,W-14),y:num(a.y,t.y),r:clamp(num(a.r,t.rel),t.ch.aMin,t.ch.aMax),f:a.f===-1?-1:1,cp:clamp(num(a.cp,0),0,100),ch:!!a.ch});
