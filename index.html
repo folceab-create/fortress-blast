@@ -784,6 +784,8 @@ body.pick.other #skinBtn{visibility:hidden}
 .card.dead.dead{opacity:1;filter:none}.card.dead>*{filter:grayscale(.75) brightness(.85)}.card.dead::before{content:'';position:absolute;inset:0;z-index:3;border-radius:inherit;background:rgba(6,8,10,.42);pointer-events:none;box-shadow:none}
 body.hd.pick #talk{font-size:17px;line-height:23px;max-width:340px;padding:8px 17px 10px;top:-8px}
 body.pick.wide:not(.pc) #skinBtn,body.pick.wide:not(.pc) #heroList{top:64px}
+@media (max-width:760px){body.pick.wide:not(.pc) #skinBtn,body.pick.wide:not(.pc) #heroList{top:82px}}@media (max-width:600px){body.pick.wide:not(.pc) #skinBtn,body.pick.wide:not(.pc) #heroList{top:98px}} /* small sideways phones: the bubble runs to three or four lines */
+body.pick:not(.pc):not(.wide) #skinBtn{top:auto;bottom:70px;left:6px;width:86px;height:34px;padding:0;font-size:11.5px;line-height:13px}body.pick:not(.pc):not(.wide) #skinBtn b{display:block;margin:0} /* upright phones: under the side card, over the arrow, clear of the bubble; two lines so the longest skin name stays off the front card */
 /* ---------- lobby: how to play and "back to the first settings" ---------- */
 #lobTools{position:absolute;left:8px;top:8px;z-index:3;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
 #lobTools button{min-height:38px;padding:3px 8px;font-size:12px;line-height:14px;color:#ffe3a0;white-space:nowrap}#lobTools #resetBtn{font-size:10.5px;line-height:13px;color:#cfdad4}body:not(.pc) #welBtn{padding:3px 6px;font-size:11px;line-height:13px}
