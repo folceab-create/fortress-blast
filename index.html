@@ -787,7 +787,7 @@ body.hd.pick #talk{font-size:17px;line-height:23px;max-width:340px;padding:8px 1
 body.pick.wide:not(.pc) #skinBtn,body.pick.wide:not(.pc) #heroList{top:64px}
 /* ---------- lobby: how to play and "back to the first settings" ---------- */
 #lobTools{position:absolute;left:8px;top:8px;z-index:3;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
-#lobTools button{min-height:38px;padding:3px 8px;font-size:12px;line-height:14px;color:#ffe3a0;white-space:nowrap}#lobTools #resetBtn{font-size:10.5px;line-height:13px;color:#cfdad4}
+#lobTools button{min-height:38px;padding:3px 8px;font-size:12px;line-height:14px;color:#ffe3a0;white-space:nowrap}#lobTools #resetBtn{font-size:10.5px;line-height:13px;color:#cfdad4}body:not(.pc) #welBtn{padding:3px 6px;font-size:11px;line-height:13px}
 body.pick #lobTools{display:none}body.launch #lobTools{opacity:0;pointer-events:none;transition:opacity .25s}
 body.pc #lobTools{left:16px;top:14px;flex-direction:row}body.pc #lobTools button{min-height:42px;padding:3px 14px;font-size:14px}body.pc #lobTools #resetBtn{font-size:12.5px}body.pc #lobTools br{display:none}
 #howto,#resetDlg,#gate{position:fixed;inset:0;z-index:7000;display:flex;align-items:center;justify-content:center;padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom));background:rgba(8,12,14,.76);animation:czIn .18s both;user-select:none;-webkit-user-select:none}
@@ -833,7 +833,6 @@ body.pc #lobTools{left:16px;top:14px;flex-direction:row}body.pc #lobTools button
 @media (max-width:559px) and (max-height:600px){.wcC .hwF h2{font-size:17px;line-height:20px}.wcC .hwF{gap:4px}.wcB section>img{aspect-ratio:2.5/1;object-position:50% 80%}.wcA li img{width:78%}.wcC .hwP{display:none}.wcB .wcG>img{object-position:50%}}
 @media (min-width:900px) and (min-height:560px){.wcC h3{font-size:21px;line-height:28px}.wcC small{font-size:14.5px;line-height:21px}.wcA{padding:9px 14px 11px}.wcA ul{gap:14px;margin-top:7px}.wcA li{grid-template-columns:132px minmax(0,1fr);gap:11px}.wcB{gap:11px}.wcB section>img,.wcB .wcG>img{aspect-ratio:2.1/1}.wcB section>div{padding:6px 13px 10px}.wcC .wcO{font-size:15px;line-height:23px;padding:7px 14px}}
 @media (min-width:900px) and (min-height:560px) and (max-height:740px){.wcC .hwF{gap:8px}.wcB section>img,.wcB .wcG>img{aspect-ratio:2.6/1;object-fit:contain}}
-body:not(.pc) #welBtn{position:fixed;right:8px;top:52px;font-size:10.5px;line-height:13px}body.wide:not(.pc) #welBtn{right:auto;left:calc(44vw - 66px);top:8px}
 /* ---------- before a battle: how to play, and who is READY ---------- */
 .gtW{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;width:min(430px,100%);max-height:100%;grid-template-rows:minmax(0,1fr) auto auto}.gtW.solo,.gtW.vl{grid-template-rows:minmax(0,1fr) auto}
 .gtP{min-width:0;padding:6px 8px 8px;border:3px solid var(--ink);border-radius:11px;background:#22302b;color:#fff6dc}
@@ -923,7 +922,7 @@ body:not(.pc) #welBtn{position:fixed;right:8px;top:52px;font-size:10.5px;line-he
 </div>
 
 <div id="splash" tabindex="-1" aria-label="タイトル"><div class="spW spB"><img alt=""></div><div class="spVg"></div><canvas id="spCv"></canvas><div class="spW spF"></div><div class="spIn"><img src="img/logo_emblem.webp" alt="キャノポン！" width="960" height="852"><div class="spM"><button data-v="local" aria-label="ローカル対戦"><canvas></canvas></button><button data-v="online" aria-label="オンライン対戦"><canvas></canvas></button><button data-v="training" aria-label="トレーニング"><canvas></canvas></button></div></div><canvas id="spFx"></canvas></div>
-<div id="title" class="overlay"><canvas id="lobbyCv" aria-label="出撃メンバー"></canvas><button id="titleBgm" title="BGMのオン/オフ" aria-label="BGMのオン/オフ" onclick="sfx.init();BGM.set(!BGM.on);syncBgm();"></button><div id="lobTools"><button id="howBtn" type="button">遊び方</button><button id="welBtn" type="button">ロビーの<br>見方</button><button id="resetBtn" type="button">設定を<br>初期化</button></div>
+<div id="title" class="overlay"><canvas id="lobbyCv" aria-label="出撃メンバー"></canvas><button id="titleBgm" title="BGMのオン/オフ" aria-label="BGMのオン/オフ" onclick="sfx.init();BGM.set(!BGM.on);syncBgm();"></button><div id="lobTools"><button id="welBtn" type="button">ロビーの<br>見方</button><button id="resetBtn" type="button">設定を<br>初期化</button></div>
   <div class="home">
     <div class="logo"><h1><img src="img/logo_word2.webp" alt="キャノポン！" width="900" height="442"></h1></div>
     <div id="hero"><div class="rail"></div><div id="talk" aria-live="polite"></div><div id="hin">
@@ -6685,7 +6684,7 @@ const WEL={seen:0}; // by itself at most once per launch, until ticked away
 function welCard(){const im=(n,w,h,a)=>`<img src="img/wel_${n}.webp" width="${w}" height="${h}" alt="${a}">`;return`<div class="hwC wcC"><div class="hwF"><h2><span class="w">キャノポン！</span><span class="w">へようこそ！！</span></h2><p class="hwG"><span class="l">ここはロビー。戦う準備をする場所。</span><span>迷ったら<b>「ローカル」で「出撃」！</b></span></p>
 <section class="wcA"><h3><i class="hwN">1</i>だれと遊ぶ？</h3><ul>${[['local','ローカル','CPUや、近くの友だち'],['online','オンライン','はなれた友だち'],['training','訓練場','ひとりで練習']].map(q=>`<li>${im(q[0],330,133,q[1])}<small>${q[2].replace('、','、<wbr>')}</small></li>`).join('')}</ul></section>
 <div class="wcB"><section>${im('tank',560,280,'キャラを変えるボタン')}<div><h3><i class="hwN">2</i>キャラを選ぶ</h3><small>◀ ▶ で切り替え。詳しくは「キャラ変更」。</small></div></section><section>${im('stage',560,280,'ステージの一覧')}<div><h3><i class="hwN">3</i>ステージを選ぶ</h3><small>絵をタップ。「ランダム」のままでもOK。</small></div></section><section class="wcG">${im('go',800,186,'ルール設定と出撃のボタン')}<div><h3><i class="hwN">4</i>出撃！</h3><small>赤いボタンで開始！人数とCPUの強さは、左のボタンで変えられる。</small></div></section></div>
-<p class="wcO"><b>オンラインは</b>「部屋を作る」か、開いている部屋をタップ。ステージ選びと「出撃」は、部屋を作った人。</p><p class="hwP">戦車の動かし方は、左上の「遊び方」で見られる。</p></div></div>`;}
+<p class="wcO"><b>オンラインは</b>「部屋を作る」か、開いている部屋をタップ。ステージ選びと「出撃」は、部屋を作った人。</p><p class="hwP">戦車の動かし方は、出撃すると出る「遊び方」カードで。</p></div></div>`;}
 function welOpen(auto){if($('howto')||$('resetDlg')||$('gate'))return;const z=document.createElement('div');z.id='howto';z.setAttribute('role','dialog');z.setAttribute('aria-modal','true');z.setAttribute('aria-label','キャノポン！へようこそ');
   z.innerHTML=`<div class="hwW">${welCard()}<div class="hwB"><label><input type="checkbox" id="welNo">もう表示しない</label><button type="button" id="welX">わかった！</button></div></div>`;document.body.appendChild(z);const no=$('welNo'),x=$('welX');let out=0;WEL.seen=1;
   no.checked=SV.get('fb_welcome')==='1';no.onchange=()=>{sfx.init();sfx.tick();no.checked?SV.set('fb_welcome','1'):SV.del('fb_welcome');};
@@ -6754,7 +6753,6 @@ function gateStep(now){const K=G.gate;if(!K)return;const t=performance.now();if(
 // host: whoever lost the connection is played by a CPU from here on, then everybody goes
 function gateSignal(){const K=G.gate;if(!K||!NET.host)return;const gone=gatePlayers(K).filter(t=>gateState(K,t)==='gone').map(t=>t.ownerPeer);gateClose();gone.forEach(p=>playerLeft(p,1));netSend({go:NET.gameId});gateGo();}
 function gateGo(){gateClose();if(G.training){sfx.P('clunk',{v:.8});showBanner('トレーニング','#ffcc33','弾・SS撃ち放題／時間無制限',1.6);return;}startIntro();}
-$('howBtn').onclick=()=>{sfx.init();sfx.tick();howOpen();};
 // ===================== everything back to how it was on the first launch =====================
 function resetAll(){clearTimeout(zSaveT);SV.boot=true;SV.wiped=true;SV.late=false;try{for(const k of Object.keys(localStorage))if(/^fb_/.test(k))localStorage.removeItem(k);}catch(e){}
   for(const k in G.settings)delete G.settings[k];Object.assign(G.settings,JSON.parse(SET0));G.lastPicks=[];NET.mode='local';NET.myChar=0;zBase=null;setRes('auto');SV.m={};
