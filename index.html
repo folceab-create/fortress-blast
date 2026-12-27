@@ -790,7 +790,7 @@ body.pick.wide:not(.pc) #skinBtn,body.pick.wide:not(.pc) #heroList{top:64px}
 #lobTools button{min-height:38px;padding:3px 8px;font-size:12px;line-height:14px;color:#ffe3a0;white-space:nowrap}#lobTools #resetBtn{font-size:10.5px;line-height:13px;color:#cfdad4}
 body.pick #lobTools{display:none}body.launch #lobTools{opacity:0;pointer-events:none;transition:opacity .25s}
 body.pc #lobTools{left:16px;top:14px;flex-direction:row}body.pc #lobTools button{min-height:42px;padding:3px 14px;font-size:14px}body.pc #lobTools #resetBtn{font-size:12.5px}body.pc #lobTools br{display:none}
-#howto,#resetDlg{position:fixed;inset:0;z-index:7000;display:flex;align-items:center;justify-content:center;padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom));background:rgba(8,12,14,.76);animation:czIn .18s both;user-select:none;-webkit-user-select:none}
+#howto,#resetDlg,#gate{position:fixed;inset:0;z-index:7000;display:flex;align-items:center;justify-content:center;padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom));background:rgba(8,12,14,.76);animation:czIn .18s both;user-select:none;-webkit-user-select:none}
 .hwW{display:flex;flex-direction:column;gap:8px;width:min(430px,100%);max-height:100%}
 .hwC{all:unset;box-sizing:border-box;display:grid;flex:0 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;cursor:pointer;border:5px solid var(--ink);border-radius:18px;background:var(--brass);box-shadow:0 16px 40px #000c,inset 0 0 0 2px #fff5;color:var(--ink);-webkit-tap-highlight-color:transparent}.hwC:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
 .hwF{grid-area:1/1;display:flex;flex-direction:column;gap:8px;padding:10px 11px 8px;min-width:0}.hwF[aria-hidden=true]{visibility:hidden}
@@ -815,10 +815,41 @@ body.pc #lobTools{left:16px;top:14px;flex-direction:row}body.pc #lobTools button
 @media (max-width:559px) and (max-height:640px){.hwT img{aspect-ratio:2.7/1}}
 /* phones on their side */
 @media (min-width:560px){.hwW{width:min(800px,100%)}.hwS{grid-template-columns:repeat(3,minmax(0,1fr))}.hwT{grid-template-columns:repeat(3,minmax(0,1fr))}.hwB{grid-template-columns:auto 240px;justify-content:center}}
-@media (min-width:560px) and (max-height:520px){#howto{padding:6px 10px}.hwW{gap:6px}.hwF{gap:5px;padding:6px 10px 5px}.hwF h2{font-size:17px;line-height:20px}.hwG{font-size:13px;line-height:18px;padding:2px 8px}.hwS{gap:6px}.hwS li{padding:4px 8px;gap:0 7px}.hwS b{font-size:15px;line-height:19px}.hwS span{font-size:12px;line-height:16px}.hwT{gap:5px}.hwT li{display:grid;grid-template-columns:112px minmax(0,1fr)}.hwT img{height:100%;aspect-ratio:auto;border:0;border-right:3px solid var(--ink)}.hwT div{padding:2px 6px 3px}.hwT b{font-size:12.5px;line-height:16px}.hwT small{font-size:10.5px;line-height:13.5px}.hwP{font-size:11px;line-height:14px}.hwH{font-size:11px;line-height:16px}.hwB label,.hwB button{min-height:38px;font-size:14px}}
+@media (min-width:560px) and (max-height:520px){#howto,#gate{padding:6px 10px}.hwW{gap:6px}.hwF{gap:5px;padding:6px 10px 5px}.hwF h2{font-size:17px;line-height:20px}.hwG{font-size:13px;line-height:18px;padding:2px 8px}.hwS{gap:6px}.hwS li{padding:4px 8px;gap:0 7px}.hwS b{font-size:15px;line-height:19px}.hwS span{font-size:12px;line-height:16px}.hwT{gap:5px}.hwT li{display:grid;grid-template-columns:112px minmax(0,1fr)}.hwT img{height:100%;aspect-ratio:auto;border:0;border-right:3px solid var(--ink)}.hwT div{padding:2px 6px 3px}.hwT b{font-size:12.5px;line-height:16px}.hwT small{font-size:10.5px;line-height:13.5px}.hwP{font-size:11px;line-height:14px}.hwH{font-size:11px;line-height:16px}.hwB label,.hwB button{min-height:38px;font-size:14px}}
 @media (min-width:900px) and (min-height:560px){.hwW{width:min(980px,100%)}.hwF{gap:11px;padding:14px 18px 11px}.hwF h2{font-size:28px;line-height:34px}.hwG{font-size:18px;line-height:26px}.hwS{gap:11px}.hwS b{font-size:27px;line-height:38px}.hwS span{font-size:17.5px;line-height:28px}.hwS kbd{min-width:32px;font-size:16px;line-height:25px;margin-top:9px}.hwS li{padding:10px 16px;gap:0 14px}.hwN{width:34px;height:34px;font-size:18px}.hwS li{grid-template-columns:34px minmax(0,1fr)}.hwT{gap:11px}.hwT img{aspect-ratio:2.05/1}.hwT div{padding:5px 11px 8px}.hwT b{font-size:17px;line-height:24px}.hwT small{font-size:13px;line-height:19px}.hwP{font-size:13.5px;line-height:20px}.hwH{font-size:14px;line-height:23px}}
 @media (min-width:900px) and (min-height:560px) and (max-height:740px){.hwF{gap:8px;padding:9px 16px 8px}.hwT img{aspect-ratio:2.75/1}.hwS b{font-size:23px;line-height:30px}.hwS span{font-size:16px;line-height:24px}}
-@media (prefers-reduced-motion:reduce){#howto,#resetDlg,#lobMsg{animation:none}}
+@media (prefers-reduced-motion:reduce){#howto,#resetDlg,#lobMsg,#gate{animation:none}}
+/* ---------- before a battle: how to play, and who is READY ---------- */
+.gtW{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;width:min(430px,100%);max-height:100%;grid-template-rows:minmax(0,1fr) auto auto}.gtW.solo,.gtW.vl{grid-template-rows:minmax(0,1fr) auto}
+.gtP{min-width:0;padding:6px 8px 8px;border:3px solid var(--ink);border-radius:11px;background:#22302b;color:#fff6dc}
+.gtP h3{margin:0 2px 5px;display:flex;justify-content:space-between;align-items:baseline;font:900 13px/18px var(--zen)}.gtP h3 b{font:400 14px/18px var(--dela);color:var(--lamp)}
+.gtL{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.gtL.many{grid-template-columns:repeat(4,minmax(0,1fr))}
+.gtL li{position:relative;display:flex;align-items:center;gap:5px;min-width:0;height:25px;padding:0 6px 0 9px;border-radius:6px;background:#38463f;font-size:12px;font-weight:900;overflow:hidden}.gtL li::before{content:'';position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c)}
+.gtL li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gtL li i{flex:none;font:400 11px/1 var(--dela);color:#b9c6bf}.gtL li canvas{display:none}
+.gtL li.ok{background:#1f8a43}.gtL li.ok i{color:#fff}.gtL li.gone{opacity:.6}.gtL li.me{box-shadow:inset 0 0 0 2px var(--lamp)}.gtL.many i{font-size:0}.gtL.many i::before{font-size:12px;content:'…'}.gtL.many .ok i::before{content:'✓'}.gtL.many .gone i::before{content:'×'}.gtL.many .old i::before{content:'―'}
+.gtV{box-sizing:border-box;min-height:0;overflow:auto;padding:12px;border:5px solid var(--ink);border-radius:18px;background:var(--brass);box-shadow:0 16px 40px #000c,inset 0 0 0 2px #fff5;color:var(--ink)}
+.gtV h2{margin:0;text-align:center;font:400 22px/28px var(--dela);letter-spacing:.04em}.gtV .gtC{margin:0 0 9px;text-align:center;font-size:14px;line-height:20px;font-weight:900}.gtV .gtC b{font:400 19px/20px var(--dela);color:#8e1f14}
+.gtV .gtL,.gtV .gtL.many{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.gtV .gtL li{all:unset;box-sizing:border-box;position:relative;display:grid;grid-template-columns:62px minmax(0,1fr);grid-template-rows:1fr auto;gap:0 7px;height:60px;padding:0 6px 6px 0;border:3px solid var(--ink);border-radius:9px;background:var(--cream);overflow:hidden}.gtV .gtL li::before{display:none}
+.gtV .gtL li canvas{display:block;grid-row:1/3;width:62px;height:54px;border-right:3px solid var(--ink);box-sizing:border-box}.gtV .gtL li span{align-self:center;font-size:13.5px;line-height:17px;font-weight:900}
+.gtV .gtL li i,.gtV .gtL.many li i{font:900 11.5px/17px var(--zen);color:#54451f;padding:0 7px;border-radius:9px;background:#0000001c;justify-self:start}.gtV .gtL.many i::before{content:none!important}
+.gtV .gtL li.ok{background:#d9f3c8}.gtV .gtL li.ok i{font:400 13px/18px var(--dela);background:#1f8a43;color:#fff}.gtV .gtL li.gone{opacity:.72}.gtV .gtL li.me{outline:3px solid var(--lamp);outline-offset:-1px;box-shadow:0 0 0 1px var(--ink)}.gtV .gtL li.wait i{animation:gtw 1.3s infinite}@keyframes gtw{50%{opacity:.55}}
+.gtV .gtL.tap li{cursor:pointer}.gtV .gtL li:focus-visible{outline:3px solid #1f74d4}
+.gtN{margin:7px 0 0;text-align:center;font-size:12px;line-height:17px;font-weight:800}.gtN:empty{display:none}.gtP .gtN{margin-top:5px;font-size:11px;line-height:15px;color:#cfdad4}
+.gtB{display:grid;gap:7px}.gtB .hwB.one{grid-template-columns:minmax(0,1fr)!important}.gtB .hwB button:disabled{filter:none;opacity:1;background:#38463f;color:#cfe3da;font:900 14px/1.3 var(--zen);-webkit-text-stroke:0;box-shadow:none}.gtR:not(:disabled){animation:gtp 1.1s infinite}@keyframes gtp{50%{filter:brightness(1.18)}}
+.gtX{display:flex;gap:7px;justify-content:center}.gtX button{flex:1 1 auto;white-space:nowrap;min-height:38px;padding:2px 8px;border:3px solid var(--ink);border-radius:9px;background:#2b3431;color:#ffe3a0;font-size:13px;font-weight:900}.gtX button.off{display:none}.gtX .gtF{background:linear-gradient(180deg,#ffcf4a,#f29a1a);color:#2a1600}.gtX .gtQ{color:#cfdad4}
+.gtW .hwC .hwT img{aspect-ratio:2.7/1}
+@media (max-width:559px) and (max-height:820px){.gtW .hwF{gap:5px;padding:6px 9px 5px}.gtW .hwF h2{font-size:18px;line-height:21px}.gtW .hwG{font-size:13.5px;line-height:18px;padding:3px 7px}.gtW .hwS{gap:5px}.gtW .hwS li{padding:4px 10px}.gtW .hwS b{font-size:15.5px;line-height:19px}.gtW .hwS span{font-size:13px;line-height:17px}.gtW .hwT{gap:5px}.gtW .hwT img{aspect-ratio:3.1/1}.gtW .hwT div{padding:1px 6px 2px}.gtW .hwT b{font-size:12.5px;line-height:16px}.gtW .hwT small{font-size:11px;line-height:13.5px}.gtW .hwP{font-size:11px;line-height:14px}.gtW .hwH{font-size:11.5px;line-height:17px}.gtW{gap:6px}.gtW .hwB label,.gtW .hwB button{min-height:44px}.gtX button{min-height:34px}}
+@media (max-width:559px) and (max-height:720px){.gtW .hwS li{padding:2px 10px}.gtW .hwT img{aspect-ratio:4.2/1}.gtW .hwP,.gtP .gtN{display:none}.gtW.vc .gtX button{min-height:30px}.gtX button{font-size:12.5px}.gtP{padding:4px 7px 6px}.gtL li{height:22px}.gtV .gtL li{height:52px}.gtV .gtL li canvas{height:46px}}
+@media (max-width:559px) and (max-height:640px){.gtW .hwT img{aspect-ratio:2.7/1}.gtW .hwF+.hwF{height:0;min-height:100%;box-sizing:border-box;overflow:auto}}
+@media (max-width:559px) and (max-height:620px){.gtW .hwD{width:76%;align-self:center}.gtW .hwS li{padding:3px 8px}.gtW .hwS li div{display:flex;gap:8px;align-items:center}.gtW .hwS b{flex:none;width:50px;font-size:14.5px}.gtW .hwS span{font-size:12px;line-height:15px}}
+@media (min-width:560px){.gtW{width:min(800px,100%);grid-template-columns:minmax(0,1fr) 172px;grid-template-rows:minmax(0,1fr) auto}.gtW.solo,.gtW.vl{grid-template-columns:minmax(0,1fr)}.gtB{grid-column:1/-1;grid-template-columns:minmax(0,1fr) auto;align-items:center}.gtW.solo .gtB{grid-template-columns:minmax(0,1fr)}.gtB .hwB{grid-template-columns:auto minmax(0,1fr);justify-content:stretch}.gtX button{flex:none;padding:2px 13px;white-space:nowrap}
+.gtP .gtL,.gtP .gtL.many{grid-template-columns:minmax(0,1fr)}.gtP .gtL.many li i{font-size:11px}.gtP .gtL.many i::before{content:none!important}.gtV .gtL,.gtV .gtL.many{grid-template-columns:repeat(4,minmax(0,1fr))}.gtV .gtL.n2{grid-template-columns:repeat(2,minmax(0,1fr))}.gtV .gtL.n3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:560px) and (max-height:520px){.gtW{gap:6px}.gtP{padding:4px 7px 5px}.gtL li{height:23px}.gtV{padding:7px 11px}.gtV h2{font-size:17px;line-height:21px}.gtV .gtC{margin-bottom:6px}.gtV .gtL li{height:58px}.gtV .gtL li canvas{height:52px}.gtW .hwT{grid-template-columns:repeat(2,minmax(0,1fr))}.gtW .hwT li{grid-template-columns:78px minmax(0,1fr)}.gtW .hwT img{aspect-ratio:auto}.gtW .hwP{display:none}.gtW .hwS span{font-size:11.5px;line-height:15px}.gtX button{min-height:38px}}
+@media (min-width:560px) and (max-width:760px){.gtV .gtL li.ok i{font-size:11px}.gtV .gtL li{grid-template-columns:54px minmax(0,1fr)}.gtV .gtL li canvas{width:54px}}
+@media (min-width:560px) and (max-height:350px){.gtW .hwG{display:none}.gtW .hwT small{font-size:10px;line-height:12px}.gtW .hwT li{grid-template-columns:62px minmax(0,1fr)}}
+@media (min-width:900px) and (min-height:560px){.gtW{width:min(1120px,100%);grid-template-columns:minmax(0,1fr) 250px;gap:11px}.gtW.solo{width:min(980px,100%)}.gtW.vl{width:min(860px,100%)}.gtP{padding:12px}.gtP h3{font-size:16px;line-height:24px;margin-bottom:9px}.gtP h3 b{font-size:18px}.gtL{gap:7px}.gtP .gtL li{height:36px;font-size:14.5px;padding-left:13px}.gtP .gtL li i,.gtP .gtL.many li i{font-size:13px}.gtP .gtN{font-size:13px;line-height:19px;margin-top:9px}.gtV{padding:18px 20px 20px}.gtV h2{font-size:29px;line-height:36px}.gtV .gtC{font-size:17px;line-height:26px;margin-bottom:14px}.gtV .gtC b{font-size:25px}.gtV .gtL,.gtV .gtL.many{gap:12px}.gtV .gtL li{height:86px;grid-template-columns:84px minmax(0,1fr)}.gtV .gtL li canvas{width:84px;height:80px}.gtV .gtL li span{font-size:15.5px;line-height:20px;white-space:normal;max-height:40px;word-break:break-all}.gtN{font-size:14px;line-height:21px}.gtB .hwB button{min-height:56px;font-size:23px}.gtB .hwB button:disabled{font-size:17px}.gtX button{min-height:48px;font-size:15px}.gtW .hwC .hwT img{aspect-ratio:2.6/1}}
+@media (prefers-reduced-motion:reduce){.gtR,.gtV .gtL li.wait i{animation:none!important}}
 </style>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@700;900&display=swap">
 </head>
@@ -3318,11 +3349,11 @@ function startIntro(){if(G.training||!G.tanks.length)return;
   G.intro={t:0,end:INTRO.dur,fi,order:L.map(t=>t.i),hops,hop:-1,x:(x0+x1)/2,y:(y0+y1)/2-50,z:z0,said:{},shown:L.map((t,k)=>1+k*Math.min(.13,1/L.length))};
   try{clearTimeout(bannerTimer);$('banner').classList.remove('show');}catch(e){}
   document.body.classList.add('bintro');cam.shot=0;cam.fit=0;cam.wide=0;cam.mode='point';cam.obj=null;cam.allView=true;cam.px=G.intro.x;cam.py=G.intro.y;cam.tz=z0;cam.z=z0;
-  clampCam();sfx.P('cutin',{v:.7});}
-function endIntro(){if(!G.intro)return;G.intro=null;document.body.classList.remove('bintro');cam.allView=false;}
+  clampCam();}
+function endIntro(){gateClose();if(!G.intro)return;G.intro=null;document.body.classList.remove('bintro');cam.allView=false;}
 function introStep(dt){const I=G.intro;if(G.state==='title'||G.state==='over'){endIntro();return;}
   I.t+=dt;const t=I.t,say=(k,f)=>{if(!I.said[k]){I.said[k]=1;f();}};
-  say('title',()=>sfx.P('bump',{v:.8,delay:.2}));
+  say('title',()=>{sfx.P('cutin',{v:.7});sfx.P('bump',{v:.8,delay:.2});});
   I.shown.forEach((at,k)=>{if(t>=at)say('tag'+k,()=>sfx.P('clunk',{v:.35,rate:1.25,gap:0}));});
   if(t>=2.4)say('rule',()=>sfx.P('tick',{v:.7}));
   if(I.fi!=null){for(let j=I.hop+1;j<I.hops.length&&t>=I.hops[j].at;j++){I.hop=j;sfx.P('tick',{v:.55,rate:1.25-j/I.hops.length*.35,gap:0});}
@@ -3656,6 +3687,7 @@ function startTraining(){
   pl.push({name:'壁の的',cpu:true,ci:CHARS.findIndex(c=>c.id==='guard')});
   setupMatch((Math.random()*2**31)|0,'training',pl,'normal','clear');
   G.tanks[G.tanks.length-1].post=TRPOST;placeTrainingBots(true);trainWalls();G.trLast=null;G.trBest=0;G.trHit=0;G.trSeen=0;G.current=-1;
+  if(SV.get('fb_howto')!=='1')gateOpen('train');
 }
 function placeTrainingBots(withPlayer){const T=G.terrain,placed=[];const me=G.tanks[0];
   if(withPlayer){const sp=T.findSpawn(W*.375,[]);me.x=sp.x;me.y=sp.y;me.home=W*.375;me.facing=1;}placed.push(me.x);
@@ -3681,6 +3713,7 @@ function startMatch(picks){setTimeout(()=>{G.forceType=null;},0);
   if(s.mode==='team'){const tm=fixTeams(teamsArr().slice(0,pl.length));pl.forEach((p,i)=>p.tm=tm[i]);}
   setupMatch((Math.random()*2**31)|0,type,pl,s.diff,null);
   G.current=Math.floor(Math.random()*pl.length)-1;G.firstIdx=nextTurnIdx();startIntro();
+  {const h=Math.min(s.humans,pl.length);if(h>1||h===1&&SV.get('fb_howto')!=='1')gateOpen('local');}
 }
 {const C=id=>CHARS.find(c=>c.id===id),SN=C('sniper');SN.shots[0].pv=SN.shots[2].pv=[-6,11];SN.aMin=-12;const H={turtle:102,eng:90,pyro:84,grav:112,sniper:100,bomber:106,guard:114,frost:102,thunder:102};for(const k in H)C(k).hp=H[k];
  C('guard').shots[0].dmg=35;Object.assign(C('grav').shots[0],{dmg:35});Object.assign(C('grav').shots[1],{dmg:20,direct:14});
@@ -5663,7 +5696,7 @@ function update(dt){
   {const T=G.terrain;if(T&&T.liquidY0!=null){const tgt=T.liquidY0-(G.flood?G.flood.add:0);T.liquidY+=clamp(tgt-T.liquidY,-36*dt,36*dt);}}
   if(G.state!=='flying'||G.hold>0)for(const t of G.tanks)updateTank(t,dt);
   updateCrates(dt);
-  if(G.intro){if(NET.on&&!NET.host&&NET.pending)G.intro.end=Math.min(G.intro.end,G.intro.t+.6);introStep(dt);}
+  if(G.gate)gateStep();else if(G.intro){if(NET.on&&!NET.host&&NET.pending)G.intro.end=Math.min(G.intro.end,G.intro.t+.6);introStep(dt);}
   const t=current();
   if(NET.on&&!NET.host&&NET.pending&&!G.intro&&(G.state==='waiting'||G.state==='aim'||G.turnCount===0&&G.state!=='flying'||performance.now()-NET.pendingAt>14000))applyTurn(NET.pending);
   hostServe();
@@ -5688,7 +5721,7 @@ function update(dt){
   stepNuke();if(G.state==='flying'&&G.hold>0){G.hold=Math.max(0,G.hold-dt);G.acc=0;}
   else if(G.state==='flying'){const e=env();G.acc+=dt;let n=0;while(G.acc>=DT&&n<40){G.acc-=DT;n++;for(const p of G.projectiles)stepProjectile(p,e);G.wellShot=0;stepChain();for(const o of G.tanks)updateTank(o,DT);}
     G.projectiles=G.projectiles.filter(p=>!p.dead);if(!G.projectiles.length&&!(G.chain&&G.chain.length)&&G.warpTurn===t&&t&&t.alive)resumeAim(t);else if(!G.projectiles.length&&!(G.chain&&G.chain.length)){G.state='settling';G.settle=0;G.acc=0;coinsFall();}}
-  if(G.state==='settling'){if(G.regrow)stepRegrow(dt);if(G.silo)stepSilo(dt);G.settle+=dt;if(G.silo||G.fball&&G.time-G.fball.t0<3.5||G.regrow||G.tanks.some(o=>o.alive&&o.falling)||G.wave||G.aval&&!G.aval.done||G.timber&&!G.timber.done||G.strike||G.revive||G.intro||G.birth&&G.time-G.birth.t0<1.5||(G.fields||[]).some(f=>f.fly))G.settle=Math.min(G.settle,.4);if(G.settle>.75&&G.afterMeteor){const am=G.afterMeteor;G.afterMeteor=null;const ct=current();if(ct&&(ct.alive||canRevive(ct)))startTurnPhase(am.w);else G.settle=0;}
+  if(G.state==='settling'){if(G.regrow)stepRegrow(dt);if(G.silo)stepSilo(dt);G.settle+=dt;if(G.silo||G.fball&&G.time-G.fball.t0<3.5||G.regrow||G.tanks.some(o=>o.alive&&o.falling)||G.wave||G.aval&&!G.aval.done||G.timber&&!G.timber.done||G.strike||G.revive||G.intro||G.gate||G.birth&&G.time-G.birth.t0<1.5||(G.fields||[]).some(f=>f.fly))G.settle=Math.min(G.settle,.4);if(G.settle>.75&&G.afterMeteor){const am=G.afterMeteor;G.afterMeteor=null;const ct=current();if(ct&&(ct.alive||canRevive(ct)))startTurnPhase(am.w);else G.settle=0;}
     else if(G.settle>.75){if(NET.on){if(NET.host){if(!holdTurn())hostNextTurn();}else G.state='waiting';}else if(G.turnCount===0)beginTurn();else endTurn();}}
   if(NET.on&&G.state==='aim'&&t&&t.alive&&isLocal(t)){NET.aimT-=dt;if(NET.aimT<=0){NET.aimT=1/15;
     const a={n:NET.turnN,x:t.x,y:t.y,r:Math.round(t.rel*10)/10,f:t.facing,w:t.weapon,ch:t.charging?1:0,cp:Math.round(t.chargePower*10)/10,sd:t.sdm||0,lf:t.lifted?1:0,pk:t.picked.slice(),ia:(t.ia||[]).slice()};if(t.roll||t.knock||t.hug)a.v=[t.roll||t.knock?1:0,Math.round((t.spin||0)*100),t.hug||0,Math.round((t.hugA||0)*100)];
@@ -5776,6 +5809,8 @@ $('zoomIn').onclick=()=>zoomAt(1.2,SW/2,SH/2,1);$('zoomOut').onclick=()=>zoomAt(
 //  (presence can be set by every signed-in viewer; event topics cannot)
 //  host presence : nm, jt, host:1, lobby{pl,diff,map}, game{id,seed,type,pl,diff,w,host}, turn{g,n,cur,w,wind,t,d,over?}
 //  actor presence: aim{n,x,y,a,w,ch,cp}, fire{n,x,y,a,p,w} | fire{n,skip:1}
+//  before a match: rv:1 = this page knows READY, rdy = id of the game its player is READY for, rgo = asks the host to stop waiting;
+//  the host answers with go = id of the game, and every screen starts its intro
 // =====================================================================
 const NET={myChar:0,room:null,ok:false,r:null,code:null,host:false,me:null,on:false,gameId:null,ignoreGame:null,turnN:0,firedN:-1,pending:null,pendingAt:0,hostPeer:null,lastHostPr:null,aimT:0,lastAim:'',jt:0,hostSeen:false,busy:false,mode:'local'};
 const num=(v,d=0)=>typeof v==='number'&&isFinite(v)?v:d;
@@ -5838,7 +5873,7 @@ async function enterRoom(code,asHost){
   const r=roomView(code);
   NET.r=r;NET.code=code;NET.host=asHost;NET.hostPeer=null;NET.lastHostPr=null;NET.ignoreGame=null;NET.hostSeen=false;NET.watch=null;NET.parts=null;NET.job=null;NET.fresh=0;NET.me=null;NET.jt=Date.now();NET.known=new Set();
   r.onPeers(onPeersChange,e=>{setNetStatus('ルームとの接続が切れました（'+((e&&e.code)||'error')+'）');});
-  await r.presence({nm:myName(),ch:NET.myChar,sk:SKIN.mine,jt:NET.jt,host:asHost?1:null,game:null,turn:null,aim:null,fire:null,lobby:null,want:null,got:null,sit:null,snap:null});
+  await r.presence({nm:myName(),ch:NET.myChar,sk:SKIN.mine,jt:NET.jt,host:asHost?1:null,game:null,turn:null,aim:null,fire:null,lobby:null,want:null,got:null,sit:null,snap:null,rv:1,rdy:null,rgo:null,go:null});
   if(asHost){NET.hostPeer=myPeer();hostLobbyPresence();}
 }
 async function leaveRoom(){const r=NET.r;NET.r=null;NET.code=null;NET.host=false;NET.hostPeer=null;NET.on=false;NET.gameId=null;NET.watch=null;NET.job=null;NET.me=null;roomAdvert();try{if(r)await r.leave();}catch(e){}renderLobby();drawRooms();}
@@ -5904,7 +5939,7 @@ function onPeersChange(ch){
   if(!NET.r)return;
   const here=new Set(ch.peers.map(p=>p.peer));
   if(!NET.host&&NET.hostPeer&&!here.has(NET.hostPeer)){hostLost();return;}
-  if(NET.host&&NET.on)for(const t of G.tanks)if(!t.isCPU&&t.ownerPeer&&t.ownerPeer!==myPeer()&&!here.has(t.ownerPeer))playerLeft(t.ownerPeer);
+  if(NET.host&&NET.on&&!G.gate)for(const t of G.tanks)if(!t.isCPU&&t.ownerPeer&&t.ownerPeer!==myPeer()&&!here.has(t.ownerPeer))playerLeft(t.ownerPeer);
   if(!NET.host)for(const p of ch.peers){if(p.sameTab||!p.presence||p.presence.host!==1)continue;if(!NET.hostPeer)NET.hostPeer=p.peer;if(p.peer===NET.hostPeer)fromHost(p.presence);}
   if(NET.on)scanActions();
   if(G.state==='title')renderLobby();
@@ -5998,10 +6033,10 @@ function hostLost(){
     $('againBtn').classList.add('hidden');$('toTitleBtn').textContent='タイトルへ';$('result').classList.remove('hidden');}
   else setNetStatus('ホストが退出しました');
 }
-function playerLeft(peer){
+function playerLeft(peer,quiet){
   let hit=false;
   for(const t of G.tanks){if(t.ownerPeer===peer&&!t.isCPU){t.isCPU=true;t.ownerPeer=myPeer();t.name+='(CPU)';hit=true;
-    showBanner(`${t.name.replace('(CPU)','')} が切断`,'#ff8a6a','以降はCPUが代わりに操作します',1.6);
+    if(!quiet)showBanner(`${t.name.replace('(CPU)','')} が切断`,'#ff8a6a','以降はCPUが代わりに操作します',1.6);
     if(t===current()&&G.state==='aim'){t.charging=false;G.cpu={phase:'think',timer:.8,allowMove:true};}}}
   if(hit)buildCards();
 }
@@ -6012,14 +6047,14 @@ function hostStart(){
   if(G.settings.mode==='team'){const tm=fixTeams(teamsArr().slice(0,pl.length));pl.forEach((p,i)=>p.t=tm[i]);}
   const types=Object.keys(MAPS),type=G.settings.map==='random'?types[Math.floor(Math.random()*types.length)]:G.settings.map;
   const g={id:Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36),seed:(Math.random()*2**31)|0,type,pl,diff:G.settings.diff,w:wxFor(type)[Math.floor(Math.random()*wxFor(type).length)],host:me};
-  g.rm=G.settings.map==='random'?1:0;g.fi=Math.floor(Math.random()*pl.length);netSend({game:g,turn:null,aim:null,fire:null});beginOnline(g);
+  g.rm=G.settings.map==='random'?1:0;g.fi=Math.floor(Math.random()*pl.length);g.rd=1;netSend({game:g,turn:null,aim:null,fire:null,go:null});beginOnline(g);
 }
 function startOnlineMatch(g){G.training=false;G.paused=false;$('pauseMenu').classList.add('hidden');$('trainPanel').classList.add('hidden');
   if(!g||!MAPS[g.type]||!Array.isArray(g.pl)||g.pl.length<2||g.pl.length>8)return;
   NET.on=true;NET.gameId=g.id;NET.job=null;NET.served=new Map();NET.fresh=0;NET.turnN=0;NET.firedN=-1;NET.pending=null;NET.lastAim='';NET.aimT=0;NET.rb=null;
   const host=str(g.host,64);
   setupMatch(num(g.seed)|0,g.type,g.pl.map(p=>({name:str(p&&p.n,12).trim()||'プレイヤー',cpu:!!(p&&p.c),ci:clamp(num(p&&p.ci,0)|0,0,CHARS.length-1),owner:p&&p.c?host:str(p&&p.p,64),tm:p&&(p.t===0||p.t===1)?p.t:undefined})),DIFFS[g.diff]?g.diff:'normal',WEATHERS[g.w]?g.w:'clear');
-  {const fi=num(g.fi,-1);G.firstIdx=Number.isInteger(fi)&&fi>=0&&fi<G.tanks.length?fi:null;}startIntro();
+  {const fi=num(g.fi,-1);G.firstIdx=Number.isInteger(fi)&&fi>=0&&fi<G.tanks.length?fi:null;}startIntro();if(g.rd===1&&!NET.watch)gateOpen('net');
   const mine=G.tanks.find(t=>!t.isCPU&&t.ownerPeer===myPeer());if(!NET.host)netSend({sit:mine?null:g.id});
   if(mine)setTimeout(()=>{if(NET.on&&G.turnCount===0&&!G.intro)showBanner(`あなたは ${mine.name}`,mine.color,'この色の戦車を操作します',1.6);},1700);
 }
@@ -6608,26 +6643,83 @@ const HOW={
  at:{p:[[79.7,79],[43.3,50],[64.8,18]],w:[[76.3,70],[20.5,50],[85.6,20]],pc:[[81.4,37],[15.4,37],[88.8,18]]},
  steps:[['動く','<em>◀ ▶</em> を押して移動。進んだほうを向く。',['A','D'],['←','→']],['ねらう','<em>▲ ▼</em> か、メーターをなぞって角度を決める。',['W','S'],['↑','↓']],['撃つ','<em>発射</em> を長押しでパワーをため、離すと飛ぶ。',['Space'],null]],
  more:[['wind','風','矢印の向きに弾が流される。数字が大きいほど強く、毎ターン変わる。',42],['rain','天気','3ターンごとに変わる。雨は弾が重くなり、雪はふわっと減速する。',52],['gim','ステージギミック','大波や噴火、竜巻など、ステージごとに違う。予告が出たら逃げよう。',20],['fall','足もと','地面は撃つと崩れる。水や谷に落ちると、体力が残っていても負け。',45],['item','物資','近づくと拾える。緑は回復、黄はSSゲージ、赤は次の1発が強くなる。',35],['ss','弾とSS','弾は3種類。カードを押して選ぶ。右端のSSは、100%で撃てる必殺技。',100]]};
-function howClose(){const z=$('howto');if(z&&z.shut)z.shut();}
-function howOpen(){if($('howto')||$('resetDlg'))return;const b=document.body.classList,v=b.contains('pc')?'pc':b.contains('wide')?'w':'p',z=document.createElement('div');z.id='howto';z.setAttribute('role','dialog');z.setAttribute('aria-modal','true');z.setAttribute('aria-label','遊び方');
-  const kb=a=>a.map(k=>`<kbd>${k}</kbd>`).join('');
-  z.innerHTML=`<div class="hwW"><div class="hwC" tabindex="0" role="button" aria-label="遊び方のカード。押すと裏返る">
-<div class="hwF"><h2>遊び方</h2><p class="hwG">交代で1発ずつ撃ち合う。<b>最後まで残れば勝ち！</b></p><div class="hwD"><img src="img/how_deck_${v}.webp" alt="対戦中の操作ボタン"${v==='p'?' width="780" height="304"':v==='w'?' width="1400" height="241"':' width="1412" height="200"'}>${HOW.at[v].map((q,i)=>`<i class="hwN" style="left:${q[0]}%;top:${q[1]}%">${i+1}</i>`).join('')}</div><ol class="hwS">${HOW.steps.map((q,i)=>`<li><i class="hwN">${i+1}</i><div><b>${q[0]}</b><span>${q[1]}</span><span class="hwK">${kb(q[2])}${q[3]?'か '+kb(q[3]):''}</span></div></li>`).join('')}</ol><p class="hwH"><i>タップで裏面へ（風やギミックの説明）</i></p></div>
-<div class="hwF" aria-hidden="true"><h2>もう少しくわしく</h2><ul class="hwT">${HOW.more.map(q=>`<li><img src="img/how_${q[0]}.webp" alt="" width="560" height="280" style="object-position:${q[3]}% ${q[0]==='wind'?8:50}%"><div><b>${q[1]}</b><small>${q[2]}</small></div></li>`).join('')}</ul><p class="hwP">1ターンは${TURN_TIME}秒。敵をタップすると自分と一緒に映る。<br>ルール設定の「初心者モード」で、弾道の目安が出る。</p><p class="hwH"><i>タップで表面へ</i></p></div>
-</div><div class="hwB"><label><input type="checkbox" id="hwNo">もう表示しない</label><button type="button" id="hwX">閉じる</button></div></div>`;
-  document.body.appendChild(z);const c=z.querySelector('.hwC'),F=[...c.children],no=$('hwNo'),x=$('hwX'),W=z.firstChild,still=matchMedia('(prefers-reduced-motion:reduce)').matches;let side=0,out=0,busy=0,touched=0;
-  no.checked=SV.get('fb_howto')==='1';no.onchange=()=>{touched=1;sfx.init();sfx.tick();no.checked?SV.set('fb_howto','1'):SV.del('fb_howto');};
-  const swap=()=>{side=1-side;F.forEach((f,i)=>f.setAttribute('aria-hidden',i!==side));c.scrollTop=0;},flip=()=>{if(busy||out)return;touched=1;sfx.init();sfx.P('clunk',{v:.8,rate:1.15});if(still){swap();return;}busy=1;const P='perspective(1400px) ';
+// in training there is no opponent and no clock, so a few lines read differently
+HOW.tr={g:'撃つ練習をする場所。<b>時間は無制限！</b>',gim:'訓練場では起きない。対戦では大波や噴火などが来るので、予告が出たら逃げよう。',fall:'地面は撃つと崩れる。対戦では、水や谷に落ちると負けになる。',ss:'弾は3種類。カードを押して選ぶ。訓練場では必殺技のSSも撃ち放題。',p:'的は反撃せず、倒しても復活する。敵をタップすると自分と一緒に映る。'};
+const howLay=()=>{const b=document.body.classList;return b.contains('pc')?'pc':b.contains('wide')?'w':'p';};
+function howCard(v,tr){const T=tr?HOW.tr:{},kb=a=>a.map(k=>`<kbd>${k}</kbd>`).join('');return`<div class="hwC" tabindex="0" role="button" aria-label="遊び方のカード。押すと裏返る">
+<div class="hwF"><h2>遊び方</h2><p class="hwG">${T.g||'交代で1発ずつ撃ち合う。<b>最後まで残れば勝ち！</b>'}</p><div class="hwD"><img src="img/how_deck_${v}.webp" alt="対戦中の操作ボタン"${v==='p'?' width="780" height="304"':v==='w'?' width="1400" height="241"':' width="1412" height="200"'}>${HOW.at[v].map((q,i)=>`<i class="hwN" style="left:${q[0]}%;top:${q[1]}%">${i+1}</i>`).join('')}</div><ol class="hwS">${HOW.steps.map((q,i)=>`<li><i class="hwN">${i+1}</i><div><b>${q[0]}</b><span>${q[1]}</span><span class="hwK">${kb(q[2])}${q[3]?'か '+kb(q[3]):''}</span></div></li>`).join('')}</ol><p class="hwH"><i>タップで裏面へ（風やギミックの説明）</i></p></div>
+<div class="hwF" aria-hidden="true"><h2>もう少しくわしく</h2><ul class="hwT">${HOW.more.map(q=>`<li><img src="img/how_${q[0]}.webp" alt="" width="560" height="280" style="object-position:${q[3]}% ${q[0]==='wind'?8:50}%"><div><b>${q[1]}</b><small>${T[q[0]]||q[2]}</small></div></li>`).join('')}</ul><p class="hwP">${T.p||`1ターンは${TURN_TIME}秒。敵をタップすると自分と一緒に映る。`}<br>ルール設定の「初心者モード」で、弾道の目安が出る。</p><p class="hwH"><i>タップで表面へ</i></p></div>
+</div>`;}
+function howFlip(c,hit){const F=[...c.children],still=matchMedia('(prefers-reduced-motion:reduce)').matches;let side=0,busy=0;
+  const swap=()=>{side=1-side;F.forEach((f,i)=>f.setAttribute('aria-hidden',i!==side));c.scrollTop=0;},flip=()=>{if(busy||!c.isConnected)return;if(hit)hit();sfx.init();sfx.P('clunk',{v:.8,rate:1.15});if(still){swap();return;}busy=1;const P='perspective(1400px) ';
     c.animate([{transform:P+'rotateY(0)'},{transform:P+'rotateY(90deg)'}],{duration:150,easing:'ease-in',fill:'forwards'}).onfinish=e=>{swap();e.target.cancel();c.animate([{transform:P+'rotateY(-90deg)'},{transform:P+'rotateY(0)'}],{duration:260,easing:'cubic-bezier(.3,1.35,.5,1)'}).onfinish=()=>{busy=0;};};};
-  // it never stands in the way of a match that starts (online), and goes again if the stored settings turn out to say "no more"
-  const tm=setInterval(()=>{if(G.state!=='title'||LB.intro||!touched&&!no.checked&&SV.get('fb_howto')==='1')shut();},200);
+  c.addEventListener('click',flip);return flip;}
+function howTick(no,hit){no.checked=SV.get('fb_howto')==='1';no.onchange=()=>{if(hit)hit();sfx.init();sfx.tick();no.checked?SV.set('fb_howto','1'):SV.del('fb_howto');};}
+// from the lobby's button, whenever one likes
+function howOpen(){if($('howto')||$('resetDlg')||$('gate'))return;const z=document.createElement('div');z.id='howto';z.setAttribute('role','dialog');z.setAttribute('aria-modal','true');z.setAttribute('aria-label','遊び方');
+  z.innerHTML=`<div class="hwW">${howCard(howLay())}<div class="hwB"><label><input type="checkbox" id="hwNo">開始時に表示しない</label><button type="button" id="hwX">閉じる</button></div></div>`;
+  document.body.appendChild(z);const c=z.querySelector('.hwC'),no=$('hwNo'),x=$('hwX'),flip=howFlip(c);let out=0;howTick(no);
+  // it never stands in the way of a match that starts (online)
+  const tm=setInterval(()=>{if(G.state!=='title'||LB.intro)shut();},200);
   const key=e=>{e.stopPropagation();const T=[c,no,x],i=T.indexOf(document.activeElement);if(e.key==='Tab'){e.preventDefault();T[(i+(e.shiftKey?T.length-1:1)+(i<0?1:0))%T.length].focus();}else if(e.key==='Escape'){e.preventDefault();shut(1);}else if((e.key==='Enter'||e.key===' ')&&i<=0){e.preventDefault();if(!e.repeat)flip();}else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();flip();}};
-  const shut=z.shut=snd=>{if(out)return;out=1;clearInterval(tm);removeEventListener('keydown',key,true);if(snd){sfx.init();sfx.P('clunk',{v:.7,rate:.95});}z.remove();};
-  c.addEventListener('click',flip);x.onclick=()=>shut(1);z.addEventListener('click',e=>{if(e.target===z)shut(1);});addEventListener('keydown',key,true);
-  if(!still)W.animate([{transform:'translateY(26px) scale(.93)',opacity:0},{transform:'none',opacity:1}],{duration:260,easing:'cubic-bezier(.25,1.2,.5,1)'});x.focus({preventScroll:true});}
-// on the way from the title screen into the lobby; where the settings are kept online too, they get a moment to arrive
-function howEnter(){const t0=performance.now(),go=()=>{if(SPL.on||G.state!=='title'||LB.intro||SV.get('fb_howto')==='1')return;if(window.claude&&typeof window.claude.use==='function'&&!SV.ready&&performance.now()-t0<2500){setTimeout(go,150);return;}
-    if(document.body.classList.contains('pick')||['rules','charSel','skinSel'].some(i=>!$(i).classList.contains('hidden'))||$('cardZoom'))return;howOpen();};go();}
+  const shut=snd=>{if(out)return;out=1;clearInterval(tm);removeEventListener('keydown',key,true);if(snd){sfx.init();sfx.P('clunk',{v:.7,rate:.95});}z.remove();};
+  x.onclick=()=>shut(1);z.addEventListener('click',e=>{if(e.target===z)shut(1);});addEventListener('keydown',key,true);
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)z.firstChild.animate([{transform:'translateY(26px) scale(.93)',opacity:0},{transform:'none',opacity:1}],{duration:260,easing:'cubic-bezier(.25,1.2,.5,1)'});x.focus({preventScroll:true});}
+// ===================== before a battle: the card, and nothing moves until everybody is READY =====================
+//  kinds: net = one screen per player (the host gives the signal), local = one device, train = the card alone
+//  G.gate stands in front of G.intro, which is set up already but does not run; no turn has begun, so no clock runs either
+const GATE={host:15000,all:30000}; // after this long the host (or, if it is the host who is missing, anybody READY) may start without the rest
+function gatePlayers(K){return K.who.map(i=>G.tanks[i]).filter(Boolean);}
+function gatePeer(peer){return NET.r?NET.r.peers().find(p=>p.peer===peer):null;}
+// ok = READY, wait = still here but not READY, gone = no connection (a CPU takes over at the start), old = a page from before READY existed
+function gateState(K,t){if(K.kind!=='net')return K.ok.has(t.i)?'ok':'wait';const me=t.ownerPeer===myPeer();if(me)return K.mine?'ok':'wait';const p=gatePeer(t.ownerPeer),q=p&&p.presence;if(!q||typeof q.nm!=='string')return'gone';return q.rdy===NET.gameId?'ok':q.rv===1?'wait':'old';}
+function gateOpen(kind){gateClose();if($('howto'))$('howto').remove();
+  const z=document.createElement('div'),who=kind==='train'?[0]:G.tanks.filter(t=>!t.isCPU).map(t=>t.i),K=G.gate={kind,z,who,ok:new Set(),mine:0,t0:performance.now(),at:0,okAt:0,sig:'',view:SV.get('fb_howto')==='1'?'list':'card',lay:'',snd:null};
+  K.solo=kind==='train'||kind==='local'&&who.length===1;K.seat=kind!=='net'||gatePlayers(K).some(t=>t.ownerPeer===myPeer());
+  z.id='gate';z.setAttribute('role','dialog');z.setAttribute('aria-modal','true');z.setAttribute('aria-label',kind==='train'?'遊び方':'遊び方とREADYの確認');document.body.appendChild(z);
+  K.key=e=>{e.stopPropagation();const T=[...z.querySelectorAll('.hwC,.gtL.tap li,input,button:not(:disabled):not(.off)')],a=document.activeElement,i=T.indexOf(a),go=e.key==='Enter'||e.key===' ';
+    if(e.key==='Tab'){e.preventDefault();if(T.length)T[(i+(e.shiftKey?T.length-1:1)+(i<0?1:0))%T.length].focus();}else if(go&&e.repeat)e.preventDefault();else if(go&&a&&a.tagName!=='BUTTON'&&a.tagName!=='INPUT'&&i>=0){e.preventDefault();a.click();}else if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&K.flip){e.preventDefault();K.flip();}};
+  addEventListener('keydown',K.key,true);if(kind==='train')document.body.classList.add('bintro');gateDraw();gateStep(1);
+  if(kind==='net'&&K.seat&&document.hidden)document.title='🔴 READY待ち！ - キャノポン！';
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)z.firstChild.animate([{transform:'translateY(26px) scale(.95)',opacity:0},{transform:'none',opacity:1}],{duration:260,easing:'cubic-bezier(.25,1.2,.5,1)'});}
+function gateClose(){const K=G.gate;if(!K)return;G.gate=null;removeEventListener('keydown',K.key,true);K.z.remove();if(K.kind==='train')document.body.classList.remove('bintro');}
+// the frame of the dialog; who is READY is filled in by gateFill
+function gateDraw(){const K=G.gate,z=K.z,card=K.view==='card',L=gatePlayers(K),n=L.length,cls=(n>4?'many ':'')+'n'+n+(K.kind==='local'?' tap':'');K.lay=howLay();K.sig='';K.flip=null;
+  const ul=`<ul class="gtL ${cls}">${L.map(t=>`<li style="--c:${t.color}"${K.kind==='local'?' tabindex="0" role="button"':''}><canvas width="124" height="108"></canvas><span>${esc(t.name)}</span><i></i></li>`).join('')}</ul><p class="gtN"></p>`;
+  z.innerHTML=`<div class="gtW ${K.solo?'solo':''} ${card?'vc':'vl'}">${card?howCard(K.lay,K.kind==='train')+(K.solo?'':`<section class="gtP"><h3><span>READYした人</span><b class="gtC"></b></h3>${ul}</section>`):`<section class="gtV"><h2>全員READYで開始</h2><p class="gtC" role="status"></p>${ul}</section>`}
+<div class="gtB"><div class="hwB${card?'':' one'}">${card?'<label><input type="checkbox" id="hwNo">もう表示しない</label>':''}<button type="button" class="gtR"></button></div>${K.solo?'':`<div class="gtX"><button type="button" class="gtF off">待たずに始める</button><button type="button" class="gtH${card?' off':''}">遊び方を見る</button><button type="button" class="gtQ">${K.kind==='net'?NET.host?'中止してロビーへ':'部屋を出る':'やめる'}</button></div>`}</div></div>`;
+  const q=k=>z.querySelector(k);if(card){K.flip=howFlip(q('.hwC'));howTick($('hwNo'));}
+  z.querySelectorAll('.gtV canvas').forEach((cv,k)=>platePortrait(cv,L[k].ci,L[k].color));
+  if(K.kind==='local')z.querySelectorAll('.gtL li').forEach((li,k)=>li.onclick=()=>{sfx.init();const i=L[k].i;K.ok.has(i)?K.ok.delete(i):K.ok.add(i);gateStep(1);});
+  q('.gtR').onclick=()=>gatePress();
+  if(!K.solo){q('.gtH').onclick=()=>{sfx.init();sfx.tick();gateView('card');};q('.gtF').onclick=()=>{sfx.init();sfx.P('clunk',{v:.8});if(NET.host)gateSignal();else{netSend({rgo:NET.gameId});q('.gtF').disabled=true;}};
+    q('.gtQ').onclick=()=>{sfx.init();sfx.tick();gateClose();if(K.kind==='net'){if(NET.host)netSend({abort:NET.gameId});else leaveRoom();}toTitle();};}
+  gateFill();q('.gtR').focus({preventScroll:true});}
+function gateView(v){const K=G.gate;if(!K||K.view===v)return;K.view=v;gateDraw();}
+function gatePress(){const K=G.gate;if(!K)return;sfx.init();sfx.P('rodset',{v:.8});
+  if(K.kind==='net'){if(K.seat&&!K.mine){K.mine=1;netSend({rdy:NET.gameId});}K.seen=1;gateView('list');gateStep(1);return;}
+  K.who.forEach(i=>K.ok.add(i));if(K.solo)gateGo();else gateStep(1);}
+function gateFill(){const K=G.gate,z=K.z,L=gatePlayers(K),S=L.map(t=>gateState(K,t)),wait=S.filter(v=>v==='wait').length,ok=S.filter(v=>v==='ok').length,all=!wait,age=performance.now()-K.t0;
+  // who may stop waiting: the host once READY; if the host is the one who is missing, everybody who is READY
+  const hostWaits=K.kind==='net'&&!NET.host&&L.some((t,k)=>t.ownerPeer===NET.hostPeer&&S[k]==='wait'),force=K.kind==='net'&&K.mine&&wait>0&&(NET.host?age>GATE.host:hostWaits&&age>GATE.all);
+  const obs=K.kind==='net'&&NET.r?Math.max(0,lobbyMembers().filter(m=>!L.some(t=>t.ownerPeer===m.peer)).length):0,cpu=G.tanks.filter(t=>t.isCPU).length,sig=[S,all,force,obs,K.mine,K.view].join();if(sig===K.sig)return;
+  if(K.snd!=null&&ok>K.snd)sfx.P('clunk',{v:.7,rate:1.25});K.snd=ok;K.sig=sig;
+  const R=z.querySelector('.gtR'),done=K.kind==='net'&&(K.mine||!K.seat),TX={ok:'READY！',wait:'まだ',gone:'切断中',old:'自動'},C=z.querySelector('.gtC'),N=z.querySelector('.gtN');
+  if(!K.solo){z.querySelectorAll('.gtL li').forEach((li,k)=>{const me=K.kind==='net'&&L[k].ownerPeer===myPeer();li.className=S[k]+(me?' me':'');li.querySelector('i').textContent=TX[S[k]];li.setAttribute('aria-label',`${L[k].name}${me?'（あなた）':''}：${S[k]==='ok'?'READY':S[k]==='wait'?'まだREADYしていない':TX[S[k]]}`);});
+    const need=ok+wait;C.innerHTML=K.view==='card'?`${ok} / ${need}`:all?'<b>全員READY！</b>':`<b>${ok} / ${need}</b> 人がREADY`;
+    N.textContent=[K.kind==='local'?'名前をタップすると、ひとりずつREADYにできます。':'',S.includes('gone')?'切断中の人はCPUが操作します。':'',S.includes('old')?'「自動」は古い画面のままの人です。READYを待ちません。':'',[cpu?`CPU ${cpu}台`:'',obs?`観戦 ${obs}人`:''].filter(Boolean).join('・')].filter(Boolean).join(' ');
+    z.querySelector('.gtF').classList.toggle('off',!force);if(!force)z.querySelector('.gtF').disabled=false;}
+  const wt=done&&K.view==='list';R.disabled=wt;R.textContent=wt?all?'まもなく開始！':'ほかの人を待っています…':K.kind==='train'?'はじめる':K.kind==='local'&&!K.solo?'全員READY！':!K.seat?'観戦で待つ':done?'READY一覧へもどる':'READY！';}
+function gateStep(now){const K=G.gate;if(!K)return;const t=performance.now();if(!now&&t-K.at<100)return;K.at=t;
+  if(G.state==='title'||G.state==='over'||K.kind==='net'&&!NET.on){endIntro();return;}
+  if(howLay()!==K.lay)gateDraw();gateFill();if(K.solo)return;
+  if(K.kind==='net'&&!NET.host){const h=gatePeer(NET.hostPeer);if(NET.pending||h&&h.presence&&h.presence.go===NET.gameId)gateGo();return;}
+  const L=gatePlayers(K),S=L.map(o=>gateState(K,o));
+  if(K.kind==='net'&&!K.mine&&L.some((o,k)=>S[k]==='ok'&&(q=>q&&q.presence&&q.presence.rgo===NET.gameId)(gatePeer(o.ownerPeer)))){gateSignal();return;}
+  if(S.includes('wait')){K.okAt=0;return;}if(!K.okAt)K.okAt=t;else if(t-K.okAt>650){if(K.kind==='net')gateSignal();else gateGo();}} // a moment to see that everybody is there
+// host: whoever lost the connection is played by a CPU from here on, then everybody goes
+function gateSignal(){const K=G.gate;if(!K||!NET.host)return;const gone=gatePlayers(K).filter(t=>gateState(K,t)==='gone').map(t=>t.ownerPeer);gateClose();gone.forEach(p=>playerLeft(p,1));netSend({go:NET.gameId});gateGo();}
+function gateGo(){gateClose();if(G.training){sfx.P('clunk',{v:.8});showBanner('トレーニング','#ffcc33','弾・SS撃ち放題／時間無制限',1.6);return;}startIntro();}
 $('howBtn').onclick=()=>{sfx.init();sfx.tick();howOpen();};
 // ===================== everything back to how it was on the first launch =====================
 function resetAll(){clearTimeout(zSaveT);SV.boot=true;SV.wiped=true;SV.late=false;try{for(const k of Object.keys(localStorage))if(/^fb_/.test(k))localStorage.removeItem(k);}catch(e){}
@@ -6685,7 +6777,7 @@ const SPL={on:true,t0:0,out:0};
   if(T-odd>.03){odd=T;oxD=ox;c.setTransform(D,0,0,D,0,0);c.clearRect(0,0,w,up+dn);c.translate(0,up);const gap=78*s,n=CHARS.length,L=Math.max(n*gap,iw+gap*2),st=L/n,G0=G.time;
    G.time=T;try{for(let k=0;k<n;k++){const x=((k*st+t*34*s*.6)%L+L)%L-gap+ox;if(x>w+gap*.6||x<-gap*.6)continue;const ci=ids[k],ch=CHARS[ci],a=lerp(ch.mLo,ch.mHi,.45+.2*Math.sin(T*.8+k));c.fillStyle='rgba(0,0,0,.38)';c.beginPath();c.ellipse(x,1,33*s,4.2*s,0,0,7);c.fill();c.save();c.translate(x,1);c.scale(s,s);drawTankShape(c,ci,ownCol(ci),1,0,a,{blinkPh:k*.7,mvA:.8,moving:1,tread:t*34*.6*1.5,hp:ch.id==='bouncer'?T*1.7%1:undefined,real:1});c.restore();}}finally{G.time=G0;}}
   cv.style.transform=`translate3d(${ox-oxD}px,0,0)`;requestAnimationFrame(frame);}
- const close=()=>{SPL.on=false;document.body.classList.remove('spon');el.remove();howEnter();},start=()=>{if(!img.src)img.src='img/title_factory.webp';SPL.on=true;SPL.t0=0;SPL.out=0;S=null;document.body.classList.add('spon');signs();[250,900,2200].forEach(m=>setTimeout(()=>SPL.on&&!SPL.out&&signs(),m));requestAnimationFrame(frame);el.focus({preventScroll:true});};
+ const close=()=>{SPL.on=false;document.body.classList.remove('spon');el.remove();},start=()=>{if(!img.src)img.src='img/title_factory.webp';SPL.on=true;SPL.t0=0;SPL.out=0;S=null;document.body.classList.add('spon');signs();[250,900,2200].forEach(m=>setTimeout(()=>SPL.on&&!SPL.out&&signs(),m));requestAnimationFrame(frame);el.focus({preventScroll:true});};
  if(document.fonts&&document.fonts.load)Promise.all(['400 25px "Dela Gothic One"','900 11px "Zen Kaku Gothic New"'].map(f=>document.fonts.load(f,'ローカルオンライン対戦トレーニング'))).then(()=>SPL.on&&!SPL.out&&signs(),()=>{});
  // a shell from the parade knocks the chosen sign, and the lobby opens in that mode
  const pick=b=>{if(!SPL.on||SPL.out)return;SPL.out=1;sfx.init();const r=b.getBoundingClientRect(),W0=el.clientWidth,H0=el.clientHeight,D=Math.min(1.5,resD()),q=fx.getContext('2d'),x1=r.left+r.width*.5,y1=r.top+r.height*.55,x0=x1<W0/2?W0*.92:W0*.08,y0=S.gy-30*S.s,t0=performance.now(),st=clamp(r.width/300,.8,1.6);fx.width=W0*D;fx.height=H0*D;b.classList.add('pick');el.classList.add('hit');sfx.P('clunk',{v:.8,rate:1.2,gap:0});let hit=0;
