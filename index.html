@@ -892,7 +892,7 @@ body.pc .gtL li{height:27px;font-size:13px;padding-left:11px}body.pc .gtB button
     <div class="tstat"><span>直前のダメージ</span><b id="trLast">-</b></div>
     <div class="tstat"><span>最大ダメージ</span><b id="trBest">-</b></div>
     <div class="tstat"><span>合計 / 撃破</span><b id="trSum">0 / 0</b></div>
-    <div class="tbtns"><button id="trWind">風を変える</button><button id="trReset">ボット再配置</button><button id="trWalls">盛り土を直す</button><button id="trTerrain">地形リセット</button><button id="trChar">キャラ変更</button></div>
+    <div class="tbtns"><button id="trWind">風を変える</button><button id="trReset">ボット再配置</button><button id="trWalls">盛り土を直す</button><button id="trTerrain">地形リセット</button><button id="trChar">キャラ変更</button><button id="trHow">遊び方</button></div>
     <ul class="thelp">
       <li><kbd>←</kbd><kbd>→</kbd> 移動・向きを変える（燃料は無限）</li>
       <li><kbd>↑</kbd><kbd>↓</kbd> 角度　<kbd>Shift</kbd>で微調整</li>
@@ -6467,6 +6467,7 @@ $('lobbyCharBtn').onclick=()=>pickMode(true);
 $('toTitleBtn').onclick=()=>toTitle();
 $('trWind').onclick=()=>{sfx.init();sfx.tick();const ks=wxFor('training');if(Math.random()<.35){const nw=ks[Math.floor(Math.random()*ks.length)];if(nw!==G.weather){G.prevWeather=G.weather;G.weather=nw;G.blend=0;initWeatherParticles();}}
   const mx=WEATHERS[G.weather].maxWind||6;G.wind=Math.round((Math.random()*2-1)*mx);showBanner(`${WEATHERS[G.weather].ic} 風 ${G.wind>0?'→':G.wind<0?'←':''} ${Math.abs(G.wind)}`,'#9fd6ff',WEATHERS[G.weather].name,1.1);updateHUD();};
+$('trHow').onclick=()=>{sfx.init();sfx.tick();trOpen(false);howOpen({tr:1,live:()=>G.training&&G.state!=='title'});};
 $('trWalls').onclick=()=>{sfx.init();sfx.tick();trainWalls();};
 $('trReset').onclick=()=>{sfx.init();sfx.tick();for(const t of G.tanks.slice(1)){if(!t.alive){t.alive=true;G.deathOrder=G.deathOrder.filter(o=>o!==t);}t.hp=t.maxHp;t.respawnT=null;}placeTrainingBots(false);updateCards();};
 $('trTerrain').onclick=()=>{sfx.init();sfx.tick();const keep=G.tanks.map(t=>({ci:t.ci}));const me=G.tanks[0],dd=me.dmgDealt,kk=me.kills;G.terrain=new Terrain((Math.random()*2**31)|0,'training');G.mmVer=-1;placeTrainingBots(true);trainWalls();for(const t of G.tanks){t.hp=t.maxHp;t.alive=true;t.respawnT=null;}G.deathOrder=[];me.dmgDealt=dd;me.kills=kk;G.fields=[];updateCards();};
