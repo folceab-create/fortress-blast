@@ -3658,6 +3658,25 @@ function introStep(dt){const I=G.intro;if(G.state==='title'||G.state==='over'){e
   if(f){cam.px=f.x;cam.py=f.y-70;cam.tz=clamp(Math.max(I.z*1.7,SW<720?.8:1),I.z,1.25)*(t>=INTRO.go?1.08:1);}else{cam.px=I.x;cam.py=I.y;cam.tz=I.z;}
   if(t>=I.end)endIntro();}
 function skipIntro(){if(G.intro&&!NET.on&&G.intro.t>.4){sfx.P('clunk',{v:.6});endIntro();return true;}return false;}
+// the roulette's selection ring: a jewelled ring that turns, breathes and pops onto each tank it lands on; at the end it bursts
+const RINGIMG=new Image();RINGIMG.src='img/ring_sel.webp';
+function introRing(c,x,y,R,a,t,I,o,landed){const ok=RINGIMG.complete&&RINGIMG.naturalWidth>0,hop=I.hops[I.hop],sinceHop=t-(hop?hop.at:t),sinceLand=t-INTRO.land;
+  const pop=landed?1+.35*Math.exp(-sinceLand*7)*Math.cos(sinceLand*18):1+.28*Math.max(0,1-sinceHop/.14),breathe=1+.035*Math.sin(t*7.5),S=R*5.2*pop*breathe;
+  const spin=t*.55+(landed?2.4*(1-Math.exp(-sinceLand*3)):0);c.save();c.translate(x,y);
+  // light behind: a soft glow, and on landing rays that turn the other way
+  {const g=c.createRadialGradient(0,0,S*.2,0,0,S*.62);g.addColorStop(0,'rgba(170,235,255,0)');g.addColorStop(.35,landed?'rgba(255,240,200,.5)':'rgba(170,235,255,.32)');g.addColorStop(1,'rgba(170,235,255,0)');c.globalCompositeOperation='lighter';c.globalAlpha=a*(landed?1:.8);c.fillStyle=g;c.beginPath();c.arc(0,0,S*.62,0,Math.PI*2);c.fill();
+    if(landed&&sinceLand<1.4){c.save();c.rotate(-t*.9);c.globalAlpha=a*clamp(1-sinceLand/1.4,0,1)*.55;c.fillStyle='#fff2c4';for(let k=0;k<10;k++){c.rotate(Math.PI/5);c.beginPath();c.moveTo(S*.22,-S*.025);c.lineTo(S*(.8+.15*Math.sin(t*6+k)),0);c.lineTo(S*.22,S*.025);c.closePath();c.fill();}c.restore();}
+    c.globalCompositeOperation='source-over';}
+  c.globalAlpha=a;
+  if(ok){c.save();c.rotate(spin);c.drawImage(RINGIMG,-S/2,-S/2,S,S);
+    // a second pass, added on top, makes the gems and the blue inner edge pulse
+    c.globalCompositeOperation='lighter';c.globalAlpha=a*(.12+.12*Math.sin(t*7.5))*(landed?1.5:1);c.drawImage(RINGIMG,-S/2,-S/2,S,S);c.restore();}
+  else{c.strokeStyle=landed?o.color:'#ffd257';c.lineWidth=4;c.beginPath();c.arc(0,0,R,0,Math.PI*2);c.stroke();}
+  // sparks that run round the ring, against its turn
+  c.globalCompositeOperation='lighter';for(let k=0;k<7;k++){const an=-t*1.7+k*Math.PI*2/7,rr=S*(.36+.03*Math.sin(t*5+k)),tw=.5+.5*Math.sin(t*11+k*2.1);c.globalAlpha=a*tw*.9;c.fillStyle=k%2?'#bff6ff':'#ffe9a8';c.beginPath();c.arc(Math.cos(an)*rr,Math.sin(an)*rr,Math.max(1.6,S*.012)*(1+tw*.6),0,Math.PI*2);c.fill();}
+  // the landing: a shock ring in the tank's colour
+  if(landed&&sinceLand<.7){const v=sinceLand/.7;c.globalCompositeOperation='source-over';c.globalAlpha=a*(1-v);c.strokeStyle=o.color;c.lineWidth=Math.max(2,S*.02)*(1-v)+1;c.beginPath();c.arc(0,0,S*(.38+v*.55),0,Math.PI*2);c.stroke();}
+  c.restore();}
 function drawIntro(c){const I=G.intro;if(!I)return;const t=I.t,w=SW,h=SH,Z=Math.min(w*.1,h*.105),scr=o=>[(o.x-cam.x)*cam.z,(o.y-cam.y)*cam.z];
   // the bars: a thin cinema strip, and on a tall screen that sees past the field they grow to cover all above it and below the ground,
   // so the wide shot shows only the field band (and the headlines sit in the bars)
@@ -3710,10 +3729,9 @@ function drawIntro(c){const I=G.intro;if(!I)return;const t=I.t,w=SW,h=SH,Z=Math.
     const[sx,sy]=scr(o);if(sx<-80||sx>w+80)return;
     c.font=`800 ${fs}px sans-serif`;const nm=o.name,cn=o.ch.name,mz=o.rr!=null&&!o.isCPU?fs*2.2:0,tw=Math.max(c.measureText(nm).width,c.measureText(cn).width*.85)+18+mz;
     const bx=clamp(sx,tw/2+6,w-tw/2-6),px=clamp(sx-bx,-tw/2+8,tw/2-8);const sp=introMine(o)?2:1;let lv=0;while(rows.some(r=>Math.abs(r.x-bx)<(r.w+tw)/2+4&&lv<r.lv+r.sp&&r.lv<lv+sp))lv++;rows.push({x:bx,w:tw,lv,sp});
-    const on=ti===hl,pop=(on?(landed?1.18:1.1):1)*(1+.25*(1-easeO(a))),y=sy-Math.max(30,58*cam.z)-lv*(fs*2.6+6)-(1-easeO(a))*18;
+    const on=ti===hl,pop=(on?(landed?1.18:1.1):1)*(1+.25*(1-easeO(a))),y=sy-Math.max(30,58*cam.z)-lv*(fs*2.6+6)-(1-easeO(a))*18-(on?Math.max(0,Math.max(22,40*cam.z)*2.3-Math.max(30,58*cam.z)):0); // the lit tag rides above the ring
     if(!o.alive)c.globalAlpha=a*.45;else c.globalAlpha=a;
-    if(on){c.save();c.globalAlpha=a*(landed?1:.85);c.strokeStyle=landed?o.color:'#ffd257';c.lineWidth=landed?5:4;c.beginPath();c.arc(sx,sy-14*cam.z,Math.max(22,40*cam.z)*(landed?1+.08*Math.sin(t*10):1),0,Math.PI*2);c.stroke();
-      if(landed){const v=clamp((t-INTRO.land)/.6,0,1);if(v<1){c.globalAlpha=a*(1-v);c.lineWidth=3;c.beginPath();c.arc(sx,sy-14*cam.z,Math.max(22,40*cam.z)*(1+v*2.2),0,Math.PI*2);c.stroke();}}c.restore();}
+    if(on)introRing(c,sx,sy-14*cam.z,Math.max(22,40*cam.z),a,t,I,o,landed);
     c.save();c.translate(bx,y);c.scale(pop,pop);const bh=fs*2.3;
     c.fillStyle=on?'rgba(40,30,8,.95)':'rgba(13,19,17,.88)';rrect(c,-tw/2,-bh,tw,bh,6);c.fill();c.fillStyle=o.color;c.fillRect(-tw/2,-bh,5,bh);
     c.strokeStyle=on?'#ffd257':'rgba(255,255,255,.18)';c.lineWidth=on?2:1;rrect(c,-tw/2,-bh,tw,bh,6);c.stroke();
