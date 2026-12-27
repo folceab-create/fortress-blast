@@ -3621,7 +3621,7 @@ function startIntro(){if(G.training||!G.tanks.length)return;
   const K=Math.max(10,ring.length*2+2),pos=fi!=null?Math.max(0,ring.indexOf(fi)):0,hops=[];for(let j=0;j<K;j++)hops.push({at:INTRO.roll+(INTRO.land-INTRO.roll)*Math.pow(j/(K-1),1.7),i:ring[((pos-(K-1-j))%ring.length+ring.length)%ring.length]});
   // the sample exchange: your tank and its nearest neighbour (or the middle two) trade one shot each
   const me=L.findIndex(introMine),pa=me>=0?me:Math.max(0,Math.floor(L.length/2)-1),pb=me>=0?(me+1<L.length?me+1:me-1):pa+1,duo=[L[pa],L[clamp(pb,0,L.length-1)]].map(t=>t.i);
-  G.intro={t:0,end:INTRO.dur,fi,order:L.map(t=>t.i),hops,hop:-1,duo,x:(x0+x1)/2,y:(y0+y1)/2-50,z:z0,said:{},shown:L.map((t,k)=>1+k*Math.min(.13,1/L.length))};
+  G.intro={t:0,end:INTRO.dur,fi,order:L.map(t=>t.i),hops,hop:-1,duo,ytop:Math.min(y0-480,-350),x:(x0+x1)/2,y:(y0+y1)/2-50,z:z0,said:{},shown:L.map((t,k)=>1+k*Math.min(.13,1/L.length))};
   try{clearTimeout(bannerTimer);$('banner').classList.remove('show');}catch(e){}
   document.body.classList.add('bintro');cam.shot=0;cam.fit=0;cam.wide=0;cam.mode='point';cam.obj=null;cam.allView=true;cam.px=G.intro.x;cam.py=G.intro.y;cam.tz=z0;
   cam.z=z0*.55;cam.y=G.intro.y-SH/cam.z*.75; // start far out and high, then swoop down onto the field
@@ -3649,7 +3649,10 @@ function introStep(dt){const I=G.intro;if(G.state==='title'||G.state==='over'){e
   if(t>=I.end)endIntro();}
 function skipIntro(){if(G.intro&&!NET.on&&G.intro.t>.4){sfx.P('clunk',{v:.6});endIntro();return true;}return false;}
 function drawIntro(c){const I=G.intro;if(!I)return;const t=I.t,w=SW,h=SH,Z=Math.min(w*.1,h*.105),scr=o=>[(o.x-cam.x)*cam.z,(o.y-cam.y)*cam.z];
-  const fin=clamp((I.end-t)/.35,0,1),bar=h*.085*easeO(clamp(t/.4,0,1))*fin;
+  // the bars: a thin cinema strip, and on a tall screen that sees past the field they grow to cover all above it and below the ground,
+  // so the wide shot shows only the field band (and the headlines sit in the bars)
+  const fin=clamp((I.end-t)/.35,0,1),base=h*.085*easeO(clamp(t/.4,0,1))*fin,bt=(I.ytop-cam.y)*cam.z,bb=(H-cam.y)*cam.z;
+  const barT=Math.max(base,Math.min(h*.42,bt)),barB=Math.max(base,Math.min(h*.42,h-bb)),bar=barT;
   c.save();c.textAlign='center';c.lineJoin='round';
   // the roulette: the field dims and a spotlight follows the lit tank
   {const hi=I.fi!=null&&I.hop>=0?G.tanks[I.hops[I.hop].i]:null,dim=clamp((t-INTRO.roll)/.3,0,1)*clamp((INTRO.go+.2-t)/.4,0,1);
@@ -3665,13 +3668,13 @@ function drawIntro(c){const I=G.intro;if(!I)return;const t=I.t,w=SW,h=SH,Z=Math.
       else{const v=clamp((t-t0-.62)/.35,0,1);if(v<1){c.globalAlpha=fade*(1-v);c.strokeStyle='#ffb347';c.lineWidth=4;c.beginPath();c.arc(bx,by,10+v*36,0,Math.PI*2);c.stroke();}
         c.globalAlpha=fade*clamp(1-v*.6,0,1);c.font=`400 ${Math.round(Math.max(14,Z*.28))}px "Dela Gothic One",sans-serif`;c.lineWidth=4;c.strokeStyle='#0d1311';c.strokeText(k?'お返し！':'ドーン！',bx,by-24-v*10);c.fillStyle=k?'#7fe4ff':'#ffd257';c.fillText(k?'お返し！':'ドーン！',bx,by-24-v*10);}
       c.restore();}}
-  c.fillStyle='#0b100e';c.fillRect(0,0,w,bar);c.fillRect(0,h-bar,w,bar);
-  if(bar>6){c.save();c.beginPath();c.rect(0,bar-5,w,5);c.rect(0,h-bar,w,5);c.clip();for(let x=-40+(t*40)%28;x<w+40;x+=28){c.fillStyle='#f2b93b';c.beginPath();c.moveTo(x,0);c.lineTo(x+14,0);c.lineTo(x+14-h*.02,h);c.lineTo(x-h*.02,h);c.fill();}c.restore();}
+  c.fillStyle='#0b100e';c.fillRect(0,0,w,barT);c.fillRect(0,h-barB,w,barB);
+  if(barT>6){c.save();c.beginPath();c.rect(0,barT-5,w,5);c.rect(0,h-barB,w,5);c.clip();for(let x=-40+(t*40)%28;x<w+40;x+=28){c.fillStyle='#f2b93b';c.beginPath();c.moveTo(x,0);c.lineTo(x+14,0);c.lineTo(x+14-h*.02,h);c.lineTo(x-h*.02,h);c.fill();}c.restore();}
   const big=(tx,x,y,z,col,a=1,sc=1)=>{if(a<=0)return;c.globalAlpha=a;c.font=`400 ${z}px "Dela Gothic One",sans-serif`;const m=c.measureText(tx).width,k=Math.min(sc,(w*.92)/Math.max(1,m));c.save();c.translate(x,y);c.scale(k,k);c.lineWidth=z*.24;c.strokeStyle='#0d1311';c.strokeText(tx,0,0);c.fillStyle=col;c.fillText(tx,0,0);c.restore();c.globalAlpha=1;};
   const small=(tx,x,y,z,col,a=1)=>{if(a<=0)return;c.globalAlpha=a;c.font=`800 ${z}px sans-serif`;c.lineWidth=z*.3;c.strokeStyle='rgba(8,12,10,.9)';c.strokeText(tx,x,y);c.fillStyle=col;c.fillText(tx,x,y);c.globalAlpha=1;};
   // a steel plate that slides in under a headline
   const plate=(y,hh,col,a,from)=>{if(a<=0)return;const e=easeO(from),x0=-w*.1+(1-e)*-w;c.save();c.globalAlpha=a*.9;c.fillStyle='rgba(13,19,17,.78)';c.beginPath();c.moveTo(x0,y-hh*.62);c.lineTo(x0+w*1.2,y-hh*.62-12);c.lineTo(x0+w*1.2,y+hh*.38-12);c.lineTo(x0,y+hh*.38);c.closePath();c.fill();c.fillStyle=col;c.fillRect(x0,y+hh*.38-3,w*1.2,3);c.fillRect(x0,y-hh*.62-1,w*1.2,2);c.restore();};
-  const win=(a,b,fi=.25,fo=.3)=>clamp(Math.min((t-a)/fi,(b-t)/fo),0,1),ty=bar+Z*1.35;
+  const win=(a,b,fi=.25,fo=.3)=>clamp(Math.min((t-a)/fi,(b-t)/fo),0,1),ty=barT>Z*2.7?Math.max(h*.085+Z*1.1,barT-Z*1.45):h*.085+Z*1.35;
   // 1) the stage and the kind of match
   {const a=win(.2,2.4),u=easeO(clamp((t-.2)/.3,0,1)),MP=MAPS[G.terrain&&G.terrain.type]||{name:''},n=G.tanks.length;
     plate(ty+Z*.25,Z*2.05,'#f2b93b',a,clamp((t-.05)/.35,0,1));
@@ -3713,7 +3716,7 @@ function drawIntro(c){const I=G.intro;if(!I)return;const t=I.t,w=SW,h=SH,Z=Math.
       c.save();c.globalAlpha=a*.85;c.fillStyle='rgba(10,12,10,.7)';const sh=Z*1.9;c.fillRect(0,cy-sh*.62,w,sh);c.globalAlpha=a;
       c.beginPath();c.rect(0,cy-sh*.62,w,6);c.rect(0,cy+sh*.38-6,w,6);c.clip();for(let x=-40-(v*260)%28;x<w+40;x+=28){c.fillStyle='#f2b93b';c.beginPath();c.moveTo(x,0);c.lineTo(x+14,0);c.lineTo(x+14-h*.02,h);c.lineTo(x-h*.02,h);c.fill();}c.restore();
       big('バトル開始！',w/2,cy,Z*1.25,'#ff6a4d',a,lerp(2.6,1,u));}}
-  if(!NET.on&&t>.4&&fin>0){c.textAlign='right';small('タップでスキップ ▶',w-14,h-Math.max(10,bar*.35),Math.max(11,Z*.2),'#e8eee9',.75*fin);}
+  if(!NET.on&&t>.4&&fin>0){c.textAlign='right';small('タップでスキップ ▶',w-14,h-Math.max(10,Math.min(barB,h*.085)*.35),Math.max(11,Z*.2),'#e8eee9',.75*fin);}
   c.restore();}
 function skipLocal(t){coinsFall();showBanner('時間切れ！','#ff8a6a',`${t.name} はパス`,1.2);G.state='settling';G.settle=0;t.charging=false;if(NET.on)NET.firedN=NET.turnN;}
 function endTurn(){
