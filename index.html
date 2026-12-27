@@ -850,6 +850,21 @@ body.warm .wbtn:nth-child(n+2),body.warm #wInfo,body.warm #windPl{visibility:hid
 body.compact.wide .gtL:not(.tap){display:none}body.compact.wide #gate.obs .gtL{display:grid}
 body.pc .gtL li{height:27px;font-size:13px;padding-left:11px}body.pc .gtB button{min-height:52px}body.pc .gtR{font-size:21px}body.pc .gtH{width:74px;font-size:13px}body.pc .gtN{font-size:12px;line-height:15px}body.pc .gtR small{font-size:12px}
 @media (prefers-reduced-motion:reduce){.gtR{animation:none}}
+/* ---------- lost connections, and the way back into a room ---------- */
+.card.cut.cut::after{content:'通信中';position:absolute;left:-3px;right:-3px;top:11px;bottom:auto;z-index:5;padding:2px 0;border:2px solid var(--ink);border-radius:5px;background:#ffb52e;color:#1b1206;text-align:center;font:900 11px/12px var(--zen);letter-spacing:-.04em;white-space:nowrap;animation:cutp 1.2s ease-in-out infinite}.card.cut canvas{filter:grayscale(1) brightness(.6)}@keyframes cutp{50%{background:#ffe08a}}
+body.compact:not(.wide) #cards.many .card.cut.cut::after{content:'通信中';left:-4px;right:-4px;top:4px;padding:1px 0;border-width:1.5px;font:900 min(10px,calc(var(--cw8)*.33))/12px var(--zen);letter-spacing:-.08em}
+.gtL li.lost{background:#8a5a10}.gtL .lost i::before{content:'通信中';color:#ffe08a;font-size:9px}
+#linkMsg{position:fixed;left:50%;top:max(118px,16%);z-index:8900;transform:translateX(-50%);display:flex;align-items:center;gap:9px;max-width:calc(100vw - 24px);box-sizing:border-box;padding:7px 15px 7px 11px;border:3px solid var(--ink);border-radius:10px;background:#ffb52e;color:#1b1206;box-shadow:0 5px 14px #000a;font-size:14px;line-height:18px;font-weight:900;pointer-events:none}#linkMsg small{display:block;font-size:11.5px;line-height:15px;font-weight:800}
+#linkMsg i,#backBar i{flex:none;width:19px;height:19px;box-sizing:border-box;border:4px solid #1b120633;border-top-color:#1b1206;border-radius:50%;animation:lksp .9s linear infinite}@keyframes lksp{to{transform:rotate(1turn)}}
+body.compact.wide #linkMsg{top:92px;padding:4px 12px 4px 9px;font-size:13px}
+body.hasback #talk,body.hasback #talkL{visibility:hidden}
+#backBar{-webkit-text-stroke:0;text-shadow:none;position:fixed;left:50%;top:92px;z-index:5;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:11px;box-sizing:border-box;width:min(330px,calc(100vw - 24px));min-height:62px;padding:5px 16px;border:4px solid var(--ink);border-radius:14px;background:linear-gradient(180deg,#ffe58a,#ffc22e 45%,#ee941a);color:#1b1206;box-shadow:inset 0 3px 0 #fff9,0 5px 0 var(--ink),0 0 0 3px #ffe08a,0 0 26px 7px #ffc83dcc;text-align:left;touch-action:manipulation;animation:bkp 1.15s ease-in-out infinite}@keyframes bkp{50%{box-shadow:inset 0 3px 0 #fff9,0 5px 0 var(--ink),0 0 0 4px #fff6d0,0 0 38px 13px #ffd55c}}
+#backBar:active{transform:translate(-50%,3px)}#backBar b{display:block;font:400 23px/28px var(--dela);white-space:nowrap}#backBar small{display:block;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;line-height:16px;font-weight:900}#backBar svg{flex:none;width:31px;height:31px}#backBar.busy{pointer-events:none;animation:none;background:linear-gradient(180deg,#fff3cd,#f3cf7c)}#backBar.busy b{font-size:18px}
+#backBar.sp{z-index:9001;top:auto;bottom:max(22px,calc(env(safe-area-inset-bottom) + 14px))}body.pick #backBar,body.launch #backBar{display:none}
+body.compact.wide #backBar:not(.sp){left:22vw;top:104px;min-height:50px;width:min(250px,40vw);padding:2px 11px}body.compact.wide #backBar:not(.sp) b{font-size:19px;line-height:23px}body.compact.wide #backBar.sp{bottom:10px;min-height:50px}
+body.pc #backBar{width:430px;min-height:78px;top:76px}body.pc #backBar b{font-size:30px;line-height:36px}body.pc #backBar small{max-width:300px;font-size:14px;line-height:19px}body.pc #backBar.sp{top:auto;bottom:34px}
+#result.out table,#result.out #charAgainBtn,#result.out #againBtn{display:none}#outBack{-webkit-text-stroke:0!important;text-shadow:none!important;background:linear-gradient(180deg,#ffe58a,#ffc22e 45%,#ee941a)!important;color:#1b1206!important;font:400 19px/1.2 var(--dela)!important;min-height:58px}#result.out .btns{flex-direction:column}#result.out #outBack:disabled{filter:grayscale(.8);opacity:.75;font-size:15px!important}
+@media (prefers-reduced-motion:reduce){#backBar,.card.cut.cut::after{animation:none}}
 </style>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@700;900&display=swap">
 </head>
@@ -989,7 +1004,7 @@ body.pc .gtL li{height:27px;font-size:13px;padding-left:11px}body.pc .gtB button
     <h2 id="resTitle"></h2>
     <div class="sub" id="resSub"></div>
     <table><thead><tr><th>順位</th><th>プレイヤー</th><th style="text-align:right">与ダメージ</th><th style="text-align:right">撃破</th></tr></thead><tbody id="resBody"></tbody></table>
-    <div class="btns"><button class="primary" id="againBtn">もう一戦！</button><button id="charAgainBtn">キャラ変更</button><button id="toTitleBtn">タイトルへ</button></div>
+    <div class="btns"><button id="outBack" class="hidden">復帰する</button><button class="primary" id="againBtn">もう一戦！</button><button id="charAgainBtn">キャラ変更</button><button id="toTitleBtn">タイトルへ</button></div>
   </div>
 </div>
 
@@ -1018,7 +1033,7 @@ const SV={m:{},base:{},t:0,t0:0,ready:false,db:null,last:'',boot:true,applied:fa
   del(k){if(k in this.m){delete this.m[k];this.touch();}},
   local(){try{localStorage.setItem('fb_all',JSON.stringify({t:this.t,m:this.m}));}catch(e){}},
   touch(){if(this.boot)return;this.t=Date.now();this.local();clearTimeout(this.h);this.h=setTimeout(()=>this.push(),500);},
-  load(){try{const a=JSON.parse(localStorage.getItem('fb_all')||'null');if(a&&a.m){this.m=a.m;this.t=a.t||0;}else for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^fb_/.test(k))this.m[k]=localStorage.getItem(k);}}catch(e){}delete this.m.fb_winfo;this.t0=this.t;},
+  load(){try{const a=JSON.parse(localStorage.getItem('fb_all')||'null');if(a&&a.m){this.m=a.m;this.t=a.t||0;}else for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^fb_/.test(k))this.m[k]=localStorage.getItem(k);}}catch(e){}delete this.m.fb_winfo;delete this.m.fb_back;this.t0=this.t;},
   started(){this.base=Object.assign({},this.m);this.boot=false;},
   push(){if(!this.db||!this.ready||this.late)return;const s=JSON.stringify(this.m);if(s===this.last||this.busy)return;this.last=s;this.busy=true;this.db.set({t:this.t,m:s}).catch(()=>{this.last='';this.bad=(this.bad||0)+1;if(this.bad<6)setTimeout(()=>this.push(),1500*this.bad);}).then(()=>{this.busy=false;if(this.last&&JSON.stringify(this.m)!==this.last)this.push();});},
   // the stored settings, plus whatever the player has changed since the page opened
@@ -3740,7 +3755,7 @@ function setupMatch(seed,type,pl,diff,weather){G.hpN=type==='training'?0:pl.leng
   else{const wk=wxFor(type);G.weather=wk[Math.floor(Math.random()*wk.length)];changeWeather(true);}
   G.current=-1;
   G.state='settling';G.settle=-.6;
-  $('title').classList.add('hidden');$('rules').classList.add('hidden');$('result').classList.add('hidden');$('charSel').classList.add('hidden');$('hud').classList.remove('hidden');
+  $('title').classList.add('hidden');$('rules').classList.add('hidden');$('result').classList.add('hidden');$('result').classList.remove('out');$('charSel').classList.add('hidden');$('hud').classList.remove('hidden');
   $('trainPanel').classList.toggle('hidden',!G.training);
   $('weapons').dataset.ci='';buildCards();cam.mode='point';cam.px=W/2;cam.py=H/2;cam.tz=minZoom();cam.z=cam.tz;
   const MP=MAPS[type]||{icon:'🎯',name:'トレーニング場'};
@@ -5715,7 +5730,7 @@ function update(dt){
     if(!t.alive){if(NET.on&&isLocal(t)&&NET.firedN!==NET.turnN){NET.firedN=NET.turnN;netSend({fire:{n:NET.turnN,skip:1,ko:1,x:Math.round(t.x),y:Math.round(t.y),lf:t.lifted?1:0}});}G.state='settling';G.settle=0;}
     else if(t.isCPU){if(!NET.on||NET.host)updateCPU(t,dt);else G.timer-=dt;}
     else if(!isLocal(t)){if(NET.lateN!==NET.turnN){NET.lateN=NET.turnN;NET.lateT=0;}
-      if(NET.host&&NET.seenN!==NET.turnN&&NET.lateT<20)NET.lateT+=dt;else G.timer-=dt;
+      if(hostHold()){}else if(NET.host&&NET.seenN!==NET.turnN&&NET.lateT<20&&!isCut(t.ownerPeer))NET.lateT+=dt;else G.timer-=dt;
       if(NET.host&&G.timer<-8){showBanner('応答なし','#ff8a6a',`${t.name} のターンをスキップ`,1.2);hostNextTurn();}}
     else if(!t.falling){
       steer(t,dt);
@@ -5729,7 +5744,7 @@ function update(dt){
   else if(G.state==='flying'){const e=env();G.acc+=dt;let n=0;while(G.acc>=DT&&n<40){G.acc-=DT;n++;for(const p of G.projectiles)stepProjectile(p,e);G.wellShot=0;stepChain();for(const o of G.tanks)updateTank(o,DT);}
     G.projectiles=G.projectiles.filter(p=>!p.dead);if(!G.projectiles.length&&!(G.chain&&G.chain.length)&&G.warpTurn===t&&t&&t.alive)resumeAim(t);else if(!G.projectiles.length&&!(G.chain&&G.chain.length)){G.state='settling';G.settle=0;G.acc=0;coinsFall();}}
   if(G.state==='settling'){if(G.regrow)stepRegrow(dt);if(G.silo)stepSilo(dt);G.settle+=dt;if(G.silo||G.fball&&G.time-G.fball.t0<3.5||G.regrow||G.tanks.some(o=>o.alive&&o.falling)||G.wave||G.aval&&!G.aval.done||G.timber&&!G.timber.done||G.strike||G.revive||G.intro||G.gate||G.birth&&G.time-G.birth.t0<1.5||(G.fields||[]).some(f=>f.fly))G.settle=Math.min(G.settle,.4);if(G.settle>.75&&G.afterMeteor){const am=G.afterMeteor;G.afterMeteor=null;const ct=current();if(ct&&(ct.alive||canRevive(ct)))startTurnPhase(am.w);else G.settle=0;}
-    else if(G.settle>.75){if(NET.on){if(NET.host){if(!holdTurn())hostNextTurn();}else G.state='waiting';}else if(G.turnCount===0)beginTurn();else endTurn();}}
+    else if(G.settle>.75){if(NET.on){if(NET.host){if(!holdTurn()&&!hostHold())hostNextTurn();}else G.state='waiting';}else if(G.turnCount===0)beginTurn();else endTurn();}}
   if(NET.on&&G.state==='aim'&&t&&t.alive&&isLocal(t)){NET.aimT-=dt;if(NET.aimT<=0){NET.aimT=1/15;
     const a={n:NET.turnN,x:t.x,y:t.y,r:Math.round(t.rel*10)/10,f:t.facing,w:t.weapon,ch:t.charging?1:0,cp:Math.round(t.chargePower*10)/10,sd:t.sdm||0,lf:t.lifted?1:0,pk:t.picked.slice(),ia:(t.ia||[]).slice()};if(t.roll||t.knock||t.hug)a.v=[t.roll||t.knock?1:0,Math.round((t.spin||0)*100),t.hug||0,Math.round((t.hugA||0)*100)];
     const js=JSON.stringify(a);if(js!==NET.lastAim){NET.lastAim=js;NET.aimRepeat=1;a.ts=Math.round(performance.now());netSend({aim:a});}else if(NET.aimRepeat>0){NET.aimRepeat--;a.ts=Math.round(performance.now());netSend({aim:a});}}}
@@ -5759,7 +5774,7 @@ function render(){watchPace();
 // game time follows real time even on slow devices (several small steps per frame) and keeps running in a hidden tab,
 // so no client falls behind the host and gets its turn skipped
 let lastFrame=performance.now(),wasMyTurn=false;
-function stepSim(now){let r=Math.min(1,(now-last)/1000);last=now;let n=0;while(r>1e-4&&n<24){const d=Math.min(.05,r);update(d);r-=d;n++;}if(NET.on&&!NET.host&&NET.pending&&performance.now()-NET.pendingAt>1500)for(let k=0;k<12&&NET.pending&&(G.state==='flying'||G.state==='settling');k++)update(.04);turnAlert();}
+function stepSim(now){try{linkTick();}catch(e){if(!linkTick.err){linkTick.err=1;console.error(e);}}let r=Math.min(1,(now-last)/1000);last=now;let n=0;while(r>1e-4&&n<24){const d=Math.min(.05,r);update(d);r-=d;n++;}if(NET.on&&!NET.host&&NET.pending&&performance.now()-NET.pendingAt>1500)for(let k=0;k<12&&NET.pending&&(G.state==='flying'||G.state==='settling');k++)update(.04);turnAlert();}
 function turnAlert(){const t=G.tanks&&current(),mine=!!(NET.on&&!G.warm&&G.state==='aim'&&t&&t.alive&&!t.isCPU&&isLocal(t));
   if(mine&&!wasMyTurn&&document.hidden){document.title='🔴 あなたのターン！ - キャノポン！';try{const C=sfx.ctx;if(C){for(let k=0;k<3;k++){const o=C.createOscillator(),g=C.createGain();o.frequency.value=880+k*220;g.gain.setValueAtTime(.0001,C.currentTime+k*.16);g.gain.exponentialRampToValueAtTime(.25,C.currentTime+k*.16+.02);g.gain.exponentialRampToValueAtTime(.0001,C.currentTime+k*.16+.14);o.connect(g);g.connect(sfx.master);o.start(C.currentTime+k*.16);o.stop(C.currentTime+k*.16+.16);}}}catch(e){}}
   if(!mine&&document.title!=='キャノポン！'&&!document.hidden)document.title='キャノポン！';wasMyTurn=mine;}
@@ -5819,6 +5834,8 @@ $('zoomIn').onclick=()=>zoomAt(1.2,SW/2,SH/2,1);$('zoomOut').onclick=()=>zoomAt(
 //  actor presence: aim{n,x,y,a,w,ch,cp}, fire{n,x,y,a,p,w} | fire{n,skip:1}
 //  before a match: rv:1 = this page knows READY, rdy = id of the game its player is READY for, rgo = asks the host to stop waiting;
 //  the host answers with go = id of the game, and every screen starts its intro
+//  connection: hb = beats every few seconds, bye:1 = leaves on purpose, bk = public half of my seat key, rt = game:secret, asks for my tank back;
+//  the host answers for the seats with own{g,a:[[cpu,owner,bk,join]..]}; rid = this room (codes are used again)
 //  free play meanwhile: wq[game,x,y,rel,facing] where my tank is, ws[game,[n,x,y,angle,power]..] the last duds I fired
 // =====================================================================
 const NET={myChar:0,room:null,ok:false,r:null,code:null,host:false,me:null,on:false,gameId:null,ignoreGame:null,turnN:0,firedN:-1,pending:null,pendingAt:0,hostPeer:null,lastHostPr:null,aimT:0,lastAim:'',jt:0,hostSeen:false,busy:false,mode:'local'};
@@ -5840,7 +5857,9 @@ async function initRoom(){
     const cred=await auth.signInAnonymously();const uid=cred.user.uid,db=firebase.database();
     let conn=false;const connL=[];
     db.ref('.info/connected').on('value',sn=>{conn=!!sn.val();NET.ok=conn||NET.ok;connL.forEach(f=>f(conn));refreshOnline();});
-    NET.room={uid,connected:()=>conn,onConnection(fn){connL.push(fn);setTimeout(()=>fn(conn));return()=>{};},open:code=>fbRoom(db,uid,code),peers:()=>NET.r?NET.r.peers():[],...fbSigns(db,uid)};
+    let poked=0;
+    NET.room={uid,connected:()=>conn,poke(){const t=performance.now();if(t-poked<15000)return;poked=t;db.goOffline();db.goOnline();}, // a line that died without a word: take a new one
+      onConnection(fn){connL.push(fn);setTimeout(()=>fn(conn));return()=>{};},open:code=>fbRoom(db,uid,code),peers:()=>NET.r?NET.r.peers():[],...fbSigns(db,uid)};
   }catch(e){console.error(e);NET.cfgMsg='Firebase に接続できませんでした：'+((e&&(e.code||e.message))||'error');NET.room=null;}
   refreshOnline();
 }
@@ -5852,11 +5871,12 @@ function fbSigns(db,uid){const ref=db.ref('fortress/rooms/list/peers'),me=ref.ch
     watch(w){if(w&&!on)on=ref.on('value',sn=>{all=sn.val()||{};drawRooms();},bad);else if(!w&&on){ref.off('value',on);on=null;all={};}}};}
 function fbRoom(db,uid,code){
   const ref=db.ref('fortress/rooms/'+code+'/peers'),meRef=ref.child(uid);
-  let my={},map={},arr=Object.freeze([]),listeners=[],handler=null;
+  let my={},map={},arr=Object.freeze([]),listeners=[],handler=null,on=false,dead=false,again=0;
   meRef.onDisconnect().remove();
-  db.ref('.info/connected').on('value',sn=>{if(sn.val()){meRef.onDisconnect().remove();if(Object.keys(my).length)meRef.set(JSON.parse(JSON.stringify(my))).catch(()=>{});}});
+  const info=db.ref('.info/connected'),put=()=>{if(dead)return;meRef.onDisconnect().remove();if(Object.keys(my).length)meRef.set(JSON.parse(JSON.stringify(my))).catch(()=>{});},infoH=info.on('value',sn=>{on=!!sn.val();if(on)put();});
   handler=ref.on('value',sn=>{
     const v=sn.val()||{},next={},joined=[],updated=[],left=[];
+    if(on&&!dead&&!v[uid]&&my.nm&&performance.now()-again>2000){again=performance.now();setTimeout(put);} // the end of an old line took me off the list although I am here
     for(const k of Object.keys(v)){const pr=v[k]&&typeof v[k]==='object'?v[k]:{};const old=map[k];
       let p=old&&JSON.stringify(old.presence)===JSON.stringify(pr)?old:Object.freeze({peer:k,by:null,isMe:k===uid,sameTab:k===uid,kind:'viewer',guest:false,presence:Object.freeze(pr),updatedAt:Date.now()});
       next[k]=p;if(!old)joined.push(p);else if(p!==old)updated.push(p);}
@@ -5870,7 +5890,7 @@ function fbRoom(db,uid,code){
     presence(patch){const up={};for(const k in patch){const v=patch[k];if(v===null||v===undefined){delete my[k];up[k]=null;}else{my[k]=v;up[k]=JSON.parse(JSON.stringify(v));}}return meRef.update(up);},
     peers:()=>arr,
     onPeers(fn){listeners.push(fn);setTimeout(()=>fn({peers:arr,joined:arr,left:[],updated:[]}),0);return()=>{listeners=listeners.filter(f=>f!==fn);};},
-    async leave(){listeners=[];ref.off('value',handler);try{await meRef.onDisconnect().cancel();await meRef.remove();}catch(e){}}};
+    async leave(){dead=true;my={};listeners=[];ref.off('value',handler);info.off('value',infoH);const no=()=>{};try{const c=meRef.onDisconnect().cancel(),b=meRef.update({bye:1}),r=meRef.remove();[c,b].forEach(q=>q&&q.catch&&q.catch(no));await Promise.race([Promise.resolve(r).catch(no),wait(1500)]);}catch(e){}}}; // sent in this order also when the line is down
 }
 function refreshOnline(){
   const can=!!NET.room&&NET.ok;
@@ -5878,41 +5898,42 @@ function refreshOnline(){
   $('createBtn').disabled=!can||NET.busy;
 }
 function roomView(code){return NET.room.open(code);}
-async function enterRoom(code,asHost){
-  const r=roomView(code);
+async function enterRoom(code,asHost,K){
+  const key=await newKey(),r=roomView(code);LK.reset();NET.key=key;NET.tk=K||null;NET.claim=null;NET.ownSeen=null;NET.ownJ='';NET.rid=asHost?rnd(8):null;
   NET.r=r;NET.code=code;NET.host=asHost;NET.hostPeer=null;NET.lastHostPr=null;NET.ignoreGame=null;NET.hostSeen=false;NET.watch=null;NET.parts=null;NET.job=null;NET.fresh=0;NET.me=null;NET.jt=Date.now();NET.known=new Set();
   r.onPeers(onPeersChange,e=>{setNetStatus('ルームとの接続が切れました（'+((e&&e.code)||'error')+'）');});
-  await r.presence({nm:myName(),ch:NET.myChar,sk:SKIN.mine,jt:NET.jt,host:asHost?1:null,game:null,turn:null,aim:null,fire:null,lobby:null,want:null,got:null,sit:null,snap:null,rv:1,rdy:null,rgo:null,go:null,wq:null,ws:null});
+  await r.presence({nm:myName(),ch:NET.myChar,sk:SKIN.mine,jt:NET.jt,host:asHost?1:null,game:null,turn:null,aim:null,fire:null,lobby:null,want:null,got:null,sit:null,snap:null,rv:1,rdy:null,rgo:null,go:null,wq:null,ws:null,hb:1,bye:null,rt:null,own:null,bk:key?key[1]:null,rid:NET.rid});
   if(asHost){NET.hostPeer=myPeer();hostLobbyPresence();}
 }
-async function leaveRoom(){const r=NET.r;NET.r=null;NET.code=null;NET.host=false;NET.hostPeer=null;NET.on=false;NET.gameId=null;NET.watch=null;NET.job=null;NET.me=null;roomAdvert();try{if(r)await r.leave();}catch(e){}renderLobby();drawRooms();}
+async function leaveRoom(){const r=NET.r;NET.r=null;NET.code=null;NET.host=false;NET.hostPeer=null;NET.on=false;NET.gameId=null;NET.watch=null;NET.job=null;NET.me=null;NET.claim=null;NET.ownSeen=null;LK.reset();BK.free();roomAdvert();try{if(r)await r.leave();}catch(e){}renderLobby();drawRooms();}
 async function createRoom(){
   if(NET.busy||!NET.room)return;NET.busy=NET.making=true;refreshOnline();setNetStatus('部屋を作成中…');
   try{
     for(let k=0;k<3;k++){const code=String(1000+Math.floor(Math.random()*9000));await enterRoom(code,true);await wait(1200);
       if(!NET.r)break;const other=NET.r.peers().find(p=>!p.sameTab&&p.presence&&p.presence.host===1);
-      if(!other){NET.making=false;setNetStatus('');renderLobby();roomAdvert();return;}await leaveRoom();}
+      if(!other){NET.making=false;BK.drop();setNetStatus('');renderLobby();roomAdvert();return;}await leaveRoom();}
     setNetStatus('ルームを作成できませんでした。もう一度お試しください。');
   }catch(e){setNetStatus('接続できませんでした（'+((e&&e.code)||'error')+'）');await leaveRoom();}
   finally{NET.busy=NET.making=false;refreshOnline();}
 }
 // ===================== the list of open rooms: every host puts up a sign, everybody else picks one =====================
-const RM={sig:'',gone:new Map(),sent:''};
+const RM={sig:'',gone:new Map(),sent:'',b:new Map(),
+  fresh(q){if(typeof q.b!=='number')return true;const k=q.code+q.rid,now=performance.now(),o=this.b.get(k);if(!o||o.b!==q.b){this.b.set(k,{b:q.b,at:now});return true;}return now-o.at<25000;}}; // a sign nobody winds up any more hangs in front of an empty room
 const roomTitle=n=>(n||'プレイヤー')+'の部屋';
 function hostName(){if(!NET.r)return'';if(NET.host)return myName();const p=NET.r.peers().find(q=>q.peer===NET.hostPeer);return str(p&&p.presence&&p.presence.nm,12).trim();}
-function mySign(){const s=G.settings;return{code:NET.code,nm:myName(),n:lobbyMembers().length,pl:s.players,md:s.mode==='team'?'team':'br',map:s.map,on:NET.on&&!matchDone()?1:0};}
+function mySign(){const s=G.settings;return{code:NET.code,nm:myName(),n:lobbyMembers().length,pl:s.players,md:s.mode==='team'?'team':'br',map:s.map,on:NET.on&&!matchDone()?1:0,rid:NET.rid,b:Math.floor(performance.now()/10000)};}
 // the sign is kept up to date while the room is open and taken down with it
 function roomAdvert(){const R=NET.room;if(!R)return;const v=NET.r&&NET.host&&!NET.making?mySign():null,j=v?JSON.stringify(v):'';if(j===RM.sent)return;RM.sent=j;if(R.sign)R.sign(v);else if(v&&NET.r)netSend({sign:v});}
 function roomList(){const R=NET.room;if(!R)return[];const raw=R.signs?R.signs():R.peers().filter(p=>!p.sameTab&&p.presence&&p.presence.host===1&&p.presence.sign).map(p=>p.presence.sign),out=[],had=new Set(),now=performance.now();
-  for(const q of raw){if(!q||typeof q!=='object'||!/^\d{4}$/.test(q.code)||had.has(q.code)||now-(RM.gone.get(q.code)||-1e9)<15000)continue;had.add(q.code);out.push({code:q.code,nm:str(q.nm,12).trim()||'プレイヤー',n:clamp(num(q.n,1)|0,1,99),pl:clamp(num(q.pl,2)|0,2,8),md:q.md==='team'?'team':'br',map:MAPS[q.map]?q.map:'random',on:q.on===1});}
+  for(const q of raw){if(!q||typeof q!=='object'||!/^\d{4}$/.test(q.code)||had.has(q.code)||!RM.fresh(q)||now-(RM.gone.get(q.code)||-1e9)<15000)continue;had.add(q.code);out.push({code:q.code,nm:str(q.nm,12).trim()||'プレイヤー',n:clamp(num(q.n,1)|0,1,99),pl:clamp(num(q.pl,2)|0,2,8),md:q.md==='team'?'team':'br',map:MAPS[q.map]?q.map:'random',on:q.on===1,rid:str(q.rid,12)});}
   return out.sort((a,b)=>a.on-b.on||a.nm.localeCompare(b.nm)||(a.code<b.code?-1:1)).slice(0,40);}
-function drawRooms(){const show=NET.mode==='online'&&!NET.r&&G.state==='title',R=NET.room;if(R&&R.watch)R.watch(show);if(!show)return;const can=!!R&&NET.ok,L=can?roomList():[],sig=can+'|'+NET.busy+'|'+JSON.stringify(L),B=$('roomRows');$('roomCount').textContent=L.length?L.length+'件':'';
+function drawRooms(){const show=NET.mode==='online'&&!NET.r&&G.state==='title',R=NET.room;if(R&&R.watch)R.watch(show||BK.looking());if(!show)return;const can=!!R&&NET.ok,L=can?roomList():[],sig=can+'|'+NET.busy+'|'+JSON.stringify(L),B=$('roomRows');$('roomCount').textContent=L.length?L.length+'件':'';
   if(sig!==RM.sig){RM.sig=sig;B.innerHTML=L.length?L.map(q=>`<button class="room${q.on?' on':''}" data-c="${q.code}"${NET.busy?' disabled':''}><canvas width="120" height="84" data-k="${q.map}"></canvas><span><b>${esc(roomTitle(q.nm))}</b><small>${q.md==='team'?'チーム':'バトルロイヤル'}・${q.map==='random'?'ランダム':esc(MAPS[q.map].name)}</small></span><i><em>${q.on?'対戦中':'募集中'}</em>${q.n}<u>/${Math.max(q.pl,Math.min(8,q.n))}人</u></i></button>`).join(''):`<div class="none">${can?'いま開いている部屋はありません。<br>部屋を作ると、ほかの人の一覧に表示されます。':'部屋を探しています…'}</div>`;
     B.querySelectorAll('.room').forEach(b=>b.onclick=()=>{sfx.init();sfx.P('clunk',{v:.8});const q=L.find(o=>o.code===b.dataset.c);if(q)joinRoom(q.code,q.nm);});}
   B.querySelectorAll('canvas:not(.ok)').forEach(c=>{if(stageThumb(c,c.dataset.k))c.classList.add('ok');});}
-async function joinRoom(code,nm){
-  if(NET.busy||!NET.room)return;const t=roomTitle(nm);NET.busy=true;refreshOnline();setNetStatus(`「${t}」に入っています…`);
-  try{await enterRoom(code,false);for(let i=0;i<28&&NET.r&&!NET.hostPeer;i++)await wait(250);
+async function joinRoom(code,nm,K){
+  if(NET.busy||!NET.room)return;K=K||BK.find(code);const t=roomTitle(nm);NET.busy=true;refreshOnline();setNetStatus(`「${t}」に入っています…`);
+  try{await enterRoom(code,false,K);for(let i=0;i<28&&NET.r&&!NET.hostPeer;i++)await wait(250);
     if(!NET.hostPeer){RM.gone.set(code,performance.now());setNetStatus(`「${t}」はもう閉じられています`);await leaveRoom();}else{setNetStatus('');renderLobby();}}
   catch(e){setNetStatus('接続できませんでした（'+((e&&e.code)||'error')+'）');await leaveRoom();}
   finally{NET.busy=false;refreshOnline();drawRooms();}
@@ -5921,7 +5942,7 @@ setInterval(()=>{roomAdvert();drawRooms();},700);
 function hostLobbyPresence(){if(NET.r&&NET.host)netSend({lobby:{pl:G.settings.players,diff:G.settings.diff,map:G.settings.map,cs:slotsArr().slice(0,8),md:G.settings.mode,tm:teamsArr().slice(0,8)}});}
 function lobbyMembers(){
   if(!NET.r)return[];
-  const ps=NET.r.peers().filter(p=>p.kind==='viewer'&&p.presence&&typeof p.presence.nm==='string');
+  const ps=NET.r.peers().filter(p=>p.kind==='viewer'&&p.presence&&typeof p.presence.nm==='string'&&!p.presence.bye&&LK.quiet(p.peer)<LINK.lobby);
   return ps.slice().sort((a,b)=>(b.peer===NET.hostPeer)-(a.peer===NET.hostPeer)||num(a.presence.jt)-num(b.presence.jt)||(a.peer<b.peer?-1:1))
     .map(p=>({peer:p.peer,nm:str(p.presence.nm,12).trim()||'プレイヤー',ci:clamp(num(p.presence.ch,0)|0,-1,CHARS.length-1),sk:p.isMe?undefined:str(p.presence.sk,6)}));
 }
@@ -5946,9 +5967,9 @@ function renderLobby(){
 }
 function onPeersChange(ch){
   if(!NET.r)return;
-  const here=new Set(ch.peers.map(p=>p.peer));
-  if(!NET.host&&NET.hostPeer&&!here.has(NET.hostPeer)){hostLost();return;}
-  if(NET.host&&NET.on&&!G.gate)for(const t of G.tanks)if(!t.isCPU&&t.ownerPeer&&t.ownerPeer!==myPeer()&&!here.has(t.ownerPeer))playerLeft(t.ownerPeer);
+  LK.look(ch.peers);
+  if(!NET.host&&NET.hostPeer&&LK.left(NET.hostPeer)){hostLost();return;}
+  if(NET.host&&NET.on)for(const t of G.tanks)if(!t.isCPU&&t.ownerPeer&&t.ownerPeer!==myPeer()&&(!G.gate||LK.seen.has(t.ownerPeer))&&LK.left(t.ownerPeer))playerLeft(t.ownerPeer,0,1);
   if(!NET.host)for(const p of ch.peers){if(p.sameTab||!p.presence||p.presence.host!==1)continue;if(!NET.hostPeer)NET.hostPeer=p.peer;if(p.peer===NET.hostPeer)fromHost(p.presence);}
   if(NET.on)scanActions();
   if(G.state==='title')renderLobby();
@@ -5956,18 +5977,25 @@ function onPeersChange(ch){
 function fromHost(pr){
   if(pr===NET.lastHostPr)return;NET.lastHostPr=pr;
   const g=pr.game;
+  if(pr.own&&typeof pr.own==='object')NET.ownSeen=pr.own;
+  if(NET.key){BK.keep(pr);}
+  // back before the first turn: wait until the host has given me my tank again, then everything else runs as if I had never been away
+  if(NET.claim&&!NET.on&&g&&g.id===NET.claim.g&&!(pr.turn&&num(pr.turn.n)>0)&&!ownMine(pr.own)&&performance.now()-NET.claim.t<6000){NET.lastHostPr=null;return;}
   if(NET.on&&pr.abort&&pr.abort===NET.gameId){toTitle();setNetStatus('ホストが対戦を終了しました');return;}
   if(!NET.hostSeen){NET.hostSeen=true;if(g&&pr.turn&&num(pr.turn.n)>0){NET.ignoreGame=g.id;if(pr.turn.over==null)askWatch(g.id);}}
-  if(NET.watch&&(!g||g.id!==NET.watch||pr.abort===NET.watch||pr.turn&&pr.turn.over!=null)){NET.watch=null;NET.parts=null;netSend({want:null,got:null});setNetStatus(NET.on?'':'対戦が終わりました。次の対戦から参加できます');}
+  if(NET.watch&&(!g||g.id!==NET.watch||pr.abort===NET.watch||pr.turn&&pr.turn.over!=null)){NET.watch=null;NET.parts=null;NET.claim=null;netSend({want:null,got:null,rt:null});setNetStatus(NET.on?'':'対戦が終わりました。次の対戦から参加できます');}
   takePart(pr);
   if(g&&typeof g.id==='string'&&g.id!==NET.gameId&&g.id!==NET.ignoreGame)beginOnline(g);
   const s=pr.turn;
   if(s&&NET.on&&s.g===NET.gameId&&num(s.n)>NET.turnN&&(!NET.pending||num(s.n)>num(NET.pending.n))){NET.pending=s;NET.pendingAt=performance.now();}
+  applyOwn();
 }
 // ===================== joining a match that is already under way =====================
 //  newcomer: want -> the host sends a snapshot of the running turn in small pieces (snap / got) -> watches -> sit
 //  host    : seats whoever sits at the next change of turn; they come down from the sky and play that turn
 const SNAP_PART=4000;
+// on claude.ai all that a player publishes may weigh 4 KiB together, so the pieces take what the turn leaves free
+function snapPart(){if(NET.room&&NET.room.signs)return SNAP_PART;const p=NET.r&&NET.r.peers().find(q=>q.sameTab),n=p?new TextEncoder().encode(JSON.stringify({...p.presence,snap:null})).length:2500;return clamp(4096-n-260,200,SNAP_PART);}
 function b64(u){let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s);}
 function unb64(s){const t=atob(s),u=new Uint8Array(t.length);for(let i=0;i<t.length;i++)u[i]=t.charCodeAt(i);return u;}
 async function pump(u,St){return new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new St('deflate-raw'))).arrayBuffer());}
@@ -5987,7 +6015,7 @@ function repaintGround(B){const T=G.terrain,S=T.solid,mk=()=>{const cv=document.
 // fingerprint of the ground: sent with every turn, so a client whose ground drifted notices and fetches it again
 function groundHash(){const S=G.terrain.solid,U=G.terrain.built;let h=7;for(let i=0,n=S.length;i<n;i++)h=(Math.imul(h,31)+S[i]+U[i]*2)|0;return h;}
 // ---- host ----
-const peerWants=p=>!p.sameTab&&p.presence&&typeof p.presence.want==='string'&&p.presence.want.split(':')[0]===NET.gameId;
+const peerWants=p=>!p.sameTab&&!isCut(p.peer)&&p.presence&&typeof p.presence.want==='string'&&p.presence.want.split(':')[0]===NET.gameId;
 function hostServe(){if(!NET.host||!NET.on||!NET.r)return;const now=performance.now(),J=NET.job;
   if(J&&!J.parts)return;
   if(J){const ps=NET.r.peers().filter(p=>J.who.has(p.peer)&&peerWants(p));
@@ -6001,13 +6029,13 @@ function hostServe(){if(!NET.host||!NET.on||!NET.r)return;const now=performance.
     tk:G.tanks.map(t=>{const o={};for(const k in t)if(/^(number|string|boolean)$/.test(typeof t[k])&&!/^(i|ch|ci|threats|x|y|ownerPeer|isCPU|color)$/.test(k))o[k]=typeof t[k]==='number'?Math.round(t[k]*1000)/1000:t[k];o.ia=(t.ia||[]).slice();o.picked=(t.picked||[]).slice();return o;})};
   const h=new TextEncoder().encode(JSON.stringify(head)),gr=packGround(),u=new Uint8Array(4+h.length+gr.length);new DataView(u.buffer).setUint32(0,h.length);u.set(h,4);u.set(gr,4+h.length);
   const zip=canZip()&&ps.every(p=>p.presence.want.endsWith(':z'));
-  (zip?pump(u,CompressionStream):Promise.resolve(u)).then(v=>{if(NET.job!==job)return;const s=(zip?'z':'r')+b64(v);job.parts=[];for(let i=0;i<s.length;i+=SNAP_PART)job.parts.push(s.slice(i,i+SNAP_PART));job.t0=performance.now();sendPart(job);}).catch(e=>{console.warn('snapshot',e);if(NET.job===job)NET.job=null;NET.jobAt=performance.now()+5000;});}
+  (zip?pump(u,CompressionStream):Promise.resolve(u)).then(v=>{if(NET.job!==job)return;const s=(zip?'z':'r')+b64(v);job.parts=[];{const z=snapPart();for(let i=0;i<s.length;i+=z)job.parts.push(s.slice(i,i+z));}job.t0=performance.now();sendPart(job);}).catch(e=>{console.warn('snapshot',e);if(NET.job===job)NET.job=null;NET.jobAt=performance.now()+5000;});}
 // the turn is held for a moment while somebody is still receiving it
 const holdTurn=()=>{const J=NET.job;return!!(J&&J.n===G.turnCount&&performance.now()-J.at<7000);};
 function sendPart(J){netSend({snap:{g:NET.gameId,id:J.id,n:J.n,i:J.i,of:J.parts.length,d:J.parts[J.i]}});}
 // a chair for the newcomer: a new one, or that of a CPU that is out for good
 function hostSeat(){if(!NET.r||G.turnCount<1||matchDone())return;
-  for(const m of lobbyMembers()){const p=NET.r.peers().find(q=>q.peer===m.peer);if(!p||p.sameTab||p.presence.sit!==NET.gameId||p.presence.want||G.tanks.some(t=>!t.isCPU&&t.ownerPeer===m.peer))continue;
+  for(const m of lobbyMembers()){const p=NET.r.peers().find(q=>q.peer===m.peer);if(!p||p.sameTab||p.presence.sit!==NET.gameId||p.presence.want||claimOpen(p)||G.tanks.some(t=>!t.isCPU&&t.ownerPeer===m.peer))continue;
     let i=G.tanks.length;if(i>=8){i=G.tanks.findIndex(t=>!t.alive&&!canRevive(t)&&t.isCPU);if(i<0)break;}
     const e={i,n:m.nm,p:m.peer,ci:m.ci>=0?m.ci:pickCpuChar(new Set(G.tanks.map(t=>t.ci))),k:G.joins.length+1};
     if(G.team){const c=tm=>[G.tanks.filter(t=>t.alive&&t.team===tm).length,G.tanks.filter(t=>t.team===tm).length],a=c(0),b=c(1);e.t=(a[0]-b[0]||a[1]-b[1])<=0?0:1;}
@@ -6016,7 +6044,7 @@ function hostSeat(){if(!NET.r||G.turnCount<1||matchDone())return;
 // everyone: the list of late arrivals comes with every turn, so nobody can miss one
 function applyJoins(L){if(!Array.isArray(L))return;let hit=false;for(const e of L.slice(0,40)){if(!e||typeof e!=='object')continue;const i=num(e.i,-1)|0,k=num(e.k)|0;if(i<0||i>7||i>G.tanks.length||(G.tanks[i]&&G.tanks[i].jk===k))continue;const old=G.tanks[i],tm=G.team?(e.t===1?1:0):i;
     const col=G.team?(old&&old.team===tm?old.color:TEAMS[tm].pal[G.tanks.filter(t=>t.team===tm&&t!==old).length%4]):freeCol(clamp(num(e.ci)|0,0,CHARS.length-1),G.tanks.filter((t,j)=>j!==i&&t.ci===(clamp(num(e.ci)|0,0,CHARS.length-1))).map(t=>t.color),G.tanks.map(t=>t.color)),t=new Tank(i,str(e.n,12).trim()||'プレイヤー',col,false,W/2,200,clamp(num(e.ci)|0,0,CHARS.length-1));
-    t.team=tm;t.ownerPeer=str(e.p,64);t.alive=false;t.hp=0;t.join=1;t.jk=k;t.blinkPh=i;G.deathOrder=G.deathOrder.filter(o=>o!==old);for(const q in G.locks)if(G.locks[q]===old)delete G.locks[q];G.tanks[i]=t;hit=true;}
+    t.team=tm;t.ownerPeer=str(e.p,64);t.alive=false;t.hp=0;t.join=1;t.jk=k;t.blinkPh=i;G.deathOrder=G.deathOrder.filter(o=>o!==old);for(const q in G.locks)if(G.locks[q]===old)delete G.locks[q];G.tanks[i]=t;hit=true;if(NET.host){const q=gatePeer(t.ownerPeer);t.bk=str(q&&q.presence&&q.presence.bk,40);}}
   if(hit){G.joins=L.slice(0,40);buildCards();updateCards();}}
 // ---- newcomer ----
 function askWatch(id){NET.watch=id;NET.parts=null;netSend({want:id+':'+Math.floor(Math.random()*1e6)+(canZip()?':z':':r'),got:null,sit:null});if(!NET.on)setNetStatus('対戦中のルームです。観戦の準備をしています…');}
@@ -6030,40 +6058,152 @@ async function openSnap(P,g){const s=P.a.join('');let u=unb64(s.slice(1));if(s[0
   const again=NET.on&&NET.gameId===g.id&&G.terrain&&G.ground0;NET.watch=null;if(again)G.projectiles=[];else startOnlineMatch(g);endIntro();G.firstIdx=null;if(!NET.on)return;unpackGround(u.subarray(4+n));
   const T=G.terrain;T.liquidY=num(q.ly,T.liquidY);(T.trees||[]).forEach((t,i)=>{if(q.down&&q.down[i])t.down=1;});G.blend=1;G.weather=WEATHERS[q.s.w]?q.s.w:G.weather;
   applyTurn(q.s,true);
-  G.tanks.forEach((t,i)=>{const o=q.tk&&q.tk[i];if(!o)return;for(const k in o)if(/^[a-zA-Z0-9]{1,14}$/.test(k)&&k!=='constructor'&&/^(number|boolean)$/.test(typeof o[k])&&(t[k]===undefined||t[k]===null||typeof t[k]===typeof o[k]))t[k]=o[k];if(typeof o.name==='string')t.name=o.name.slice(0,20);t.ia=Array.isArray(o.ia)?o.ia.filter(v=>v===1||v===2):[];t.picked=Array.isArray(o.picked)?o.picked.filter(v=>typeof v==='number'):[];t.px=t.x;t.charging=false;t.tiltT=num(t.tiltT);});
+  G.tanks.forEach((t,i)=>{const o=q.tk&&q.tk[i];if(!o)return;for(const k in o)if(/^[a-zA-Z0-9]{1,14}$/.test(k)&&k!=='constructor'&&/^(number|boolean)$/.test(typeof o[k])&&(t[k]===undefined||t[k]===null||typeof t[k]===typeof o[k]))t[k]=o[k];if(typeof o.name==='string')t.name=t.isCPU?o.name.slice(0,20):humanName(o.name.slice(0,20));t.ia=Array.isArray(o.ia)?o.ia.filter(v=>v===1||v===2):[];t.picked=Array.isArray(o.picked)?o.picked.filter(v=>typeof v==='number'):[];t.px=t.x;t.charging=false;t.tiltT=num(t.tiltT);});
   G.gimWarn=q.gw&&Array.isArray(q.gw.xs)?Object.assign({},q.gw,{xs:q.gw.xs.map(v=>num(v)),acted:[]}):null;G.actPrev=q.ap??null;if(G.meteorWarn)G.meteorWarn.fresh=0;
   G.state='aim';G.settle=0;G.timer=clamp(num(q.tm,20),1,TURN_TIME);NET.fresh=NET.turnN;NET.rb=null;$('weapons').dataset.ci='';buildCards();updateCards();buildWeapons();updateHUD();const t=current();if(t)focusTank(t);cam.tz=clamp(CAMZ||.8,minZoom(),1.6);setNetStatus('');
   const mine=G.tanks.some(o=>!o.isCPU&&o.ownerPeer===myPeer());netSend({want:null,got:null,sit:mine?null:g.id});
-  if(!again)showBanner('観戦中','#9fe0ff',G.tanks.length<8||G.tanks.some(o=>!o.alive&&o.isCPU)?'次の番になったら空から参戦します':'満員です。CPUの席が空いたら参戦します',3);}
-function hostLost(){
+  if(NET.claim&&!mine)showBanner('復帰しています…','#ffd257','まもなく自分の戦車に戻ります',3);else if(!again)showBanner('観戦中','#9fe0ff',G.tanks.length<8||G.tanks.some(o=>!o.alive&&o.isCPU)?'次の番になったら空から参戦します':'満員です。CPUの席が空いたら参戦します',3);}
+function hostLost(cut){if(cut)outOfRoom('ホストの通信が切れました','ホストが戻ってくれば、下のボタンで復帰できます。');else outOfRoom('ホストが退出しました','対戦を続けられません。');}
+// this screen leaves the room by itself; the way back shows as soon as the room can be seen
+function outOfRoom(title,sub){
   const wasPlaying=NET.on&&G.state!=='title';
-  leaveRoom();
-  if(wasPlaying){G.state='over';$('resTitle').textContent='ホストが退出しました';$('resSub').textContent='対戦を続けられません。';$('resBody').innerHTML='';
-    $('againBtn').classList.add('hidden');$('toTitleBtn').textContent='タイトルへ';$('result').classList.remove('hidden');}
-  else setNetStatus('ホストが退出しました');
+  leaveRoom();linkNote('');
+  if(wasPlaying){endIntro();G.state='over';$('pauseMenu').classList.add('hidden');$('resTitle').textContent=title;$('resSub').textContent=sub;$('resBody').innerHTML='';
+    $('againBtn').classList.add('hidden');$('toTitleBtn').textContent='ロビーへ';$('result').classList.add('out');$('result').classList.remove('hidden');backShow();}
+  else setNetStatus(title);
 }
-function playerLeft(peer,quiet){
-  let hit=false;
-  for(const t of G.tanks){if(t.ownerPeer===peer&&!t.isCPU){t.isCPU=true;t.ownerPeer=myPeer();t.name+='(CPU)';hit=true;
-    if(!quiet)showBanner(`${t.name.replace('(CPU)','')} が切断`,'#ff8a6a','以降はCPUが代わりに操作します',1.6);
-    if(t===current()&&G.state==='aim'){t.charging=false;G.cpu={phase:'think',timer:.8,allowMove:true};}}}
-  if(hit)buildCards();
+// the host: a CPU takes the wheel. The tank keeps the key of whoever left, so they can have it back
+function playerLeft(peer,quiet,bye){
+  let hit=false;if(peer===myPeer())return;
+  for(const t of G.tanks){if(t.ownerPeer===peer&&!t.isCPU){const nm=t.name;setSeat(t,true,myPeer());hit=true;
+    if(!quiet)showBanner(bye?`${nm} が退出`:`${nm} の通信が切れた`,'#ff8a6a',bye?'以降はCPUが代わりに操作します':'CPUが代わりに操作します。本人はいつでも復帰できます',1.8);
+    if(t===current()&&G.state==='aim'&&!G.warm){t.charging=false;G.timer=Math.max(G.timer,12);G.cpu={phase:'think',timer:.8,allowMove:true};}}}
+  if(hit){buildCards();sendOwn();}
 }
+// ===================== lost connections, and the way back =====================
+//  every screen beats (hb) and listens for the others' beats; whoever falls silent is shown as 通信中 and, after a while, is out:
+//  the host hands the tank to a CPU, the screen that was cut off leaves the room by itself and offers 復帰する
+const LINK={beat:3000,show:7000,match:20000,lobby:30000,host:30000,hostGone:12000}; // hostGone: the server has seen the host's line close
+const rnd=n=>{const a=new Uint8Array(n);crypto.getRandomValues(a);return[...a].map(v=>'abcdefghijklmnopqrstuvwxyz234567'[v&31]).join('');};
+// a seat key is a secret and its fingerprint: the room only sees the fingerprint, the secret is shown once to come back and is worth nothing afterwards
+async function keyHash(s){return b64(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('kyanopon:'+s)))).slice(0,14);}
+async function newKey(){try{const k=rnd(26);return[k,await keyHash(k)];}catch(e){return null;}}
+const humanName=n=>String(n).replace(/\(CPU\)$/,'');
+const LK={seen:new Map(),n:0,at:0,sentAt:0,ackAt:0,downAt:0,bad:false,badAt:0,warned:0,
+  reset(){const t=performance.now();this.seen.clear();this.sentAt=0;this.ackAt=t;this.downAt=0;this.bad=false;this.warned=0;this.heard=t;},
+  // on claude.ai nobody confirms what I send: when two or more others fall silent at the same moment, the silence is mine
+  mute(){if(NET.room.signs)return false;let n=0;for(const o of this.seen.values())if(!o.bye&&o.here)n++;return n>1&&performance.now()-this.heard>LINK.show-500;},
+  look(ps){const now=performance.now(),here=new Set();for(const p of ps){const q=p.presence;if(p.sameTab||!q)continue;here.add(p.peer);let o=this.seen.get(p.peer);if(q.hb===undefined&&!o)continue;
+      if(!o)this.seen.set(p.peer,o={v:q.hb,at:now,cut:false,bye:0,here:true,rdy:null});if(q.bye){o.bye=1;continue;}if(typeof q.nm!=='string')continue;
+      if(o.bye||!o.here||o.v!==q.hb){o.at=this.heard=now;o.v=q.hb;o.bye=0;o.cut=false;}o.here=true;o.rdy=q.rdy||null;}
+    for(const[id,o]of this.seen)if(!here.has(id)){if(o.here){o.here=false;o.goneAt=now;}if(NET.r&&NET.r.left&&NET.r.left(id))o.bye=1;if(now-o.at>120000&&id!==NET.hostPeer&&!G.tanks.some(t=>t.ownerPeer===id))this.seen.delete(id);}},
+  // gone for good: said so, or a page from before this existed that is simply not there any more
+  left(id){const o=this.seen.get(id);return o?!!o.bye:!(NET.r&&NET.r.peers().some(p=>p.peer===id));},
+  quiet(id){const o=this.seen.get(id);return o&&!this.bad?performance.now()-o.at:0;},
+  sure(){return!this.bad&&performance.now()-this.ackAt<LINK.beat+2500;}}; // my own line answers, so silence is theirs
+function isCut(id){if(!NET.r)return false;if(id===myPeer())return LK.bad;const o=LK.seen.get(id);return!!o&&o.cut&&!o.bye;}
+// while the host itself is cut off, nobody else's turn is taken away from them
+function hostHold(){return NET.host&&LK.bad&&performance.now()-LK.badAt<90000&&G.tanks.some(t=>!t.isCPU&&t.ownerPeer!==myPeer());}
+function linkTick(){const now=performance.now();if(now-LK.at<400)return;const slept=now-LK.at>2500&&LK.at>0;LK.at=now;
+  backShow();const R=NET.r,room=NET.room;if(!R||!room){linkNote('');return;}
+  if(now-(LK.adAt||0)>2000){LK.adAt=now;roomAdvert();BK.beat();}
+  if(slept){for(const o of LK.seen.values())o.at=now;LK.heard=now;LK.ackAt=Math.max(LK.ackAt,now-LINK.show);LK.sentAt=0;} // this page was asleep: nobody else can be blamed for that time
+  if(now-LK.sentAt>=LINK.beat){LK.sentAt=now;Promise.resolve(R.presence({hb:++LK.n+1})).then(()=>{if(NET.r===R&&room.connected()&&!LK.mute())LK.ackAt=performance.now();}).catch(()=>{});}
+  LK.downAt=room.connected()?0:LK.downAt||now;
+  const mute=LK.mute();if(mute)LK.ackAt=Math.min(LK.ackAt,LK.heard);const bad=mute||now-LK.ackAt>LINK.show||LK.downAt>0&&now-LK.downAt>2500;
+  if(bad!==LK.bad){LK.bad=bad;LK.badAt=now;for(const o of LK.seen.values()){o.at=now;o.cut=false;}}
+  if(bad){for(const o of LK.seen.values())o.at=now;if(room.poke&&room.connected()&&now-LK.ackAt>9000)room.poke();}
+  const inGame=NET.on&&G.state!=='title'&&G.state!=='over',limit=inGame?LINK.match:LINK.lobby;
+  if(bad&&!NET.host&&now-Math.max(LK.ackAt,LK.badAt-LINK.show)>limit+1500){outOfRoom('通信が切れました','ほかの人を待たせないように、いったん部屋から出ました。');return;}
+  if(LK.sure())for(const o of LK.seen.values())if(!o.bye&&(!o.here&&now-o.goneAt>1500||now-o.at>LINK.show))o.cut=true;
+  if(!NET.host&&NET.hostPeer){const o=LK.seen.get(NET.hostPeer);if(o&&o.bye){hostLost();return;}if(o&&LK.sure()&&hostLeft(o,now)<0){hostLost(1);return;}
+    if(!NET.lastHostPr){const h=gatePeer(NET.hostPeer);if(h&&h.presence&&h.presence.host===1)fromHost(h.presence);}}
+  if(NET.host&&NET.on&&G.tanks.length){
+    for(const t of G.tanks){if(t.isCPU||t.ownerPeer===myPeer())continue;const p=gatePeer(t.ownerPeer),o=LK.seen.get(t.ownerPeer);if(p&&p.presence&&typeof p.presence.bk==='string'&&p.presence.bk!==t.bk&&!p.presence.bye)setSeat(t,false,t.ownerPeer,p.presence.bk.slice(0,40));
+      if(o&&LK.sure()&&now-o.at>LINK.match&&G.state!=='over')playerLeft(t.ownerPeer);}
+    if(G.state!=='over')hostReturns();sendOwn();}
+  if(NET.on)for(const t of G.tanks)if(t.card)t.card.classList.toggle('cut',!t.isCPU&&isCut(t.ownerPeer));
+  const ct=inGame&&!G.warm&&G.state==='aim'?current():null;
+  if(ct&&!ct.isCPU&&!isLocal(ct)&&isCut(ct.ownerPeer)&&ct.ownerPeer!==NET.hostPeer&&LK.warned!==NET.turnN){LK.warned=NET.turnN;showBanner(`${ct.name} は通信中…`,'#ffb52e','つながらないときは、まもなくCPUが交代します',2.2);}
+  const ho=!NET.host&&LK.seen.get(NET.hostPeer);
+  linkNote(bad?`通信中…<small>${NET.host?'つながるのを待っています':'つながらないときは、いったん部屋から出ます'}</small>`:ho&&ho.cut?`ホストが通信中…<small>戻らなければ、あと${Math.max(1,Math.ceil(hostLeft(ho,now)/1000))}秒で対戦を終わります</small>`:'');}
+const hostLeft=(o,now)=>Math.min(LINK.host-(now-o.at),o.here?1e9:LINK.hostGone-(now-o.goneAt));
+function linkNote(h){let e=$('linkMsg');if(!h){if(e)e.remove();return;}if(!e){e=document.createElement('div');e.id='linkMsg';e.setAttribute('role','status');document.body.appendChild(e);}if(e.dataset.h!==h){e.dataset.h=h;e.innerHTML='<i></i><span>'+h+'</span>';}}
+// ---- who sits where ----
+// during the free play before a battle the tank is put back afterwards, so the copy that it is put back from has to know as well
+function setSeat(t,cpu,owner,bk){const nm=cpu?(t.isCPU?t.name:t.name+'(CPU)'):humanName(t.name),o={isCPU:cpu,ownerPeer:owner,name:nm};if(bk!==undefined)o.bk=bk;Object.assign(t,o);const c=G.warm&&G.warm.tk[t.i];if(c)Object.assign(c,o);}
+function sendOwn(){if(!NET.host||!NET.on||!NET.r)return;const a=G.tanks.map(t=>[t.isCPU?1:0,t.ownerPeer||'',t.bk||'',t.jk||0]),j=NET.gameId+JSON.stringify(a);if(j===NET.ownJ)return;NET.ownJ=j;netSend({own:{g:NET.gameId,a}});}
+function ownMine(o){const me=myPeer();return!!(o&&Array.isArray(o.a)&&o.a.some(d=>Array.isArray(d)&&!d[0]&&d[1]===me));}
+function applyOwn(fresh){const o=NET.ownSeen,me=myPeer();if(NET.host||!NET.on||!o||o.g!==NET.gameId||!Array.isArray(o.a)||G.state==='title'||G.state==='over')return;
+  const mine=()=>G.tanks.find(t=>!t.isCPU&&t.ownerPeer===me),had=mine();let hit=0,back=null;
+  o.a.slice(0,8).forEach((d,i)=>{const t=G.tanks[i];if(!t||!Array.isArray(d)||num(d[3])!==(t.jk||0))return;const cpu=!!d[0],ow=str(d[1],64);if(cpu===!!t.isCPU&&ow===t.ownerPeer)return;
+    if(!cpu&&t.isCPU)back=t;const gone=cpu&&!t.isCPU&&ow!==t.ownerPeer,nm=t.name;setSeat(t,cpu,ow);hit=1;if(gone&&!fresh&&t!==had&&!NET.claim)showBanner(`${nm} が抜けた`,'#ff8a6a','CPUが代わりに操作します。本人はいつでも復帰できます',1.8);});
+  const now=mine();
+  if(had&&!now&&!fresh){outOfRoom('通信が切れました','ほかの人を待たせないように、いったん部屋から出ました。');return;}
+  if(now&&(NET.claim||!had&&!fresh)){const was=!!NET.claim;NET.claim=null;netSend({rt:null,sit:null});if(now===current()&&G.state==='aim'&&!G.warm)G.timer=Math.max(G.timer,15);if(was)setTimeout(()=>{if(NET.on&&!G.gate&&!G.intro)showBanner('復帰しました！','#8dffb0',now.alive?`${now.ch.name} の操作に戻りました`:canRevive(now)?'次の番で復活します':'戦車は撃破されていました。このまま観戦できます',2.4);},60);}
+  else if(back&&!fresh)showBanner(`${back.name} が復帰！`,'#8dffb0','',1.6);
+  if(hit){$('weapons').dataset.ci='';buildCards();if(now&&!had&&G.gate&&G.gate.kind==='net')gateOpen('net');else{buildWeapons();updateHUD();}}}
+// ---- host: the secret fits the key on a tank, so that tank goes back to its player ----
+function claimOf(p){const rt=p.presence&&p.presence.rt;if(typeof rt!=='string'||!NET.on)return null;const k=rt.indexOf(':');if(rt.slice(0,k)!==NET.gameId)return null;NET.claims=NET.claims||new Map();let c=NET.claims.get(rt);
+  if(!c){c={h:null};if(NET.claims.size>200)NET.claims.clear();NET.claims.set(rt,c);keyHash(rt.slice(k+1,k+41)).then(h=>{c.h=h;},()=>{c.h='-';});}return c;}
+function claimOpen(p){const c=claimOf(p);return!!c&&(c.h===null||G.tanks.some(t=>t.bk===c.h));}
+function hostReturns(turn){if(!NET.host||!NET.on||!NET.r)return;
+  for(const p of NET.r.peers()){if(p.sameTab||!p.presence||p.presence.bye)continue;const c=claimOf(p),bk=p.presence.bk;if(!c||!c.h||typeof bk!=='string'||bk===c.h)continue;const t=G.tanks.find(o=>o.bk===c.h);if(!t)continue;
+    if(G.turnCount>0&&(p.presence.want||p.presence.sit!==NET.gameId))continue; // still being shown how things stand
+    const cur=t===current()&&G.turnCount>0&&!G.warm;if(!turn&&cur&&t.isCPU){if(G.state!=='aim'||t.charging||NET.firedN===NET.turnN)continue;G.cpu=null;} // it is this tank's turn: as long as the CPU has not fired, the wheel changes hands at once
+    setSeat(t,false,p.peer,bk.slice(0,40));if(cur){NET.lateN=null;G.timer=Math.max(G.timer,15);}buildCards();showBanner(`${t.name} が復帰！`,'#8dffb0','',1.6);}
+  sendOwn();}
+// ---- the ticket back: kept in this browser, one per tab that left; a tab that is still inside keeps its ticket to itself ----
+const BK={inst:rnd(8),mem:[],id:null,
+  ss(v){try{if(v===undefined)return sessionStorage.getItem('fb_back');v===null?sessionStorage.removeItem('fb_back'):sessionStorage.setItem('fb_back',v);}catch(e){}return null;},
+  all(){let a=this.mem;try{const j=localStorage.getItem('fb_back');a=j?JSON.parse(j):[];}catch(e){}const now=Date.now();return(Array.isArray(a)?a:[]).filter(q=>q&&typeof q==='object'&&/^\d{4}$/.test(q.code)&&Array.isArray(q.s)&&now-num(q.at)<3*3600e3);},
+  put(a){a=a.sort((p,q)=>q.at-p.at).slice(0,6);this.mem=a;try{a.length?localStorage.setItem('fb_back',JSON.stringify(a)):localStorage.removeItem('fb_back');}catch(e){}},
+  own(){return this.id||(this.id=this.ss());},
+  taken(q){return q.by!==this.inst&&Date.now()-num(q.lv)<6000;},
+  // mine first, then what a closed page left behind
+  list(){const id=this.own();return this.all().filter(q=>!this.taken(q)).sort((p,q)=>(q.id===id)-(p.id===id)||q.at-p.at);},
+  find(code){return this.list().find(q=>q.code===code)||null;},
+  room(q){return roomList().find(r=>r.code===q.code&&r.rid===(q.rid||''));},
+  best(){if(NET.r||NET.busy||!NET.room||!NET.ok||!NET.room.connected())return null;const L=this.list();if(!L.length)return null;for(const q of L){const r=this.room(q);if(r)return{q,r};}return null;},
+  looking(){return!NET.r&&(G.state==='title'||G.state==='over')&&this.list().length>0;},
+  // inside, and the host is there: from now on this room is where the button leads
+  keep(pr){const rid=str(pr.rid,12),K=NET.tk&&(NET.tk.rid||'')===rid?NET.tk:null,g=pr.game,o=pr.own,key=NET.key,id=K?K.id:rnd(8);NET.key=null;NET.rid=rid;const old=this.own();
+    this.put(this.all().filter(q=>q.id!==id&&q.id!==old).concat({id,code:NET.code,rid,nm:str(pr.nm,12),s:[key].concat(K?K.s:[]).slice(0,4),at:Date.now(),lv:Date.now(),by:this.inst}));this.id=id;this.ss(id);
+    const s=K&&g&&o&&o.g===g.id&&Array.isArray(o.a)&&!(pr.turn&&pr.turn.over!=null)?K.s.find(e=>Array.isArray(e)&&o.a.some(d=>Array.isArray(d)&&d[2]&&d[2]===e[1])):null;
+    if(s){NET.claim={g:g.id,t:performance.now()};netSend({rt:g.id+':'+s[0]});}},
+  touch(f){const id=this.own();if(!id)return;const a=this.all(),q=a.find(e=>e.id===id);if(q){f(q);this.put(a);}},
+  beat(){if(NET.r&&!NET.host)this.touch(q=>{if(!this.taken(q)){q.lv=Date.now();q.at=Date.now();q.by=this.inst;}});},
+  free(){this.touch(q=>{if(q.by===this.inst)q.lv=0;});},
+  drop(){const id=this.own();if(id)this.put(this.all().filter(q=>q.id!==id));this.id=null;this.ss(null);},
+  forget(){this.put([]);this.id=null;this.ss(null);}};
+addEventListener('pagehide',()=>{BK.free();if(NET.r&&NET.host)netSend({bye:1});});addEventListener('pageshow',e=>{if(e.persisted&&NET.r&&NET.host)netSend({bye:null});}); // with the host's page goes the match itself: say so at once
+function backShow(){const b=BK.best(),busy=NET.going&&!NET.on,out=$('result').classList.contains('out')&&!$('result').classList.contains('hidden'),el=$('backBar'),ob=$('outBack');
+  ob.classList.toggle('hidden',!out);if(out){const t=b?'復帰する':NET.room&&NET.room.connected()&&BK.list().length?'部屋を探しています…':'通信がつながるのを待っています…';ob.disabled=!b;if(ob.textContent!==t)ob.textContent=t;}
+  if(G.state!=='title'||LB.intro||!(b||busy)||document.querySelector('.overlay:not(#title):not(.hidden)')){if(el)el.remove();document.body.classList.remove('hasback');return;}
+  let e=el;document.body.classList.add('hasback');if(!e){e=document.createElement('button');e.id='backBar';e.type='button';e.onclick=()=>{e.blur();goBack();};document.body.appendChild(e);}
+  const h=busy?'<i></i><span><b>復帰しています…</b></span>':`<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M13 5L3 14l10 9v-6h7a5 5 0 010 10h-4v4h4a9 9 0 000-18h-7z" fill="#1b1206"/></svg><span><b>復帰する</b><small>${esc(roomTitle(b.r.nm))}・${b.r.on?'対戦中':'募集中'}</small></span>`;
+  e.classList.toggle('busy',!!busy);e.classList.toggle('sp',SPL.on&&SPL.out<2);if(e.dataset.h!==h){e.dataset.h=h;e.innerHTML=h;}}
+async function goBack(){const b=BK.best();if(!b||NET.going)return;sfx.init();sfx.P('rodset',{v:.8});NET.going=1;
+  try{if(G.state!=='title')toTitle();$('result').classList.remove('out');if(NET.mode!=='online'){const m=[...$('optMode').children].find(x=>x.dataset.v==='online');if(m)m.click();}
+    const p=joinRoom(b.r.code,b.r.nm,b.q);if(SPL.on&&SPL.close)SPL.close();backShow();await p;
+    for(let i=0;i<60&&NET.r&&!NET.on&&(NET.watch||NET.claim);i++)await wait(250);}
+  finally{NET.going=0;backShow();}}
+$('outBack').onclick=()=>goBack();
 function hostStart(){
   const me=myPeer();if(!me){setNetStatus('接続を確認中です。少し待ってからもう一度押してください');return;}
   const ms=lobbyMembers().slice(0,8),n=Math.max(G.settings.players,ms.length,2),names=shuffle(CPU_NAMES.slice()),used=new Set(ms.map(m=>m.ci));
-  const pl=ms.map(m=>{const ci=m.ci>=0?m.ci:pickCpuChar(used);used.add(ci);return{n:m.nm,p:m.peer,ci};});let k=0;while(pl.length<n){const v=slotPick(pl.length);const ci=v>=0?v:pickCpuChar(used);used.add(ci);pl.push({n:'CPU '+names[k++],c:1,ci});}
+  const pl=ms.map(m=>{const ci=m.ci>=0?m.ci:pickCpuChar(used);used.add(ci);return{n:m.nm,p:m.peer,ci};});NET.ownJ='';let k=0;while(pl.length<n){const v=slotPick(pl.length);const ci=v>=0?v:pickCpuChar(used);used.add(ci);pl.push({n:'CPU '+names[k++],c:1,ci});}
   if(G.settings.mode==='team'){const tm=fixTeams(teamsArr().slice(0,pl.length));pl.forEach((p,i)=>p.t=tm[i]);}
   const types=Object.keys(MAPS),type=G.settings.map==='random'?types[Math.floor(Math.random()*types.length)]:G.settings.map;
   const g={id:Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36),seed:(Math.random()*2**31)|0,type,pl,diff:G.settings.diff,w:wxFor(type)[Math.floor(Math.random()*wxFor(type).length)],host:me};
-  g.rm=G.settings.map==='random'?1:0;g.fi=Math.floor(Math.random()*pl.length);g.rd=1;netSend({game:g,turn:null,aim:null,fire:null,go:null});beginOnline(g);
+  g.rm=G.settings.map==='random'?1:0;g.fi=Math.floor(Math.random()*pl.length);g.rd=1;netSend({game:g,turn:null,aim:null,fire:null,go:null,own:null});beginOnline(g);
 }
 function startOnlineMatch(g){G.training=false;G.paused=false;$('pauseMenu').classList.add('hidden');$('trainPanel').classList.add('hidden');
   if(!g||!MAPS[g.type]||!Array.isArray(g.pl)||g.pl.length<2||g.pl.length>8)return;
   NET.on=true;NET.gameId=g.id;NET.job=null;NET.served=new Map();NET.fresh=0;NET.turnN=0;NET.firedN=-1;NET.pending=null;NET.lastAim='';NET.aimT=0;NET.rb=null;
   const host=str(g.host,64);
   setupMatch(num(g.seed)|0,g.type,g.pl.map(p=>({name:str(p&&p.n,12).trim()||'プレイヤー',cpu:!!(p&&p.c),ci:clamp(num(p&&p.ci,0)|0,0,CHARS.length-1),owner:p&&p.c?host:str(p&&p.p,64),tm:p&&(p.t===0||p.t===1)?p.t:undefined})),DIFFS[g.diff]?g.diff:'normal',WEATHERS[g.w]?g.w:'clear');
-  {const fi=num(g.fi,-1);G.firstIdx=Number.isInteger(fi)&&fi>=0&&fi<G.tanks.length?fi:null;}if(g.rd===1&&!NET.watch)gateOpen('net');else startIntro();
+  {const fi=num(g.fi,-1);G.firstIdx=Number.isInteger(fi)&&fi>=0&&fi<G.tanks.length?fi:null;}applyOwn(1);if(g.rd===1&&!NET.watch)gateOpen('net');else startIntro();
   const mine=G.tanks.find(t=>!t.isCPU&&t.ownerPeer===myPeer());if(!NET.host)netSend({sit:mine?null:g.id});
   if(mine)setTimeout(()=>{if(NET.on&&G.turnCount===0&&!G.intro&&!G.gate)showBanner(`あなたは ${mine.name}`,mine.color,'この色の戦車を操作します',1.6);},1700);
 }
@@ -6071,7 +6211,7 @@ function startOnlineMatch(g){G.training=false;G.paused=false;$('pauseMenu').clas
 function packTank(t){return[t.x,t.y,Math.max(0,Math.round(t.hp)),t.alive?1:0,+t.rel.toFixed(2),t.facing,t.ammo2,Math.round(t.ss),+t.boost||0,t.shield?1:0,t.dmgDealt,t.kills,t.isCPU?1:0,t.ownerPeer||'',t.reflect?1:0,t.frozen|0,t.burn|0,(t.had?1:0)|(t.rev?2:0)|(t.join?4:0),Object.entries(t.mk||{}).map(([k,v])=>k+':'+v[0]+':'+v[1]).join(','),Math.round(t.chg||0),t.gale?1:0,(t.grit?1:0)|(t.lifted?2:0)];}
 function turnBase(n,cur,w,wind){return{g:NET.gameId,n,cur,w,wind,t:G.tanks.map(packTank),d:G.deathOrder.map(t=>t.i),jl:G.joins,cr:G.crates.map(c=>[c.id,c.x,Math.round(c.y),c.type,c.falling?1:0]),cid:G.crateId,rd:G.round,fx:(G.fields||[]).map(f=>[Math.round(f.x),f.own,f.left,Math.round(f.y),f.k==='well'?'w':f.k==='fire'?'f':f.k==='rod'?'r':f.k==='portal'?'p':f.k==='mine'?'m':f.k==='icbm'?'i':'t',f.w,f.pid|0,f.side|0,f.dm|0,f.ang||0,f.hit|0]),fl:G.flood?G.flood.add:0,fw:G.floodPending?1:0,...(G.meteorWarn?{mw:{xs:G.meteorWarn.xs,tgt:G.meteorWarn.tgt,fr:G.meteorWarn.fresh?1:0,lv:G.meteorWarn.lv}}:{})};}
 function hostNextTurn(){
-  flushGimmicks();const gh=groundHash();hostSeat();
+  flushGimmicks();const gh=groundHash();hostReturns(1);hostSeat();sendOwn();
   const n=G.tanks.length,alive=G.tanks.filter(t=>t.alive);let idx=G.current;
   if(G.turnCount===0){idx=G.firstIdx!=null&&G.tanks[G.firstIdx]?G.firstIdx:Math.floor(Math.random()*n);G.firstIdx=null;if(!G.tanks[idx].alive)idx=Math.max(0,G.tanks.indexOf(alive[0]));if(G.team)G.teamLast[G.tanks[idx].team]=idx;}
   else idx=nextTurnIdx();
@@ -6096,6 +6236,7 @@ function applyTurn(s,still){cam.shot=0;
     t.rel=clamp(num(d[4],t.rel),t.ch.aMin,t.ch.aMax);t.facing=d[5]===-1?-1:1;t.ammo2=clamp(num(d[6],t.ammo2)|0,0,9);t.ss=clamp(num(d[7],t.ss),0,100);t.boost=clamp(num(d[8],0),0,1);t.shield=d[9]?1:0;
     t.sl=0;t.slk=0;t.mx=undefined;t.gale=d[20]?1:0;t.grit=num(d[21],0)&1;t.lifted=num(d[21],0)>>1&1;t.sdm=0;t.sdS=0;t.gl=0;t.roll=0;t.hug=0;t.reflect=d[14]?1:0;t.frozen=clamp(num(d[15],0)|0,0,2);t.mk={};for(const q of str(d[18]||'',200).split(',')){const[k,a,b]=q.split(':');if(MARKS[k])t.mk[k]=[clamp(a|0,1,3),clamp(b|0,1,3)];}t.chg=clamp(num(d[19],0),0,24);t.burn=clamp(num(d[16],0)|0,0,9);if(d[17]!==undefined){const v=num(d[17],0)|0;t.had=v&1;t.rev=v>>1&1;t.join=v>>2&1;}t.dmgDealt=num(d[10]);t.kills=num(d[11]);if(d[12]&&!t.isCPU){t.isCPU=true;t.name+='(CPU)';renamed=true;}t.ownerPeer=str(d[13],64);
     t.falling=false;t.vy=0;t.fallAcc=0;t.fallFrom=t.y;t.charging=false;if(!canUse(t,t.weapon))t.weapon=0;});
+  applyOwn();if(!NET.on)return; // the list of seats may be newer than this turn
   if(Array.isArray(s.d))G.deathOrder=s.d.map(i=>G.tanks[i]).filter(Boolean);
   G.crates=(Array.isArray(s.cr)?s.cr:[]).filter(Array.isArray).map(c=>({id:num(c[0])|0,x:clamp(num(c[1])|0,0,W),y:num(c[2]),type:clamp(num(c[3])|0,0,CRATE_TYPES.length-1),falling:c[4]?1:0,acc:0}));G.crateId=Math.max(G.crateId,num(s.cid)|0);
   G.projectiles=[];G.cpu=null;G.regrow=null;G.silo=null;
@@ -6227,7 +6368,7 @@ function rosterSlots(){
   if(NET.host){n=Math.max(s.players,ms.length,2);cs=slotsArr();}
   else{const hp=NET.r.peers().find(p=>p.peer===NET.hostPeer),l=hp&&hp.presence&&hp.presence.lobby;n=Math.max(clamp(num(l&&l.pl,2)|0,2,8),ms.length,2);cs=Array.isArray(l&&l.cs)?l.cs:[];}
   n=Math.min(8,n);const out=[];RS_TEAM=NET.host?(G.settings.mode==='team'?fixTeams(teamsArr().slice(0,n)):null):(()=>{const hp=NET.r.peers().find(p=>p.peer===NET.hostPeer),l=hp&&hp.presence&&hp.presence.lobby;return l&&l.md==='team'&&Array.isArray(l.tm)?fixTeams(l.tm.slice(0,n).map(v=>num(v)|0)):null;})();RS_CANT=!NET.host;
-  ms.forEach((m,i)=>out.push({i,hum:true,me:m.peer===me,who:m.nm,ci:m.ci,edit:m.peer===me,badge:m.peer===me?'YOU':'',member:true,sk:m.sk}));
+  ms.forEach((m,i)=>out.push({i,hum:true,me:m.peer===me,who:(isCut(m.peer)?'通信中 ':'')+m.nm,ci:m.ci,edit:m.peer===me,badge:m.peer===me?'YOU':'',member:true,sk:m.sk}));
   for(let i=out.length;i<n;i++){const v=num(cs[i],-1)|0;out.push({i,hum:false,me:false,who:'CPU',ci:v>=0&&v<CHARS.length?v:-1,edit:NET.host});}
   return out;
 }
@@ -6293,7 +6434,7 @@ function drawWind(){const c=wsCx,w=G.wind,a=clamp(Math.abs(w)/16,0,1),d=w>=0?1:-
 function placeWind(){const el=$('windPl'),a=$('cards').getBoundingClientRect(),l=[...$('cards').children].reduce((m,e)=>Math.max(m,e.getBoundingClientRect().right),0),r=Math.min($('topCenter').getBoundingClientRect().left,$('camBtns').getBoundingClientRect().left),w=el.offsetWidth;if(!w)return;const ok=r-l>w+24;el.style.left=(ok?(Math.abs(innerWidth/2-(l+r)/2)<(r-l-w)/2-10?innerWidth/2:(l+r)/2):innerWidth<720?Math.min(innerWidth/2,innerWidth-136-w/2):innerWidth/2)+'px';el.style.top=(ok?8:Math.max(...[...$('cards').children].map(e=>e.getBoundingClientRect().bottom),40)+10)+'px';}
 function updateHUDFrame(){const t=current();if(!t)return;$('panel').classList.toggle('off',!uiControl());const pw=t.charging?t.chargePower:0;$('gFill').style.height=pw+'%';$('gNum').textContent=Math.round(t.charging?pw:(t.lastPower??0));$('fireBtn').classList.toggle('dn',t.charging);
   drawEye(t);const gl=$('gLast');if(t.lastPower!=null){gl.style.display='block';gl.style.bottom=t.lastPower+'%';}else gl.style.display='none';$('fuelFill').style.width=t.fuel+'%';
-  const tm=$('timer'),mine=G.state==='aim'&&!t.isCPU&&isLocal(t);{const sc=G.training||G.warm?-1:Math.max(0,Math.ceil(G.timer)),phone=document.body.classList.contains('compact'),low=mine&&sc>=0&&sc<=5;tm.className=mine?low?'me warn':'me':'';document.body.classList.toggle('rest',!mine);if(low&&sc>0&&phone&&G.lastSec!==G.turnCount*100+sc){G.lastSec=G.turnCount*100+sc;const e=$('lastSec');e.textContent=sc;e.className='';void e.offsetWidth;e.className='t';}}tm.textContent=mine?(document.body.classList.contains('compact')&&!G.training&&!G.warm?'残り'+Math.max(0,Math.ceil(G.timer)):''):G.state==='aim'?(t.isCPU?'思考中…':'相手の番'):G.state==='flying'?'発射！':G.state==='waiting'?'同期中…':'';drawDial(t);drawWindGauge();updateWeapons();}
+  const tm=$('timer'),mine=G.state==='aim'&&!t.isCPU&&isLocal(t);{const sc=G.training||G.warm?-1:Math.max(0,Math.ceil(G.timer)),phone=document.body.classList.contains('compact'),low=mine&&sc>=0&&sc<=5;tm.className=mine?low?'me warn':'me':'';document.body.classList.toggle('rest',!mine);if(low&&sc>0&&phone&&G.lastSec!==G.turnCount*100+sc){G.lastSec=G.turnCount*100+sc;const e=$('lastSec');e.textContent=sc;e.className='';void e.offsetWidth;e.className='t';}}tm.textContent=mine?(document.body.classList.contains('compact')&&!G.training&&!G.warm?'残り'+Math.max(0,Math.ceil(G.timer)):''):G.state==='aim'?(t.isCPU?'思考中…':NET.on&&isCut(t.ownerPeer)?'通信中…':'相手の番'):G.state==='flying'?'発射！':G.state==='waiting'?'同期中…':'';drawDial(t);drawWindGauge();updateWeapons();}
 // little portraits on the plates at the top
 function platePortrait(cv,ci,col){const c=cv.getContext('2d'),w=cv.width,h=cv.height;c.setTransform(1,0,0,1,0,0);c.fillStyle='#22302b';c.fillRect(0,0,w,h);c.globalAlpha=.42;c.fillStyle=col;c.fillRect(0,0,w,h);c.globalAlpha=1;c.save();c.translate(w*.46,h*.9);c.scale(h/54,h/54);drawTankShape(c,ci,col,1,0,34,{blinkPh:0});c.restore();}
 function sunburst(c,w,h,bg,ray){c.fillStyle=bg;c.fillRect(0,0,w,h);c.fillStyle=ray;const cx=w/2,cy=h*.58,R=w+h;for(let i=0;i<14;i++){const a=i/14*6.283,b=a+.224;c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+Math.cos(a)*R,cy+Math.sin(a)*R);c.lineTo(cx+Math.cos(b)*R,cy+Math.sin(b)*R);c.fill();}}
@@ -6442,7 +6583,7 @@ function lobbyIntroOver(c,w,h,T,t,I){const bar=h*.085*easeO(t/.35);c.fillStyle='
 function launchLocal(){const s=G.settings,sl=lobbySlots(),orig=slotsArr().slice(0,s.players),used=new Set(orig.filter(v=>v>=0)),picks=orig.map(v=>{if(v>=0)return v;const q=pickCpuChar(used);used.add(q);return q;}),ks=Object.keys(MAPS),rm=s.map==='random',map=rm?ks[Math.floor(Math.random()*ks.length)]:s.map;
   playIntro(sl.map(o=>({...o,rnd:o.ci<0,ci:picks[o.i]})),map,rm,()=>{G.forceType=map;startMatch(picks);G.lastPicks=orig;},true);}
 // online: everyone watches the same take-off, then the match begins
-function beginOnline(g){if(NET.introId===g.id)return;if(G.state!=='title'||document.hidden||!Array.isArray(g.pl)||!MAPS[g.type]){startOnlineMatch(g);return;}NET.introId=g.id;const cur=lobbySlots(),me=myPeer(),tms=g.pl.every(p=>p&&(p.t===0||p.t===1))?teamColors(g.pl.map(p=>p.t)):null;
+function beginOnline(g){if(NET.introId===g.id)return;if(G.state!=='title'||document.hidden||NET.claim||!Array.isArray(g.pl)||!MAPS[g.type]){startOnlineMatch(g);return;}NET.introId=g.id;const cur=lobbySlots(),me=myPeer(),tms=g.pl.every(p=>p&&(p.t===0||p.t===1))?teamColors(g.pl.map(p=>p.t)):null;
   playIntro(g.pl.slice(0,8).map((p,i)=>{const o=cur.find(q=>q.i===i),ci=clamp(num(p&&p.ci)|0,0,CHARS.length-1);return{i,hum:!(p&&p.c),me:!(p&&p.c)&&p.p===me,who:str(p&&p.n,12)||'プレイヤー',col:tms?tms[i]:ownColors(g.pl.slice(0,8).map(p=>clamp(num(p&&p.ci)|0,0,CHARS.length-1)))[i],tm:tms?p.t:null,rnd:!o||o.ci<0,ci};}),g.type,!!g.rm,()=>{NET.introId=null;if(!NET.r||G.state!=='title'){return;}startOnlineMatch(g);if(!NET.host){NET.lastHostPr=null;const hp=NET.r.peers().find(p=>p.peer===NET.hostPeer);if(hp&&hp.presence)fromHost(hp.presence);}},false);}
 // stage plates, cut from the stage's own scenery
 function stageThumb(cv,k){const c=cv.getContext('2d'),w=cv.width,h=cv.height;c.setTransform(1,0,0,1,0,0);if(k==='random'){sunburst(c,w,h,...CARDBG.slate);c.fillStyle='#ffd257';c.strokeStyle='#14110c';c.lineWidth=9;c.lineJoin='round';c.font=`400 ${h*.62}px "Dela Gothic One",sans-serif`;c.textAlign='center';c.strokeText('?',w/2,h*.73);c.fillText('?',w/2,h*.73);return 1;}
@@ -6599,7 +6740,7 @@ $('pmChar').onclick=()=>{closeMenu();if(G.training)trPick();else toTitle();};
 $('pmMain').onclick=()=>{closeMenu();if(NET.on&&NET.r){if(NET.host){netSend({abort:NET.gameId});toTitle();}else{leaveRoom();toTitle();}}else toTitle();};
 function toTitle(){G.trNext=null;endIntro();if($('trPick'))$('trPick').click();
   G.paused=false;G.training=false;$('trainPanel').classList.add('hidden');$('pauseMenu').classList.add('hidden');$('charSel').classList.add('hidden');
-  $('result').classList.add('hidden');$('hud').classList.add('hidden');$('title').classList.remove('hidden');$('againBtn').classList.remove('hidden');
+  $('result').classList.add('hidden');$('result').classList.remove('out');$('hud').classList.add('hidden');$('title').classList.remove('hidden');$('againBtn').classList.remove('hidden');
   G.state='title';G.tanks=[];G.projectiles=[];G.particles=[];G.cpu=null;NET.on=false;NET.gameId=null;
   if(NET.r&&NET.host){netSend({game:null,turn:null,aim:null,fire:null});hostLobbyPresence();}
   renderLobby();resize();
@@ -6681,8 +6822,8 @@ function howOpen(o){if($('howto')||$('resetDlg'))return;const live=o.live,z=docu
 const GATE={host:15000,all:30000}; // after this long the host (or, if it is the host who is missing, anybody READY) may start without the rest
 function gatePlayers(K){return K.who.map(i=>G.tanks[i]).filter(Boolean);}
 function gatePeer(peer){return NET.r?NET.r.peers().find(p=>p.peer===peer):null;}
-// ok = READY, wait = still here but not READY, gone = no connection (a CPU takes over at the start), old = a page from before READY existed
-function gateState(K,t){if(K.kind!=='net')return K.ok.has(t.i)?'ok':'wait';const me=t.ownerPeer===myPeer();if(me)return K.mine?'ok':'wait';const p=gatePeer(t.ownerPeer),q=p&&p.presence;if(!q||typeof q.nm!=='string')return'gone';return q.rdy===NET.gameId?'ok':q.rv===1?'wait':'old';}
+// ok = READY, wait = still here but not READY, lost = silent for the moment (waited for until the host gives the seat to a CPU), gone = a CPU plays, old = a page from before READY existed
+function gateState(K,t){if(K.kind!=='net')return K.ok.has(t.i)?'ok':'wait';const me=t.ownerPeer===myPeer();if(t.isCPU)return'gone';if(me)return K.mine?'ok':'wait';const p=gatePeer(t.ownerPeer),q=p&&p.presence,o=LK.seen.get(t.ownerPeer);if(o&&!o.bye&&(o.cut||!o.here))return o.rdy===NET.gameId?'ok':'lost';if(!q||typeof q.nm!=='string')return'gone';return q.rdy===NET.gameId?'ok':q.rv===1?'wait':'old';}
 function gateOpen(kind){gateClose();if($('howto'))$('howto').remove();
   const K=G.gate={kind,who:kind==='train'?[]:G.tanks.filter(t=>!t.isCPU).map(t=>t.i),ok:new Set(),mine:0,st:{},t0:performance.now(),at:0,okAt:0,sig:'',snd:null,z:null},live=()=>G.gate===K&&G.state!=='title'&&G.state!=='over',see=SV.get('fb_howto')!=='1';
   if(kind==='train'){document.body.classList.add('bintro');howOpen({tr:1,live,end:()=>gateGo()});return;}
@@ -6701,14 +6842,14 @@ function gatePress(){const K=G.gate;if(!K||!K.z||!K.seat||$('howto'))return;sfx.
   if(K.kind==='net'){if(K.force){sfx.P('clunk',{v:.8});if(NET.host)gateSignal();else{K.asked=1;netSend({rgo:NET.gameId});gateStep(1);}return;}if(K.mine)return;K.mine=1;netSend({rdy:NET.gameId});}
   else K.who.forEach(i=>K.ok.add(i));
   sfx.P('rodset',{v:.8});if(K.solo)gateGo();else gateStep(1);}
-function gateFill(){const K=G.gate,z=K.z,L=gatePlayers(K),S=L.map(t=>K.st[t.i]=gateState(K,t)),wait=S.filter(v=>v==='wait').length,ok=S.filter(v=>v==='ok').length,all=!wait,age=performance.now()-K.t0;
+function gateFill(){const K=G.gate,z=K.z,L=gatePlayers(K),S=L.map(t=>K.st[t.i]=gateState(K,t)),wait=S.filter(v=>v==='wait'||v==='lost').length,ok=S.filter(v=>v==='ok').length,all=!wait,age=performance.now()-K.t0;
   // who may stop waiting: the host once READY; if the host is the one who is missing, everybody who is READY
   const hostWaits=K.kind==='net'&&!NET.host&&L.some((t,k)=>t.ownerPeer===NET.hostPeer&&S[k]==='wait'),force=K.force=!!(K.kind==='net'&&K.mine&&wait>0&&!K.asked&&(NET.host?age>GATE.host:hostWaits&&age>GATE.all));if(!hostWaits)K.asked=0;
   const obs=K.kind==='net'&&NET.r?Math.max(0,lobbyMembers().filter(m=>!L.some(t=>t.ownerPeer===m.peer)).length):0,sig=[S,force,obs,K.mine,K.asked,L[0]&&!!L[0].card&&L[0].card.classList.contains(S[0]==='ok'?'rdy':'nrd')].join();if(sig===K.sig)return;
   if(K.snd!=null&&ok>K.snd)sfx.P('clunk',{v:.7,rate:1.25});K.snd=ok;K.sig=sig;
-  const TX={ok:'READY',wait:'まだREADYしていない',gone:'切断中',old:'古い画面のため自動'};z.querySelectorAll('.gtL li').forEach((li,k)=>{const me=K.kind==='net'&&L[k].ownerPeer===myPeer();li.className=S[k]+(me?' me':'');li.setAttribute('aria-label',`${L[k].name}${me?'（あなた）':''}：${TX[S[k]]}`);});
+  const TX={ok:'READY',wait:'まだREADYしていない',lost:'通信中',gone:'CPUが操作',old:'古い画面のため自動'};z.querySelectorAll('.gtL li').forEach((li,k)=>{const me=K.kind==='net'&&L[k].ownerPeer===myPeer();li.className=S[k]+(me?' me':'');li.setAttribute('aria-label',`${L[k].name}${me?'（あなた）':''}：${TX[S[k]]}`);});
   if(!K.solo)L.forEach((t,k)=>{if(t.card){t.card.classList.toggle('rdy',S[k]==='ok');t.card.classList.toggle('nrd',S[k]==='wait');}});
-  z.querySelector('.gtN').textContent=[S.includes('gone')?'×は切断中。戻らなければCPUが操作':'',S.includes('old')?'―は古い画面の人。待たずに始まる':'',obs?`観戦 ${obs}人`:''].filter(Boolean).join('　');
+  z.querySelector('.gtN').textContent=[S.includes('lost')?'「通信中」の人は、戻らなければCPUに交代':'',S.includes('gone')?'×の人は抜けたので、CPUが操作':'',S.includes('old')?'―は古い画面の人。待たずに始まる':'',obs?`観戦 ${obs}人`:''].filter(Boolean).join('　');
   const R=z.querySelector('.gtR'),n=`<small>${ok} / ${ok+wait} 人がREADY</small>`,wt=!K.seat||K.kind==='net'&&K.mine&&!force,pc=document.body.classList.contains('pc')?'（Rキー）':'';R.disabled=wt;R.classList.toggle('force',force);
   R.innerHTML=wt?(all?'まもなく開始！':K.seat?'ほかの人を待っています':'READYを待っています')+n:force?'待たずに始める'+n:K.kind==='local'&&!K.solo?'全員READY！'+n:'READY！'+(K.solo?`<small>押すとバトル開始${pc}</small>`:n);}
 // beside the dud card, in the room that the other two shells and their description leave free
@@ -6720,9 +6861,9 @@ function gateStep(now){const K=G.gate;if(!K)return;const t=performance.now();if(
   if(K.kind==='net'&&!NET.host){const h=gatePeer(NET.hostPeer);if(NET.pending||h&&h.presence&&h.presence.go===NET.gameId)gateGo();return;}
   const L=gatePlayers(K),S=L.map(o=>K.st[o.i]);
   if(K.kind==='net'&&!K.mine&&L.some((o,k)=>S[k]==='ok'&&(q=>q&&q.presence&&q.presence.rgo===NET.gameId)(gatePeer(o.ownerPeer)))){gateSignal();return;}
-  if(S.includes('wait')){K.okAt=0;return;}if(!K.okAt)K.okAt=t;else if(t-K.okAt>650){if(K.kind==='net')gateSignal();else gateGo();}} // a moment to see that everybody is there
+  if(S.includes('wait')||S.includes('lost')){K.okAt=0;return;}if(!K.okAt)K.okAt=t;else if(t-K.okAt>650){if(K.kind==='net')gateSignal();else gateGo();}} // a moment to see that everybody is there
 // host: whoever lost the connection is played by a CPU from here on, then everybody goes
-function gateSignal(){const K=G.gate;if(!K||!NET.host)return;const gone=gatePlayers(K).filter(t=>gateState(K,t)==='gone').map(t=>t.ownerPeer);gateClose();gone.forEach(p=>playerLeft(p,1));netSend({go:NET.gameId});gateGo();}
+function gateSignal(){const K=G.gate;if(!K||!NET.host)return;const gone=gatePlayers(K).filter(t=>!t.isCPU&&gateState(K,t)==='gone').map(t=>t.ownerPeer);gateClose();gone.forEach(p=>playerLeft(p,1));netSend({go:NET.gameId});gateGo();}
 function gateGo(){gateClose();if(G.training){sfx.P('clunk',{v:.8});showBanner('トレーニング','#ffcc33','弾・SS撃ち放題／時間無制限',1.6);return;}
   for(const t of G.tanks){t.warpT=G.time;sparkle(t.x,t.y-10,'#bfe8ff',18);}G.flash=Math.max(G.flash,.7);sfx.P('warp',{v:.8});startIntro();}
 // ---- free play: everyone drives at once, each screen its own tank; the shell is a dud that touches nothing
@@ -6779,14 +6920,14 @@ function welEnter(){setTimeout(()=>{if(WEL.seen||SV.get('fb_welcome')==='1'||SPL
 if(SV.get('fb_welcome')!=='1')['local','online','training','tank','stage','go'].forEach(n=>{new Image().src=`img/wel_${n}.webp`;});
 $('welBtn').onclick=()=>{sfx.init();sfx.tick();welOpen();};
 // ===================== everything back to how it was on the first launch =====================
-function resetAll(){clearTimeout(zSaveT);SV.boot=true;SV.wiped=true;SV.late=false;try{for(const k of Object.keys(localStorage))if(/^fb_/.test(k))localStorage.removeItem(k);}catch(e){}
+function resetAll(){clearTimeout(zSaveT);SV.boot=true;SV.wiped=true;SV.late=false;try{for(const k of Object.keys(localStorage))if(/^fb_/.test(k))localStorage.removeItem(k);}catch(e){}BK.forget();
   for(const k in G.settings)delete G.settings[k];Object.assign(G.settings,JSON.parse(SET0));G.lastPicks=[];NET.mode='local';NET.myChar=0;zBase=null;setRes('auto');SV.m={};
   applySaved();applyQuiet();HR.pos=HR.to=Math.max(0,heroList().indexOf(heroIdx()));HR.v=0;HR.sig='';piSig=null;hdSig=null;setNetStatus('');refreshOnline();drawHero();
   SV.boot=false;saveRules();SV.touch();WEL.seen=0;}
 function lobMsg(t){const o=$('lobMsg');if(o)o.remove();const e=document.createElement('div');e.id='lobMsg';e.setAttribute('role','status');e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2400);}
 function resetAsk(){if($('resetDlg')||$('howto')||LB.intro)return;const room=!!NET.r,z=document.createElement('div');z.id='resetDlg';z.setAttribute('role','alertdialog');z.setAttribute('aria-modal','true');z.setAttribute('aria-label','設定の初期化');
   z.innerHTML=room?`<div class="rsD"><h2>いまは初期化できません</h2><div><p>部屋に入っている間は、設定を初期化できません。「退出」で部屋を出てから、もう一度押してください。</p></div><footer><button type="button" class="no">閉じる</button></footer></div>`
-    :`<div class="rsD"><h2>設定を初期化する？</h2><div><p>名前、キャラ、スキン、ステージ、ルール、音、画面、操作ボタンの向き、「遊び方」と「ようこそ」の非表示を、はじめて起動したときの状態に戻します。</p><p>元には戻せません。</p></div><footer><button type="button" class="no">やめる</button><button type="button" class="go">初期化する</button></footer></div>`;
+    :`<div class="rsD"><h2>設定を初期化する？</h2><div><p>名前、キャラ、スキン、ステージ、ルール、音、画面、操作ボタンの向き、「遊び方」と「ようこそ」の非表示、抜けた部屋への「復帰する」を、はじめて起動したときの状態に戻します。</p><p>元には戻せません。</p></div><footer><button type="button" class="no">やめる</button><button type="button" class="go">初期化する</button></footer></div>`;
   document.body.appendChild(z);const no=z.querySelector('.no'),go=z.querySelector('.go');let out=0;const tm=setInterval(()=>{if(G.state!=='title'||LB.intro||!!NET.r!==room)shut();},200);
   const shut=()=>{if(out)return;out=1;clearInterval(tm);removeEventListener('keydown',key,true);z.remove();},key=e=>{e.stopPropagation();if(e.key==='Tab'){e.preventDefault();(document.activeElement===no&&go||no).focus();}else if(e.key==='Escape'){e.preventDefault();shut();}};
   no.onclick=()=>{sfx.tick();shut();};if(go)go.onclick=()=>{if(out||NET.r)return;shut();resetAll();sfx.P('clunk',{v:1,rate:.8});lobMsg('設定を初期化しました');};z.addEventListener('click',e=>{if(e.target===z)shut();});addEventListener('keydown',key,true);no.focus({preventScroll:true});}
@@ -6834,7 +6975,7 @@ const SPL={on:true,t0:0,out:0};
   if(T-odd>.03){odd=T;oxD=ox;c.setTransform(D,0,0,D,0,0);c.clearRect(0,0,w,up+dn);c.translate(0,up);const gap=78*s,n=CHARS.length,L=Math.max(n*gap,iw+gap*2),st=L/n,G0=G.time;
    G.time=T;try{for(let k=0;k<n;k++){const x=((k*st+t*34*s*.6)%L+L)%L-gap+ox;if(x>w+gap*.6||x<-gap*.6)continue;const ci=ids[k],ch=CHARS[ci],a=lerp(ch.mLo,ch.mHi,.45+.2*Math.sin(T*.8+k));c.fillStyle='rgba(0,0,0,.38)';c.beginPath();c.ellipse(x,1,33*s,4.2*s,0,0,7);c.fill();c.save();c.translate(x,1);c.scale(s,s);drawTankShape(c,ci,ownCol(ci),1,0,a,{blinkPh:k*.7,mvA:.8,moving:1,tread:t*34*.6*1.5,hp:ch.id==='bouncer'?T*1.7%1:undefined,real:1});c.restore();}}finally{G.time=G0;}}
   cv.style.transform=`translate3d(${ox-oxD}px,0,0)`;requestAnimationFrame(frame);}
- const close=()=>{SPL.on=false;document.body.classList.remove('spon');el.remove();welEnter();},start=()=>{if(!img.src)img.src='img/title_factory.webp';SPL.on=true;SPL.t0=0;SPL.out=0;S=null;document.body.classList.add('spon');signs();[250,900,2200].forEach(m=>setTimeout(()=>SPL.on&&!SPL.out&&signs(),m));requestAnimationFrame(frame);el.focus({preventScroll:true});};
+ const close=()=>{SPL.on=false;document.body.classList.remove('spon');el.remove();welEnter();},start=()=>{SPL.close=close;if(!img.src)img.src='img/title_factory.webp';SPL.on=true;SPL.t0=0;SPL.out=0;S=null;document.body.classList.add('spon');signs();[250,900,2200].forEach(m=>setTimeout(()=>SPL.on&&!SPL.out&&signs(),m));requestAnimationFrame(frame);el.focus({preventScroll:true});};
  if(document.fonts&&document.fonts.load)Promise.all(['400 25px "Dela Gothic One"','900 11px "Zen Kaku Gothic New"'].map(f=>document.fonts.load(f,'ローカルオンライン対戦トレーニング'))).then(()=>SPL.on&&!SPL.out&&signs(),()=>{});
  // a shell from the parade knocks the chosen sign, and the lobby opens in that mode
  const pick=b=>{if(!SPL.on||SPL.out)return;SPL.out=1;sfx.init();const r=b.getBoundingClientRect(),W0=el.clientWidth,H0=el.clientHeight,D=Math.min(1.5,resD()),q=fx.getContext('2d'),x1=r.left+r.width*.5,y1=r.top+r.height*.55,x0=x1<W0/2?W0*.92:W0*.08,y0=S.gy-30*S.s,t0=performance.now(),st=clamp(r.width/300,.8,1.6);fx.width=W0*D;fx.height=H0*D;b.classList.add('pick');el.classList.add('hit');sfx.P('clunk',{v:.8,rate:1.2,gap:0});let hit=0;
