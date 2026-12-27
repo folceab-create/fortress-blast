@@ -1698,8 +1698,8 @@ class Terrain{
     this.ctx=this.canvas.getContext('2d');
     const rng=mulberry32(seed);
     ({cove:this.genCove,peak:this.genPeak,moon:this.genMoon,forest:this.genForest,canyon:this.genCanyon,islands:this.genIslands,volcano:this.genVolcano,fortress:this.genFortress,factory:this.genFactory,downtown:this.genDowntown,candy:this.genCandy,training:this.genTraining}[type]||this.genFortress).call(this,rng);
-    if(['canyon','volcano','fortress','downtown','candy','cove','peak'].includes(type))this.link({canyon:{fill:60},volcano:{s:.7,fill:280},candy:{s:.7,fill:110},peak:{s:.7,fill:170},cove:{s:.7,fill:130,span:300},downtown:{fill:26,th:11},fortress:{fill:26,th:13},factory:{fill:20,th:11}}[type]);
-    this.liquidY0=this.liquidY;this.cloud=new Uint8Array(W*H);for(let i=0;i<W*H;i++)if(this.mat[i]===9)this.cloud[i]=1;this.paint();this.mat=null;if(this.decor)this.drawDecor();if(this.trees)for(const q of this.trees)paintTree(this.ctx,q);if(this.strips&&skyOk())skyClouds(this);if(this.tuns)this.drawTunnels();if(this.ramps)this.drawRamps();this.drawSpans();
+    if(['canyon','volcano','fortress','downtown','candy','cove'].includes(type))this.link({canyon:{fill:60},volcano:{s:.7,fill:280},candy:{s:.7,fill:110},peak:{s:.7,fill:170},cove:{s:.7,fill:130,span:300},downtown:{fill:26,th:11},fortress:{fill:26,th:13},factory:{fill:20,th:11}}[type]);
+    this.liquidY0=this.liquidY;this.cloud=new Uint8Array(W*H);for(let i=0;i<W*H;i++)if(this.mat[i]===9)this.cloud[i]=1;this.paint();this.mat=null;if(this.decor)this.drawDecor();if(this.trees)for(const q of this.trees)paintTree(this.ctx,q);if(this.strips&&skyOk())skyClouds(this);if(this.tuns)this.drawTunnels();if(this.ramps)this.drawRamps();this.drawSpans();if(this.caves)this.drawCaves();
   }
   fillColumn(x,y0,y1,m){x=Math.round(x);if(x<0||x>=W)return;y0=Math.max(0,Math.round(y0));y1=Math.min(H-1,Math.round(y1));for(let y=y0;y<=y1;y++){const i=y*W+x;this.solid[i]=1;this.mat[i]=m;}}
   fillRect(x0,y0,x1,y1,m){for(let x=Math.max(0,Math.round(x0));x<Math.min(W,Math.round(x1));x++)this.fillColumn(x,y0,y1,m);}
@@ -1808,7 +1808,7 @@ class Terrain{
   }
   // rails along the bridges, slid in behind everything
   drawRamps(){const c=this.ctx;c.save();c.globalCompositeOperation='destination-over';c.lineCap='round';for(const e of this.ramps){const n=Math.round((e.b-e.a)/44),X=k=>e.a+3+(e.b-e.a-6)*k/n,Yy=x=>{const u=(x-e.a)/(e.b-e.a);return e.d>0?lerp(e.y1,e.y0,u):lerp(e.y0,e.y1,u);};
-      c.strokeStyle='#e0b03a';c.lineWidth=2.8;c.beginPath();c.moveTo(X(0),Yy(X(0))-16);c.lineTo(X(n),Yy(X(n))-16);c.stroke();c.strokeStyle='#4a535f';c.lineWidth=3.4;for(let k=0;k<=n;k++){const x=X(k);c.beginPath();c.moveTo(x,Yy(x)+3);c.lineTo(x,Yy(x)-17);c.stroke();}
+      const pk=this.type==='peak';c.strokeStyle=pk?'#e4f4ff':'#e0b03a';c.lineWidth=2.8;c.beginPath();c.moveTo(X(0),Yy(X(0))-16);c.lineTo(X(n),Yy(X(n))-16);c.stroke();c.strokeStyle=pk?'#8fb6d0':'#4a535f';c.lineWidth=3.4;for(let k=0;k<=n;k++){const x=X(k);c.beginPath();c.moveTo(x,Yy(x)+3);c.lineTo(x,Yy(x)-17);c.stroke();}
       c.lineWidth=2.6;c.beginPath();for(let k=0;k<n;k++){const x=X(k),x1=X(k+1),b=q=>Math.min(e.y1,Yy(q)+24);c[k?'lineTo':'moveTo'](x,k%2?b(x):Yy(x)+8);if(k===n-1)c.lineTo(x1,(k+1)%2?b(x1):Yy(x1)+8);}c.stroke();}
     c.restore();}
   decoLattice(x0,y0,x1,y1){for(let x=Math.max(0,x0|0);x<Math.min(W,x1);x++)for(let y=Math.max(0,y0|0);y<Math.min(H,y1);y++){const a=(x-x0+y)%46,b=(x-x0-y+4600)%46,i=y*W+x;
@@ -1869,18 +1869,45 @@ class Terrain{
       this.decoRect(cx+r*.55-5,deck-150,cx+r*.55+5,deck+20,10);}
     for(const b of bays.slice(1)){const y=this.liquidY-28,x0=b.c-b.w*.75,x1=b.c+b.w*.2;this.fillRect(x0,y,x1,y+8,10);for(let x=x0+10;x<x1;x+=56)this.fillRect(x-4,y,x+4,H-1,10);}
   }
-  genPeak(rng){ // broad snow mountains: wide summits, walkable slopes, open caves, one long ice bridge; no perches too small to move on
-    const n=makeNoise(rng),n2=makeNoise(rng),h=new Float32Array(W),base=H-200;this.liquid='water';this.liquidY=H-110;
-    for(let x=0;x<W;x++)h[x]=base-62+(fbm(n,x/420,2)-.5)*40;
-    const pk=3,peaks=[];for(let i=0;i<pk;i++){const c=(i+.5+(rng()-.5)*.16)*W/pk,top=65+rng()*30,w=top+440+rng()*30,ht=320+rng()*60;peaks.push({c,w,ht,top});
-      for(let x=Math.max(0,(c-w)|0);x<Math.min(W,c+w);x++){const t=clamp((Math.abs(x-c)-top)/(w-top),0,1);let v=ht*(1-t);const q=v/80,fr=q-Math.floor(q);v=lerp(v,(Math.floor(q)+fr*fr*(3-2*fr))*80,.3);h[x]=Math.min(h[x],base-v);}}
-    const lake=(peaks[0].c+peaks[1].c)/2,lw=130+rng()*40;for(let x=Math.max(0,(lake-lw)|0);x<Math.min(W,lake+lw);x++){const t=Math.abs(x-lake)/lw;h[x]=Math.max(h[x],lerp(H-40,h[x],t*t*t*t));}
-    for(let x=0;x<W;x++){h[x]+=(fbm(n2,x/60,2)-.5)*12;this.fillColumn(x,h[x],H-1,1);}
-    this.fillRect(lake-lw*.85,this.liquidY-14,lake+lw*.85,this.liquidY-2,12);
-    peaks.forEach((p,k)=>{const d=k===0?-1:k===2?1:rng()<.5?-1:1,fy=Math.round(base-p.ht*.3),sx=p.top+(p.w-p.top)*.7,a=p.c+d*(sx-185),b=p.c+d*(sx+30); // a cave you can drive into from the slope
-      this.clearRect(Math.min(a,b),fy-88,Math.max(a,b),fy);this.clearEllipse(a,fy-44,46,44);});
-    {const m=(peaks[1].c+peaks[2].c)/2,y=base-150-rng()*30,hw=185;this.fillEllipse(m,y-10,hw,26,12);this.clearRect(m-hw,y-40,m+hw,y-15);this.fillRect(m-hw,y-14,m+hw,y-6,12);for(let x=Math.floor(m-hw);x<=m+hw;x++)if(h[x]<y-14)this.fillColumn(x,h[x],y,1);} // ice bridge between the 2nd and 3rd mountain
+  genPeak(rng){ // three snow mountains: a cave runs through all of them down below, long gentle bridges join their shoulders up above
+    const n=makeNoise(rng),n2=makeNoise(rng),n3=makeNoise(rng),h=new Float32Array(W).fill(H),F=new Float32Array(W),HR=94,RF=24,S=.62;this.liquid='water';this.liquidY=H-110;
+    const lk=rng()<.5?0:1,top=[0,1,2].map(()=>50+rng()*14),y0=[0,1,2].map(()=>650+rng()*36),hw=(i,y)=>top[i]+35+(y-y0[i])/S,c=[264+hw(0,814),0,W-264-hw(2,814)];c[1]=lk?c[2]-hw(2,886)-180-hw(1,886):c[0]+hw(0,886)+180+hw(1,886);for(const i of[0,1,2])c[i]=Math.round(c[i]);const vx=lk?c[2]-hw(2,886)-90:c[0]+hw(0,886)+90;
+    // the lower way: a floor that sinks gently towards the frozen lake
+    for(let x=0;x<W;x++){const t=clamp((Math.abs(x-vx)-120)/620,0,1),q=t*t*(3-2*t);F[x]=lerp(1006,932,q)+(fbm(n,x/260,2)-.5)*22*Math.min(1,Math.abs(x-vx)/260);}
+    // the mountains, rounded on top
+    for(let i=0;i<3;i++)for(let x=0;x<W;x++){const d=Math.abs(x-c[i]),e=Math.max(0,d-top[i]),y=y0[i]+(e<70?S*e*e/140:S*(e-35));h[x]=Math.min(h[x],y+(fbm(n2,x/90+i*40,2)-.5)*8);}
+    for(const m of c){for(let x=m+1;x<W&&x<m+640;x++)h[x]=Math.min(h[x],h[x-1]+.69);for(let x=m-1;x>=0&&x>m-640;x--)h[x]=Math.min(h[x],h[x+1]+.69);} // nowhere too steep for the weakest climber
+    const M=[0,1,2].map(i=>{const m=[0,0];for(const s of[0,1]){let x=c[i],d=s?1:-1;while(x>0&&x<W-1&&h[x]<F[x]-HR-RF&&Math.abs(x-c[i])<640)x+=d;m[s]=x;}return m;}); // the mouths
+    const roof=(x,m)=>{const e=Math.min(x-m[0],m[1]-x),k=clamp(e/46,0,1);return F[x]-HR-10*k-(fbm(n3,x/70,2)-.5)*22*k;};
+    this.caves=[];for(let x=0;x<W;x++)this.fillColumn(x,F[x],H-1,1);
+    for(const m of M){const P=[];for(let x=m[0];x<=m[1];x++){const r=Math.round(roof(x,m));this.fillColumn(x,h[x],r,1);P.push([x,r,Math.round(F[x])]);}P.F=F;this.caves.push(P);}
+    // the lake: a hole in the floor under a lid of ice
+    {const w=84+rng()*16;for(let x=Math.floor(vx-w-30);x<=vx+w+30;x++){const t=clamp((Math.abs(x-vx)-w)/30,0,1);if(t<1){const y=Math.round(F[x]),b=lerp(H-34,F[x]+13,t*t);for(let q=y;q<b;q++)this.solid[q*W+x]=0;this.fillColumn(x,y,y+12,12);}}}
+    // bridges from shoulder to shoulder, hanging a little
+    this.ramp=new Uint8Array(W*H);this.spans=[];this.brg=new Uint8Array(W);const P=this.road=new Float32Array(W);for(let x=0;x<W;x++)P[x]=this.surfaceY(x);
+    for(let i=0;i<2;i++){const lv=Math.max(y0[i],y0[i+1])+44+rng()*22,at=(k,d)=>{let x=c[k];while(P[x]<lv&&Math.abs(x-c[k])<400)x+=d;return x;},a=at(i,1),b=at(i+1,-1),L=b-a,sag=Math.min(34,L*.05);
+      for(let x=a;x<=b;x++){const u=(x-a)/L,y=Math.round(lerp(P[a],P[b],u)+sag*4*u*(1-u));P[x]=y;this.brg[x]=1;for(let q=y;q<y+13;q++)if(!this.solid[q*W+x]){this.solid[q*W+x]=1;this.mat[q*W+x]=20;this.ramp[q*W+x]=1;}}this.spans.push([a,b]);}
+    // at one end of the stage a sloping bridge leads from the floor up to the ledge over the cave; at the other the ledge runs on to the rim, and the slope there leads down into the cave
+    this.ramps=[];const plank=(x,y,m)=>{for(let q=y;q<y+12;q++){const i=q*W+x;if(q<F[x]&&!this.solid[i]){this.solid[i]=1;this.mat[i]=20;if(m)this.ramp[i]=1;}}},slope=(a,b,d,y1,yf)=>{this.ramps.push({a,b,d,y0:y1,y1:yf});for(let x=a;x<=b;x++){const u=(x-a)/(b-a);this.brg[x]=1;plank(x,Math.round(d>0?lerp(yf,y1,u):lerp(y1,yf,u)),1);}};
+    const down=rng()<.5?0:1;for(const e of[0,1]){const m=e?M[2][1]:M[0][0],s=e?-1:1,y1=Math.round(h[m]);
+      if(e!==down){const L=clamp(Math.abs(m-(e?W-34:34)),120,(F[m]-y1)/.5),f=Math.round(m-s*L);slope(Math.min(f,m),Math.max(f,m),s,y1,Math.round(F[f]));}
+      else{const x0=e?W-1:0,t=x0+s*46,L=(F[t]-y1)/.54,f=Math.round(t+s*L),a=Math.min(t,f),b=Math.max(t,f),g=[t,t+s*84].sort((p,q)=>p-q);for(let x=Math.min(x0,m);x<=Math.max(x0,m);x++)if(x<g[0]||x>g[1]){plank(x,y1,0);P[x]=Math.min(P[x],y1);this.brg[x]=1;}
+        this.spans.push([Math.min(t+s*84,m),Math.max(t+s*84,m)]);slope(a,b,-s,y1,Math.round(F[f]));}}
   }
+  // the inside of the caves, seen behind whoever drives through
+  drawCaves(){const c=this.ctx;c.save();c.globalCompositeOperation='destination-over';for(const P of this.caves){const a=P[0],b=P[P.length-1],w=b[0]-a[0];c.beginPath();c.moveTo(a[0],a[2]+2);for(const p of P)c.lineTo(p[0],p[2]+2);for(let i=P.length-1;i>=0;i--)c.lineTo(P[i][0],P[i][1]-2);c.closePath();c.save();c.clip();
+      const g=c.createLinearGradient(a[0],0,b[0],0);for(const[t,k]of[[0,'rgba(45,68,92,0)'],[.1,'#35506b'],[.3,'#1f3044'],[.7,'#1f3044'],[.9,'#35506b'],[1,'rgba(45,68,92,0)']])g.addColorStop(t,k);
+      // painted from front to back, because everything goes in behind
+      for(let i=0;i<w/54;i++){const q=aHash(i*7+(a[0]|0)),x=a[0]+30+i*54+q*22,p=P[clamp(Math.round(x-a[0]),0,P.length-1)],l=10+22*aHash(i*3+1);c.fillStyle=i%3?'rgba(190,228,246,.75)':'rgba(232,248,255,.9)';c.beginPath();c.moveTo(x-5,p[1]-2);c.lineTo(x+5,p[1]-2);c.lineTo(x+1,p[1]+l);c.closePath();c.fill();}
+      for(let i=0;i<w/120;i++){const x=a[0]+70+i*120+aHash(i*5+2)*40,p=P[clamp(Math.round(x-a[0]),0,P.length-1)],y=p[2];for(const[dx,l,r]of[[-9,20,-.35],[2,32,.05],[12,18,.4]]){c.save();c.translate(x+dx,y+2);c.rotate(r);c.fillStyle='rgba(122,206,240,.55)';c.beginPath();c.moveTo(-5,0);c.lineTo(-4,-l*.7);c.lineTo(0,-l);c.lineTo(4,-l*.7);c.lineTo(5,0);c.fill();c.restore();}const gl=c.createRadialGradient(x,y-14,2,x,y-14,64);gl.addColorStop(0,'rgba(120,214,255,.34)');gl.addColorStop(1,'rgba(120,214,255,0)');c.fillStyle=gl;c.fillRect(x-64,y-78,128,80);}
+      c.fillStyle=g;c.fillRect(a[0],0,w,H);c.restore();
+      for(const[e,d]of[[a,-1],[b,1]]){const Y=e[1]-24,pt=[];for(let x=e[0];x>0&&x<W-1;x+=d){const u=Math.abs(x-e[0]),y=Y+u*.62+u*u*.0016+Math.sin(x*.07)*3+Math.sin(x*.19)*2;if(y>=P.F[x]+1)break;pt.push([x,y]);}if(pt.length<8)continue;const z=pt[pt.length-1],line=o=>pt.forEach((q,i)=>i?c.lineTo(q[0],q[1]+o):c.moveTo(q[0],q[1]+o));
+        c.save();c.beginPath();line(0);c.lineTo(z[0],P.F[z[0]]+4);c.lineTo(e[0]-d*78,P.F[e[0]]+4);c.lineTo(e[0]-d*78,Y+20);c.closePath();c.clip();
+        c.strokeStyle='#dcebf6';c.lineWidth=13;c.lineJoin='round';c.beginPath();line(1);c.stroke();
+        // ledges of rock, then the shade over them
+        for(let i=0;i<9;i++){const q=aHash(i*5+(e[0]|0)),y=Y+26+i*16,x=e[0]+d*(q*70-10);c.strokeStyle=i%2?'rgba(24,34,48,.55)':'rgba(150,172,192,.35)';c.lineWidth=2+3*q;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+d*(30+40*q),y-7+10*q,x+d*(80+60*q),y+5);c.stroke();}
+        const s=c.createLinearGradient(e[0]-d*78,0,z[0],0);s.addColorStop(0,'#35506b');s.addColorStop(.5,'#46607a');s.addColorStop(1,'#6b7f92');c.fillStyle=s;c.fillRect(Math.min(e[0]-d*78,z[0]),Y-20,Math.abs(z[0]-e[0])+78,H);c.restore();}
+    }c.restore();}
   genMoon(rng){ // grey regolith pitted with craters, a dome base; one unbroken surface
     const n=makeNoise(rng),n2=makeNoise(rng),h=new Float32Array(W);this.liquid='clouds';this.liquidY=H-40;
     for(let x=0;x<W;x++)h[x]=H-300+(fbm(n,x/360,4)-.5)*160;
@@ -2164,7 +2191,7 @@ function stepFrom(x,y,dir,climb){
   const B=T.ramp,on=yy=>B&&yy>=0&&yy<H&&B[yy*W+nx]===1;if(T.isSolid(nx,y-16)&&!on(y-16))return null;
   let ny=null;for(let yy=y-8;yy<=y+3;yy++)if(T.isSolid(nx,yy)&&!(on(yy)&&T.isSolid(nx,yy-1))){ny=yy;break;}
   if(ny===null)ny=y;if(T.isSolid(nx,ny-19)&&!on(ny-19))return null;
-  if(ny<y){let g=null;for(let yy=y-30;yy<=y+8;yy++)if(T.isSolid(x+dir*10,yy)){g=yy;break;}if(g!==null&&(y-g)/10>Math.tan(climb*RAD))return null;}
+  if(ny<y){let g=null;for(let yy=y-30;yy<=y+8;yy++)if(T.isSolid(x+dir*10,yy)&&!(B&&yy>=0&&yy<H&&B[yy*W+x+dir*10]===1&&!B[y*W+x]&&!B[(y+1)*W+x])){g=yy;break;}if(g!==null&&(y-g)/10>Math.tan(climb*RAD))return null;}
   return[nx,ny];
 }
 function stepTank(t,dir){const r=stepFor(t,t.x,t.y,dir);if(!r)return false;if(WALK[t.ch.id]&&Math.abs(r[1]-t.y)>2){t.vyo=(t.vyo||0)+t.y-r[1];if(t.vyt===undefined)t.vyt=G.time;}t.x=r[0];t.y=r[1];return true;}
