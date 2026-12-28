@@ -6459,7 +6459,7 @@ function drawGuide(c){if(!G.settings.beginner||G.state!=='aim')return;const t=cu
   const q=pts[show-1];c.font='800 12px "Zen Kaku Gothic New",system-ui,sans-serif';c.textAlign='center';c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.6)';c.fillStyle=cut?'#cfeaff':'#fff3b0';
   const lb=cut?'🌪 この先は読めない':t.charging?'':hr?'今の角度':'前回のパワー '+Math.round(pw);if(lb){c.strokeText(lb,q[0],q[1]-12);c.fillText(lb,q[0],q[1]-12);}
   c.restore();}
-// ===== beginner mode: the angle and the power that hit the enemy in focus, and the whole path of that shot =====
+// ===== beginner mode: the angle and the power that hit the enemy in focus, and the first half of the way of that shot =====
 //  Worked out with the simulation the CPU uses, a few milliseconds per frame, and again only when something it depends on has changed.
 //  It only reads the match: nothing here is sent to the others or changes what a shot does.
 const HINT={k:'',due:0,gen:null,r:null,st:'',ms:0};
@@ -6485,8 +6485,8 @@ function* hintGen(t,o,wi){const sh=shotOf(t,wi),e=env(),tilt=t.tiltT,[lo,hi]=t.c
   else if(near.d<1e9){miss=1;for(let k=0;k<2;k++){const c={...near};for(let a=-2;a<=2;a++)for(let p=-3;p<=3;p++){val(c.f,clamp(c.rel+a,lo,hi),sh.rail?100:clamp(c.pw+p,5,100));yield;}}best=near;}
   if(!best)return null;
   // once more, writing down the way
-  const P=G.simP=[];G.slowSim=true;G.snK='';let r=null;try{r=simulateShot(t,x,y,worldAngleOf(best.rel,best.f,tilt),best.pw,e,sh);}finally{G.simP=null;G.slowSim=false;G.snK='';}
-  return{f:best.f,rel:Math.round(best.rel*2)/2,pw:Math.round(best.pw),lo:best.lo,hi:best.hi,miss,any:sh.rail?1:0,rg:hintRange(best.lo??best.pw,best.hi??best.pw,G.turnCount*61+o.i*7+wi),P,end:sh.rail&&!miss?[o.x,o.y-HC]:r&&r.x>-900?[r.x,r.y]:P[P.length-1],x,y,sh};}
+  const P=G.simP=[];G.slowSim=true;G.snK='';try{simulateShot(t,x,y,worldAngleOf(best.rel,best.f,tilt),best.pw,e,sh);}finally{G.simP=null;G.slowSim=false;G.snK='';}
+  return{f:best.f,rel:Math.round(best.rel*2)/2,pw:Math.round(best.pw),lo:best.lo,hi:best.hi,miss,any:sh.rail?1:0,rg:hintRange(best.lo??best.pw,best.hi??best.pw,G.turnCount*61+o.i*7+wi),P,x,y,sh};}
 function hintOn(t){return!!(G.settings.beginner&&G.state==='aim'&&!G.warm&&!G.intro&&!G.gate&&t&&t.alive&&!t.isCPU&&isLocal(t)&&!onFoot(t));}
 function hintTick(){const H=HINT,t=current();if(!hintOn(t)){H.k='';H.gen=null;H.r=null;H.st='';return;}
   const wi=canUse(t,t.weapon)?t.weapon:0,sh=shotOf(t,wi);if(!hintAims(sh)){H.k='';H.gen=null;H.r=null;H.st='';return;}
@@ -6498,13 +6498,13 @@ function hintTick(){const H=HINT,t=current();if(!hintOn(t)){H.k='';H.gen=null;H.
 // which range it is stays the same for the whole turn against the same enemy
 function hintRange(lo,hi,n){let W=30;for(;;W+=5){const L=[];for(let a=0;a+W<=100;a+=5)if(a<=lo&&a+W>=hi)L.push(a);if(L.length){const a=L[Math.floor(aHash(n)*L.length)];return[a,a+W];}if(W>=100)return[0,100];}}
 const hintSame=(t,r)=>t.facing===r.f&&Math.abs(t.rel-r.rel)<.75;
-// the path as a dashed line, open circles where the angle or the target is off
+// the way as a dashed line, as far as the middle between the barrel and where it comes down (or splits up)
 function drawHint(c){const H=HINT,r=H.r,t=current();if(!r||!hintOn(t))return;
   if(!r.path){const f=t.facing;let AM=null;t.facing=r.f;try{AM=aimAt(t,worldAngleOf(r.rel,r.f,t.tiltT));}finally{t.facing=f;}
-    const Q=new Path2D(),P=r.P,x0=P.length?P[0][0]:0,y0=P.length?P[0][1]:0,mo=AM&&!r.sh.dash?[AM.m[0]-x0,AM.m[1]-y0]:null;let px=0,py=0,ox=0,oy=0;P.forEach((q,i)=>{const jump=i&&(q[0]-ox)**2+(q[1]-oy)**2>3600;ox=q[0];oy=q[1];if(i%4&&i<P.length-1&&!jump)return;const u=r.sh.rail?clamp(1-Math.hypot(q[0]-x0,q[1]-y0)/560,0,1):0,m=mo?r.sh.rail?u*u*(3-2*u):moK({mo,t:i*DT}):0;px=q[0]+(mo?mo[0]*m:0);py=q[1]+(mo?mo[1]*m:0);i&&!jump?Q.lineTo(px,py):Q.moveTo(px,py);});r.path=Q;}
-  const z=Math.max(.3,cam.z),col=r.miss?'#ffb066':'#25e07a',w=3/z,E=r.end;c.save();c.lineCap='round';c.lineJoin='round';c.setLineDash([9/z,7/z]);c.lineDashOffset=-(G.time*38/z)%(16/z);
+    const Q=new Path2D(),P=r.P,x0=P.length?P[0][0]:0,y0=P.length?P[0][1]:0,mo=AM&&!r.sh.dash?[AM.m[0]-x0,AM.m[1]-y0]:null;const W=[];let ox=0,oy=0,len=0;for(let i=0;i<P.length;i++){const q=P[i];if(i&&(q[0]-ox)**2+(q[1]-oy)**2>3600&&W.length>1)break;ox=q[0];oy=q[1];if(i%4&&i<P.length-1)continue;const u=r.sh.rail?clamp(1-Math.hypot(q[0]-x0,q[1]-y0)/560,0,1):0,m=mo?r.sh.rail?u*u*(3-2*u):moK({mo,t:i*DT}):0;const px=q[0]+(mo?mo[0]*m:0),py=q[1]+(mo?mo[1]*m:0),n=W.length;if(n)len+=Math.hypot(px-W[n-1][0],py-W[n-1][1]);W.push([px,py,len]);}
+    if(W.length)Q.moveTo(W[0][0],W[0][1]);for(let i=1;i<W.length;i++){const a=W[i-1],b=W[i],k=Math.min(1,(len/2-a[2])/((b[2]-a[2])||1));Q.lineTo(a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k);if(k<1||b[2]>=len/2)break;}r.path=Q;}
+  const z=Math.max(.3,cam.z),col=r.miss?'#ffb066':'#25e07a',w=3/z;c.save();c.lineCap='round';c.lineJoin='round';c.setLineDash([9/z,7/z]);c.lineDashOffset=-(G.time*38/z)%(16/z);
   c.strokeStyle='rgba(8,24,18,.62)';c.lineWidth=w*2.1;c.stroke(r.path);c.strokeStyle=col;c.lineWidth=w;c.stroke(r.path);c.setLineDash([]);
-  if(E){const R=(9+1.5*Math.sin(G.time*5))/z;for(const[lw,s]of[[w*2.1,'rgba(8,24,18,.62)'],[w,col]]){c.lineWidth=lw;c.strokeStyle=s;c.beginPath();c.arc(E[0],E[1],R,0,6.2832);if(r.miss){c.moveTo(E[0]-R*.6,E[1]-R*.6);c.lineTo(E[0]+R*.6,E[1]+R*.6);c.moveTo(E[0]+R*.6,E[1]-R*.6);c.lineTo(E[0]-R*.6,E[1]+R*.6);}else for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){c.moveTo(E[0]+a*R*.7,E[1]+b*R*.7);c.lineTo(E[0]+a*R*1.6,E[1]+b*R*1.6);}c.stroke();}}
   c.restore();}
 // a mark on the dial, a band on the gauge
 function hintDial(c,t,cx,cy){const r=HINT.r;if(!r||!hintOn(t))return;const a=-worldAngleOf(r.rel,r.f,t.tiltT)*RAD,ok=hintSame(t,r);c.save();c.translate(cx,cy);c.rotate(a);c.strokeStyle='#0d1311';c.fillStyle=r.miss?'#ff9a3c':'#19c46b';c.lineJoin='round';c.lineWidth=2.6;c.beginPath();c.moveTo(45,0);c.lineTo(63,-9);c.lineTo(63,9);c.closePath();c.stroke();c.fill();if(!ok){c.setLineDash([4,3.5]);c.lineWidth=2.4;c.strokeStyle=c.fillStyle;c.beginPath();c.moveTo(12,0);c.lineTo(45,0);c.stroke();}c.restore();}
