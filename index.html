@@ -1850,8 +1850,8 @@ const PAL_RGB={};for(const k in PAL){PAL_RGB[k]={};for(const f in PAL[k]){const 
 
 // ===================== BGM: one recorded loop per place (snd/*.mp3). Each file holds a quarter second of the loop on both sides, so the seam is never heard =====================
 const BGM={on:true,vol:.4,cur:null,node:null,bufs:{},wait:0,
-  LEN:{castle:77,candy:86.61,canyon:76.17,cove:51.4,downtown:65.62,factory:57.35,forest:48.03,fortress:82.79,islands:73.25,moon:47.96,peak:52.97,title:47.0,train:63.529,volcano:97.6},
-  HEAD:{title:28.21,forest:31.825,downtown:25.4426,islands:14.6262,canyon:25.3371,fortress:19.54,candy:26.7033,volcano:48.95,moon:41.42,peak:18.3862,cove:87.198,factory:3.416},
+  LEN:{castle:77,candy:86.61,canyon:85.842,cove:51.4,downtown:65.62,factory:57.35,forest:48.03,fortress:82.79,islands:73.25,moon:47.96,peak:52.97,title:47.0,train:63.529,volcano:97.6},
+  HEAD:{title:28.21,forest:31.825,downtown:25.4426,islands:14.6262,canyon:7.1535,fortress:19.54,candy:26.7033,volcano:48.95,moon:41.42,peak:18.3862,cove:87.198,factory:3.416},
   load(){try{this.on=SV.get('fb_bgm')!=='0';}catch(e){}this.file('title').catch(()=>{});},
   set(v){this.on=v;try{SV.set('fb_bgm',v?'1':'0');}catch(e){}},
   file(k){return this.bufs[k]||(this.bufs[k]=fetch('snd/'+k+'.mp3').then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer();}).catch(e=>{delete this.bufs[k];throw e;}));},
