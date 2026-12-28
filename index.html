@@ -738,6 +738,8 @@ body.pick.pc:not(.hd) .console{display:flex!important}body.pick.pc:not(.hd) #pic
 #pickInfo .ph{flex-direction:row;align-items:baseline;gap:12px}#pickInfo .ph b{white-space:nowrap;flex:none}
 @media (max-width:559px){body.pick:not(.pc):not(.wide) .console{padding-top:9px}}
 @media (min-height:681px) and (max-height:780px) and (max-width:559px){#pickInfo{gap:7px!important}#pickInfo ul{gap:6px}#pickInfo li{padding:5px}#pickInfo .ph span{font-size:12px;line-height:16px}}
+#aimHint{position:absolute;z-index:1;transform:translateX(-50%);display:none;width:max-content;max-width:94vw;padding:3px 11px 5px;border:2px solid #18201d;border-radius:10px;background:#12251df0;box-shadow:inset 0 0 0 1.5px #3fae78,0 4px 10px #0007;color:#dff5e8;text-align:center;pointer-events:none;font:800 11.5px/1.35 "Zen Kaku Gothic New",sans-serif}#aimHint.on{display:block}#aimHint.ms{box-shadow:inset 0 0 0 1.5px #ff9a3c,0 4px 10px #0007}#aimHint>span{display:block}#aimHint>b{font-size:14px;color:#7dffb4}#aimHint p{margin:0;display:flex;gap:13px;justify-content:center;white-space:nowrap}#aimHint i{font-style:normal}#aimHint i b{font:400 20px/1.15 var(--dela);color:#7dffb4;margin-left:4px}#aimHint.ms i b{color:#ffb066}#aimHint i.ok b{color:#fff;text-shadow:0 0 8px #3dff9a,0 0 3px #3dff9a}body.pc #aimHint{font-size:13px;padding:4px 15px 6px}body.pc #aimHint i b{font-size:25px}
+#gHint{position:absolute;left:0;right:0;z-index:2;pointer-events:none;box-sizing:border-box;border:2px solid #7dffb4;background:rgba(40,230,130,.34)}#gHint::after{content:'';position:absolute;left:-2px;right:-2px;bottom:var(--m);height:4px;margin-bottom:-2px;background:#d8ffe9;box-shadow:0 0 5px #3dff9a}#gHint.ms{border-color:#ffb066;background:rgba(255,150,60,.3)}#gHint.ms::after{background:#ffe2c4;box-shadow:0 0 5px #ff9a3c}
 #gEye{position:absolute;left:0;right:0;z-index:2;pointer-events:none;box-sizing:border-box;border:2px solid #fff;background:rgba(60,220,255,.62);box-shadow:0 0 9px 2px #35d6ff;animation:eyeb .8s ease-in-out infinite}@keyframes eyeb{50%{background:rgba(60,220,255,.3)}}
 .pskl{display:flex;align-items:baseline;gap:8px;margin:0;font-size:12.5px;line-height:17px;font-weight:800}.pskl i{flex:none;font-style:normal;font-size:11px;background:#a5471b;color:#fff;border-radius:4px;padding:0 7px}.pskl b{flex:none;font-size:inherit;color:inherit}
 .czc .pskl{margin:0 2px 8px;color:var(--ink)}#csGrid .pskl{font-size:11px;line-height:15px;margin:3px 0;flex-wrap:wrap;gap:2px 6px}
@@ -1040,7 +1042,7 @@ var BOOT=(function(){var b=document.getElementById('boot'),bar=b.querySelector('
     <div class="opt" id="humansOpt"><label>人間の人数<span class="par">（足りない枠はCPUが参加）</span></label><div class="seg" id="optHumans"></div><div class="note" id="humanNote"></div></div>
     <div class="opt"><label>CPUの強さ</label><div class="seg" id="optDiff"></div></div>
     </div>
-    <div class="opt" id="beginOpt"><label title="発射前に弾道の途中までを表示">初心者モード<span class="par">（発射前に弾道の途中までを表示）</span></label><div class="seg" id="optBegin"></div></div>
+    <div class="opt" id="beginOpt"><label title="タップした敵に当てる角度と威力、弾道を表示">初心者モード<span class="par">（敵に当てる角度と威力、弾道を表示）</span></label><div class="seg" id="optBegin"></div></div>
     <div class="opt" id="resOpt"><label>画面の細かさ<span class="par">（大きな画面で重いときは下げる）</span></label><div class="seg" id="optRes"></div></div>
     <div id="rosterHome"><div class="opt" id="rosterOpt"><label id="rosterLbl">出撃メンバー（タップでキャラ選択）</label><div id="roster"></div></div></div></div>
     <div class="btns"><button class="primary" id="rulesClose">決定</button></div>
@@ -1533,7 +1535,7 @@ function podOpen(p,up){const V=podVels(p,up);V.forEach(([vx,vy],k)=>{const s=p.s
   addText(p.x,p.y-34,'ハッチ開放！','#ffd27a',24);sfx.P('clunk',{v:1,rate:.8,gap:0});sfx.P('l_rod',{v:.6});G.shake=Math.max(G.shake,6);PT({type:'flash',x:p.x,y:p.y,R:110,max:.18,col:'255,210,130'});PT({type:'ring',x:p.x,y:p.y,R:90,max:.3,col:'255,220,150'});
   for(let k=0;k<16;k++)PT({type:'debris',x:p.x,y:p.y,vx:rand(-240,240)+p.vx*.4,vy:rand(-260,60),g:800,max:1.3,size:3+Math.random()*5,color:k%2?'#5d6a58':'#c9d2dc'});for(let k=0;k<8;k++)PT({type:'smoke',x:p.x,y:p.y,vx:rand(-120,120),vy:rand(-60,60),max:.8,size:10});}
 function podSim(t,p,e,up,shot){const s=shot.sub;if(!G.tanks.some(o=>o.alive&&foe(t,o)&&Math.abs(o.x-p.x-(up?0:p.vx*.6))<470))return[];const pts=[],V=podVels(Object.assign({},p,{shot}),up);for(let k=1;k<V.length;k+=3){const q={x:p.x,y:p.y-(up?10:0),vx:V[k][0],vy:V[k][1],gm:1,wm:.6,st:0,hm:s.home,hr:s.homeR,ht:0,owner:t};
-    for(let i=0;i<260;i++){stepBall(q,e,DT*3.5);if(q.x<-50||q.x>W+50||q.y>H+50)break;if(tankHitAt(q.x,q.y,t,1,null,2)||solidNear(q.x,q.y,2)&&!crumbs(q.x,q.y,2)){pts.push([q.x,q.y,s,2.6]);break;}}}return pts;}
+    for(let i=0;i<260;i++){stepBall(q,e,DT*3.5);if(G.simP)G.simP.push([q.x,q.y]);if(q.x<-50||q.x>W+50||q.y>H+50)break;if(tankHitAt(q.x,q.y,t,1,null,2)||solidNear(q.x,q.y,2)&&!crumbs(q.x,q.y,2)){pts.push([q.x,q.y,s,2.6]);break;}}}return pts;}
 const podRes=(pts,r)=>pts.length?Object.assign({x:-9999,y:-9999},r||{},{x:pts.reduce((a,q)=>a+q[0],0)/pts.length,y:pts.reduce((a,q)=>a+q[1],0)/pts.length,bb:pts,pod:1}):null;
 {const C1=CARD2;CARD2=()=>{C1();const g=(c,l,x,y,s,a)=>gameShell(c,l,x,y,s,a);
   CARDART.missile[0][1]=c=>{for(let k=0;k<3;k++)g(c,'mini',66+k*88,236-k*74,10.5,-40);};
@@ -2598,7 +2600,7 @@ function diveMul(d){return d<0?Math.max(.85,1+d/900):Math.min(1.8,1+d*.8/400);} 
 function closeMul(d){return d<=240?1.4:Math.max(.75,1.4-(d-240)/660*.65);}
 function powerMult(pw){return .45+clamp(pw,0,100)/100*1.15;}
 function simulateShot(t,sx,sy,a,pw,e,shot){G.coinN=0;if(shot.hop)G.simHH=[];let r=simulateShot0(t,sx,sy,a,pw,e,shot);{const L=G.simThr;G.simThr=null;if(L&&L.length){const q=L[0];r=Object.assign(r||{x:q[1],y:q[2],out:1},{thr:L,hit:1,ht:q[0]});G.simT=q[3];}}if(r&&shot.pod&&!r.pod)r=podRes(podSim(t,{x:r.x,y:r.y,vx:0,vy:0},e,1,shot),{ht:r.ht});if(shot.hop&&G.simHH.length){r=r||{x:-9999,y:-9999};r.hh=G.simHH;}if(r&&shot.powerDmg)r.pm=powerMult(pw);if(r&&isBolt(shot))r.pm=wetMul();if(r&&shot.dive)r.pm=diveMul(r.y+HC-sy);if(r&&shot.close)r.pm=closeMul(Math.hypot(r.x-sx,r.y-(sy-HC)));if(r&&r.amp)r.pm=1.45;if(r&&shot.grow)r.pm=1+shot.grow*(r.used||0);if(r&&G.coinN)r.pm=(r.pm||1)*coinMul(G.coinN,G.coinD);return r;}
-function apexSim(t,p,e,up,shot){const pts=[],fly=(x,y,vx,vy,sub,gm,wt)=>{const q={x,y,vx,vy,gm,wm:.6,st:0,hm:0,owner:t};for(let i=0;i<450;i++){stepBall(q,e,DT*2);if(q.swh)wellHit(q);if(q.x<-50||q.x>W+50||q.y>H+50)return;
+function apexSim(t,p,e,up,shot){const pts=[],fly=(x,y,vx,vy,sub,gm,wt)=>{const q={x,y,vx,vy,gm,wm:.6,st:0,hm:0,owner:t};for(let i=0;i<450;i++){stepBall(q,e,DT*2);if(G.simP)G.simP.push([q.x,q.y]);if(q.swh)wellHit(q);if(q.x<-50||q.x>W+50||q.y>H+50)return;
     if(sub.fuse&&i*DT*2>=sub.fuse){const L=apexVels(Object.assign({},q,{shot:sub}));for(let k=Math.round(x+y)&1;k<L.length;k+=5)fly(q.x,q.y,L[k][0],L[k][1],L[k][2],1,5);return;}
     if(tankHitAt(q.x,q.y,t,1,null,2)||solidNear(q.x,q.y,2)&&!crumbs(q.x,q.y,2)){pts.push([q.x,q.y,sub,wt]);return;}}};
   if(!G.tanks.some(o=>o.alive&&foe(t,o)&&Math.abs(o.x-p.x)<(shot.ssfw?620:330)))return[[p.x,Math.min(H-120,p.y+260),shot.sub,0]];const V=apexVels(Object.assign({},p,{shot})),st=shot.ring?2:1;for(let k=0;k<V.length;k+=st)fly(p.x,p.y,V[k][0],V[k][1],V[k][2],V[k][3],st);return pts;}
@@ -2610,11 +2612,11 @@ function skyLine(){const T=G.terrain,S=T.solid,n=Math.ceil(W/64);if(T.skyV!==T.v
     for(let k=0;k<n;k++)a[k]=Math.min(b[k],b[Math.max(0,k-1)],b[Math.min(n-1,k+1)])-24;T.sky=a;T.skyK=key;}return T.sky;}
 function simulateShot0(t,sx,sy,a,pw,e,shot){
   const p=Object.assign(launch(sx,sy,a,pw,shot),{owner:t,shot}),self={x:sx,y:sy};let pr=shotPR(shot),tt=0,bn=shot.bounces||0,bb=null,cd=0,lt=null,th=null,pc=pierceOf(shot),dug=0,tp=null,dd=0;const TH=G.simThr=shot.thru&&thruOn()?[]:null;
-  if(shot.rail){const rh=[];let wl=RAILWALL;for(let i=0;i<3000;i++){const qx=p.x,qy=p.y;stepBall(p,e,DT);if(G.coins.length&&G.coinOwner===t)coinTurn(p,t);tt+=DT;if(outOfWorld(p)||builtAt(p.x,p.y)&&(wl-=Math.hypot(p.x-qx,p.y-qy))<=0)break;for(const o of G.tanks)if(o.alive&&!rh.includes(o)&&(o!==t||tt>.12)&&(o===t?Math.hypot(p.x-o.x,p.y-(o.y-HC))<TANK_R+16:hitIn(o,p.x,p.y,16)))rh.push(o);}return{x:p.x,y:p.y,rh};}
+  if(shot.rail){const rh=[];let wl=RAILWALL;for(let i=0;i<3000;i++){const qx=p.x,qy=p.y;stepBall(p,e,DT);if(G.simP)G.simP.push([p.x,p.y]);if(G.coins.length&&G.coinOwner===t)coinTurn(p,t);tt+=DT;if(outOfWorld(p)||builtAt(p.x,p.y)&&(wl-=Math.hypot(p.x-qx,p.y-qy))<=0)break;for(const o of G.tanks)if(o.alive&&!rh.includes(o)&&(o!==t||tt>.12)&&(o===t?Math.hypot(p.x-o.x,p.y-(o.y-HC))<TANK_R+16:hitIn(o,p.x,p.y,16)))rh.push(o);}return{x:p.x,y:p.y,rh};}
   // plain ballistic flight through open sky: same arithmetic as stepBall, without the collision tests that cannot succeed there
   G.gales=G.tanks.some(o=>o.alive&&o.gale);const cn=G.coins.length&&G.coinOwner===t&&!shot.coin,sky=!cn&&!shot.sak&&!shot.cruise&&!G.slowSim&&!(G.gales&&!t.gale)&&!p.st&&!p.wb&&!p.hm&&!p.dv&&!shot.dash&&!(G.fields||[]).some(f=>f.k!=='fire'&&f.k!=='rod'&&f.k!=='mine'&&f.k!=='icbm'&&f.k!=='rope')?skyLine():null,ax=sky?e.wind*p.wm:0,ay=sky?e.g*p.gm:0,dg=e.drag,own=sy-HC-TANK_R-28;
   for(let i=0;i<2400;i++){if(sky){let x=p.x,y=p.y,vx=p.vx,vy=p.vy;for(;i<2399;i++){const ux=vx+(ax-dg*vx)*DT,uy=vy+(ay-dg*vy)*DT,X=x+ux*DT,Y=y+uy*DT;if(X<0||X>=W||Y<-3900||Y>=sky[X>>6]||Y>=own&&X>sx-80&&X<sx+80||(shot.apex||shot.pod)&&uy>0)break;x=X;y=Y;vx=ux;vy=uy;tt+=DT;if(cd>0)cd-=DT;}p.x=x;p.y=y;p.vx=vx;p.vy=vy;}
-    const px=p.x,py=p.y;stepBall(p,e,DT);if(p.swh)wellHit(p);if(cn)coinTurn(p,t);tt+=DT;G.simT=tt;if(shot.sak&&tt>7.4)return{x:p.x,y:p.y};if(shot.life&&tt>=shot.life||shot.reach&&hookFar(p,self))return null;if(shot.passBuilt&&!p.amp&&builtAt(p.x,p.y))p.amp=1;if(p.swal&&(shot.collapse||shot.gcol&&wellOn()))return{x:p.swx,y:p.swy};if(p.swal&&!tankHitAt(p.x,p.y,t,tt,self,pr,p.thr)||outOfWorld(p))return null;{const ht=petalOff(p)?null:tankHitAt(p.x,p.y,t,shot.dash||shot.head?0:tt,self,pr,p.thr);
+    const px=p.x,py=p.y;stepBall(p,e,DT);if(p.swh)wellHit(p);if(G.simP)G.simP.push([p.x,p.y]);if(cn)coinTurn(p,t);tt+=DT;G.simT=tt;if(shot.sak&&tt>7.4)return{x:p.x,y:p.y};if(shot.life&&tt>=shot.life||shot.reach&&hookFar(p,self))return null;if(shot.passBuilt&&!p.amp&&builtAt(p.x,p.y))p.amp=1;if(p.swal&&(shot.collapse||shot.gcol&&wellOn()))return{x:p.swx,y:p.swy};if(p.swal&&!tankHitAt(p.x,p.y,t,tt,self,pr,p.thr)||outOfWorld(p))return null;{const ht=petalOff(p)?null:tankHitAt(p.x,p.y,t,shot.dash||shot.head?0:tt,self,pr,p.thr);
       if(ht&&shot.hop&&bn>0){if(cd>0&&lt===ht)tankOff(p,t,ht,pr,1);else{const k=hopHit(p,e,t,ht,pr,(o,d)=>G.simHH.push([o,d]));if(k>=0){bn-=k;lt=p.lastTank=ht;cd=.18;}}}
       else if(ht&&shot.tankBounce&&bn>0){const N=tankOff(p,t,ht,pr,.92);if(N&&!(cd>0&&lt===ht)){if(shot.bnd)bendTo(p,e,t,N,ht);bn--;if(shot.boomFull)pr++;lt=p.lastTank=ht;cd=.18;(bb=bb||[]).push([p.x,p.y,(shot.bounces||0)-bn]);(th=th||[]).push(ht);}}
       else if(ht&&shot.snow)return snowSim(t,p.x,p.y,p.vx);else if(ht&&TH&&(TH.length||thruTank(p,shot,pc))){(p.thr=p.thr||[]).push(ht);TH.push([ht,p.x,p.y,tt]);if(!thruTank(p,shot,pc))return{x:p.x,y:p.y};pc-=thruFee();}else if(ht)return{dud:shot.arm&&tt<shot.arm?1:0,x:p.x,y:p.y,bb,th,hit:1,ht,dug,tp,used:(shot.bounces||0)-bn,amp:p.amp,run:p.run};}
@@ -2625,11 +2627,11 @@ function simulateShot0(t,sx,sy,a,pw,e,shot){
     if(simSolid(shot,p.x,p.y,pc>0||shot.drill&&!dd?0:pr)){
       if(shot.apex){if(shot.arm&&tt<shot.arm)return{x:p.x,y:p.y,dud:1};const pts=apexSim(t,p,e,true,shot);return{x:p.x,y:p.y,bb:pts,apex:1};}
       if(shot.snow)return snowSim(t,px,py,p.vx);
-      if(shot.roll){const q={x:p.x,y:p.y,rdir:rollDir(t,p.x,p.vx)},bb=[];let rt=0,nxt=.3,rh=null;while(rt<1.5){rt+=DT;rollStep(q,G.terrain);if(rh=tankHitAt(q.x,q.y-6,t,1,null,4))break;if(rt>=nxt){bb.push([q.x,q.y]);nxt+=.3;}if(q.y>H)return null;}return{x:q.x,y:q.y,bb,roll:1,ht:rh};}
+      if(shot.roll){const q={x:p.x,y:p.y,rdir:rollDir(t,p.x,p.vx)},bb=[];let rt=0,nxt=.3,rh=null;while(rt<1.5){rt+=DT;rollStep(q,G.terrain);if(G.simP)G.simP.push([q.x,q.y]);if(rh=tankHitAt(q.x,q.y-6,t,1,null,4))break;if(rt>=nxt){bb.push([q.x,q.y]);nxt+=.3;}if(q.y>H)return null;}return{x:q.x,y:q.y,bb,roll:1,ht:rh};}
       if(thruGo(p,shot,pc,shot.thru?thruCost(p,px,py):0)){const dl=Math.hypot(p.x-px,p.y-py);pc-=builtAt(p.x,p.y)?dl*WALLK:dl;dug+=dl;(tp=tp||[]).push([p.x,p.y]);continue;}
       // drill: bores straight on (same as the real shell); if it breaks out into open air it flies on and explodes at the next contact
       if(shot.drill&&!dd){const sp=Math.hypot(p.vx,p.vy)||1,dx=p.vx/sp,dy=p.vy/sp,T=G.terrain,st=300*DT;let left=shot.drill,air=0,x=p.x,y=p.y;tp=tp||[];
-        for(;;){x+=dx*st;y+=dy*st;left-=builtAt(x+dx*22,y+dy*22)?st*WALLK:st;tt+=DT;tp.push([x,y]);if(x<0||x>=W||y>H+40)return null;
+        for(;;){x+=dx*st;y+=dy*st;left-=builtAt(x+dx*22,y+dy*22)?st*WALLK:st;tt+=DT;tp.push([x,y]);if(G.simP)G.simP.push([x,y]);if(x<0||x>=W||y>H+40)return null;
           const h2=tankHitAt(x,y,t,tt,self,0);if(h2)return{x,y,hit:1,ht:h2,dug:shot.drill-left,tp};if(left<=0)return{x,y,dug:shot.drill,tp};
           if(T.isSolid(x+dx*26,y+dy*26)||T.isSolid(x+dx*34,y+dy*34))air=0;else air+=st;
           if(air>40&&left<shot.drill-40){p.x=x;p.y=y;p.vx=dx*300;p.vy=dy*300;dd=1;dug=shot.drill-left;break;}}
@@ -2857,7 +2859,7 @@ function eyeBand(t){if(!isP(t,'sniper')||t.isCPU||!isLocal(t)||G.state!=='aim'||
   const wa=worldAngle(t),k=[t.x,t.y,wa.toFixed(2),o.i,o.x,o.y,G.weather].join();if(EYE.k===k)return EYE.r;EYE.k=k;const e=Object.assign(env(),{wind:0}),sh=t.ch.shots[0],R=TANK_R*.9;let lo=0,hi=0,best=1e9,bp=0;const D=[];
   for(let pw=6;pw<=100;pw++){const p=launch(t.x,t.y,wa,pw,sh);let m=1e9;for(let i=0;i<420;i++){p.vx-=e.drag*p.vx/60;p.vy+=(e.g*p.gm-e.drag*p.vy)/60;const ax=p.x,ay=p.y;p.x+=p.vx/60;p.y+=p.vy/60;const dx=p.x-ax,dy=p.y-ay,u=clamp(((o.x-ax)*dx+(o.y-HC-ay)*dy)/(dx*dx+dy*dy||1),0,1);m=Math.min(m,Math.hypot(ax+dx*u-o.x,ay+dy*u-(o.y-HC)));if((p.x-o.x)*t.facing>60||p.y>H)break;}D[pw]=m;if(m<best){best=m;bp=pw;}}
   if(best>R)return EYE.r=null;lo=hi=bp;while(D[lo-1]<R)lo--;while(D[hi+1]<R)hi++;return EYE.r=[lo,hi,o];}
-function drawEye(t){let el=$('gEye');if(!el){el=document.createElement('div');el.id='gEye';$('gauge').appendChild(el);}const b=t?eyeBand(t):null;if(!b){el.style.display='none';return;}el.style.display='block';el.style.bottom=Math.max(0,b[0]-1)+'%';el.style.height=Math.max(3,b[1]-b[0]+2)+'%';}
+function drawEye(t){let el=$('gEye');if(!el){el=document.createElement('div');el.id='gEye';$('gauge').appendChild(el);}const b=t&&!HINT.r?eyeBand(t):null;if(!b){el.style.display='none';return;}el.style.display='block';el.style.bottom=Math.max(0,b[0]-1)+'%';el.style.height=Math.max(3,b[1]-b[0]+2)+'%';}
 // what a player's own driving cost them (falls, the emergency launch) reaches the others along with the aim
 function selfHurt(t,d){if(NET.on&&G.state==='aim'&&t===current()&&isLocal(t))t.sdm=(t.sdm||0)+d;return d;}
 function selfSync(t,a){const s=clamp(num(a.sd,0)|0,0,200),d=s-(t.sdS||0);if(d>0){t.sdS=s;t.hp=Math.max(1,t.hp-d);t.hurt=1;addText(t.x,t.y-58,'-'+d,'#ffb0a0');updateCards();}if(a.lf&&!t.lifted){t.lifted=1;sfx.P('x_fw');addText(t.x,t.y-100,'緊急打ち上げ！！','#ffd84f',30);PT({type:'ring',x:t.x,y:t.y-HC,R:170,max:.45,col:'255,225,150'});}}
@@ -3477,7 +3479,7 @@ function snowStep(s,dt){const T=G.terrain;s.t+=dt;const d=s.vx<0?-1:1;let dx=s.v
   if(s.y+s.r*.4>T.liquidY||s.y>H)s.end='sink';else if(s.x<-26||s.x>W+26)s.end='out';else if(s.t>7)s.end='stop';}
 function snowTouch(s,own,cb){for(const o of G.tanks){if(!o.alive||o.ride||o===own||own&&ally(own,o)||s.load.includes(o))continue;const c=s.seen.get(o);if(c&&s.t-c<.9)continue;if(hitSd(o,s.x,s.y)>=s.r-9)continue;const k=o.frozen>0||s.r>=SNOW.catch;s.seen.set(o,s.t);cb(o,k);}}
 function snowSim(t,x,y,vx){const T=G.terrain,key=[T.version,G.turnCount,t.i].join();if(G.snK!==key){G.snK=key;G.snC=new Map();}const q=(x>>3)+','+(y>>3)+','+(vx/40|0);let r=G.snC.get(q);if(r)return r;
-  const s=snowNew(x,y,vx),push=[],far=[];while(!s.end){snowStep(s,DT*2);snowTouch(s,t,(o,k)=>{if(k)s.load.push(o);else{push.push(o);s.seen.set(o,99);}});}
+  const s=snowNew(x,y,vx),push=[],far=[];while(!s.end){snowStep(s,DT*2);if(G.simP)G.simP.push([s.x,s.y]);snowTouch(s,t,(o,k)=>{if(k)s.load.push(o);else{push.push(o);s.seen.set(o,99);}});}
   r={x:s.x,y:s.y,sn:{load:s.load,push,end:s.end,r:s.r}};G.snC.set(q,r);return r;}
 function snowScore(t,r,mult){const q=r.sn,sh=snowBoom(q.r),dead=q.end==='sink'||q.end==='out';let s=0;for(const o of G.tanks){if(!o.alive||o===t)continue;const f=foe(t,o),sm=o.shield?shM(o):1;let dm=0,ko=0;
     if(q.load.includes(o)){if(dead)ko=1;dm=SNOW.hit+(dead?0:sh.dmg*1.1);}else{if(q.push.includes(o))dm+=SNOW.push+6;if(!dead)dm+=calcT(o,r.x,r.y,sh);}
@@ -6439,10 +6441,10 @@ function drawGimWarn0(c){const w=G.gimWarn,T=G.time,pu=.55+.45*Math.sin(T*7),tr=
     c.font=`900 ${Math.round(17*warnF(2.1))}px "Zen Kaku Gothic New",sans-serif`;c.textAlign='center';c.lineWidth=5.5;c.strokeStyle='#14110c';const by=phoneV()?gy+28/cam.z:gy-62-Math.sin(T*5)*4;if(showLbl){c.strokeText('⚠ '+lbl,x,by);c.fillStyle='#ffd21f';c.fillText('⚠ '+lbl,x,by);}c.restore();});}
 // beginner mode: the first part of the real trajectory (wind, weather and homing included); it stops where a tornado or gravity well would take over
 function inField(p){if(!G.fields)return false;for(const f of G.fields){if(f.k==='fire'||f.k==='rod'||f.k==='portal'||f.k==='mine'||f.k==='icbm'||f.k==='rope')continue;if(f.k==='well'){if(Math.hypot(p.x-f.x,p.y-f.y)<f.w*3)return true;}else if(Math.abs(p.x-f.x)<f.w*3.2&&p.y<(f.y??H)+30&&p.y>(f.y??H)-900)return true;}return false;}
-function aimAt(t){const sh=t.ch.shots[canUse(t,t.weapon)?t.weapon:0]||{};if(sh.dash)return null;const wd=worldAngle(t),q={rail:sh.rail&&t.charging?1:0,aim:1,wu:t.ch.id==='bouncer'&&!sh.head?1:0,head:sh.head},m=SKIN.muzzle(t,wd,q,0),n=m&&SKIN.muzzle(t,wd+10,q,0);if(m&&(t.ch.id==='thunder'||t.ch.id==='bouncer'))return{m,p:m};if(!n||Math.hypot(m[0]-n[0],m[1]-n[1])<1)return null;
+function aimAt(t,wa){const sh=t.ch.shots[canUse(t,t.weapon)?t.weapon:0]||{};if(sh.dash)return null;const wd=wa===undefined?worldAngle(t):wa,q={rail:sh.rail&&t.charging?1:0,aim:1,wu:t.ch.id==='bouncer'&&!sh.head?1:0,head:sh.head},m=SKIN.muzzle(t,wd,q,0),n=m&&SKIN.muzzle(t,wd+10,q,0);if(m&&(t.ch.id==='thunder'||t.ch.id==='bouncer'))return{m,p:m};if(!n||Math.hypot(m[0]-n[0],m[1]-n[1])<1)return null;
   const a=-10*RAD,C=Math.cos(a),S=Math.sin(a),x=n[0]-(C*m[0]-S*m[1]),y=n[1]-(S*m[0]+C*m[1]),d=(1-C)*(1-C)+S*S;return{m,p:[((1-C)*x-S*y)/d,(S*x+(1-C)*y)/d]};}
 function drawGuide(c){if(!G.settings.beginner||G.state!=='aim')return;const t=current();if(!t||!t.alive||t.isCPU||!isLocal(t)||t.falling)return;
-  const wi=canUse(t,t.weapon)?t.weapon:0,sh=G.warm?DUD:shotOf(t,wi);if(sh.instant||sh.heal)return;const pw=t.charging?Math.max(5,t.chargePower):(t.lastPower||50);
+  const wi=canUse(t,t.weapon)?t.weapon:0,sh=G.warm?DUD:shotOf(t,wi);if(sh.instant||sh.heal)return;const hr=HINT.r;if(hr&&!t.charging&&hintSame(t,hr))return;const pw=t.charging?Math.max(5,t.chargePower):hr?hr.pw:(t.lastPower||50);
   const e=env(),p=Object.assign(launch(t.x,t.y,worldAngle(t),pw,sh),{owner:t}),pr=shotPR(sh),pts=[[p.x,p.y]];let cut=false,pc=sh.thru?pierceOf(sh):0;
   for(let i=0;i<1600;i++){const gx=p.x,gy=p.y;stepBall(p,e,DT);if(outOfWorld(p)||(sh.apex||sh.pod||sh.coin)&&p.vy>0||sh.life&&(i+1)*DT>=sh.life||sh.reach&&Math.hypot(p.x-t.x,p.y-t.y+PIV)>sh.reach)break;if(sh.dash&&(p.run+=Math.max(Math.hypot(p.x-gx,p.y-gy),noseCost(p,Math.hypot(p.x-gx,p.y-gy))))>=p.lim){pts.push([p.x,p.y]);break;}if(inField(p)){cut=true;pts.push([p.x,p.y]);break;}
     if(!petalOff(p)&&tankHitAt(p.x,p.y,t,(i+1)*DT,null,pr)||(sh.rail||sh.dash?false:solidNear(p.x,p.y,pr)&&!crumbs(p.x,p.y,pr)&&!(sh.thru&&thruGo(p,sh,pc,thruCost(p,gx,gy))&&(pc-=thruCost(p,gx,gy),1)))){pts.push([p.x,p.y]);break;}if(i%3===0)pts.push([p.x,p.y]);}
@@ -6450,8 +6452,62 @@ function drawGuide(c){if(!G.settings.beginner||G.state!=='aim')return;const t=cu
   const show=cut?pts.length:Math.max(2,Math.floor(pts.length*.55));c.save();
   for(let i=1;i<show;i++){const a=1-i/show*.75;c.fillStyle=`rgba(255,245,180,${.85*a})`;c.beginPath();c.arc(pts[i][0],pts[i][1],i%4===0?3.2:2,0,Math.PI*2);c.fill();}
   const q=pts[show-1];c.font='800 12px "Zen Kaku Gothic New",system-ui,sans-serif';c.textAlign='center';c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.6)';c.fillStyle=cut?'#cfeaff':'#fff3b0';
-  const lb=cut?'🌪 この先は読めない':(t.charging?'':'前回のパワー '+Math.round(pw));if(lb){c.strokeText(lb,q[0],q[1]-12);c.fillText(lb,q[0],q[1]-12);}
+  const lb=cut?'🌪 この先は読めない':t.charging?'':hr?'今の角度':'前回のパワー '+Math.round(pw);if(lb){c.strokeText(lb,q[0],q[1]-12);c.fillText(lb,q[0],q[1]-12);}
   c.restore();}
+// ===== beginner mode: the angle and the power that hit the enemy in focus, and the whole path of that shot =====
+//  Worked out with the simulation the CPU uses, a few milliseconds per frame, and again only when something it depends on has changed.
+//  It only reads the match: nothing here is sent to the others or changes what a shot does.
+const HINT={k:'',due:0,gen:null,r:null,st:'',o:null,ms:0};
+function hintFoe(t){const o=lockOf(t);if(o)return foe(t,o)?o:null;const F=G.tanks.filter(q=>foe(t,q));return F.length===1?F[0]:null;} // the last one left needs no tap
+const hintAims=sh=>!(sh.instant||sh.heal||sh.shield||sh.build||sh.warp||sh.coin); // the others are not shot at anybody
+// does this simulated shot do something to o?
+function hintHits(t,o,r,sh){if(r.ht===o||r.rh&&r.rh.includes(o)||r.thr&&r.thr.some(q=>q[0]===o)||r.hh&&r.hh.some(q=>q[0]===o)||r.th&&r.th.includes(o))return true;
+  if(r.sn)return r.sn.load.includes(o)||r.sn.push.includes(o);if(sh.dash||sh.hook||sh.rail)return false;const d=Math.hypot(o.x-r.x,o.y-HC-r.y);
+  if(sh.sak)return Math.abs(o.x-r.x)<130&&Math.abs(o.y-r.y)<420;if(sh.icbm)return calcT(o,r.x,r.y,NUKE)>0;
+  const R=Math.max(sh.smite?sh.smiteR-12:0,(sh.rod||0)*.85,(sh.collapse||0)*.6,sh.well?70:0,sh.lift||0);if(d<R||sh.napalm&&Math.abs(o.x-r.x)<sh.napalm*.75&&Math.abs(o.y-r.y)<80)return true;
+  if(!r.apex&&!r.pod&&calcT(o,r.x,r.y,sh)>0)return true;return!!r.bb&&r.bb.some(q=>{const s=q[2]&&typeof q[2]==='object'?q[2]:sh.bounceBoom?bbSub(sh,q[2]||0):sh.sub;return!!s&&calcT(o,q[0],q[1],s)>0;});}
+function* hintGen(t,o,wi){const sh=shotOf(t,wi),e=env(),tilt=t.tiltT,[lo,hi]=t.ch.round?[t.ch.aLo,t.ch.aHi]:aimR(t,wi),x=t.x,y=t.y,to=o.x>=x?1:-1,heavy=sh.apex||sh.pod||sh.bounces||sh.home||sh.dive||sh.wob||sh.cruise||sh.sak||sh.snow,aS=sh.rail?.5:heavy?4:3,pS=sh.rail?100:heavy?3:2,p0=sh.rail?100:10,near={d:1e9};let n=0;
+  // 0 = a miss, up to 1 = a solid hit; the nearest miss is kept for the case that nothing hits
+  const val=(f,rel,pw)=>{const r=simulateShot(t,x,y,worldAngleOf(rel,f,tilt),pw,e,sh);if(!r)return 0;if(hintHits(t,o,r,sh)){const s=scoreImpact(t,x,y,r,sh,wi,[o]);return s<=0?.12:(.4+.6*Math.min(70,s)/70)*(1-clamp((G.simT-2.5)*.05,0,.25));}
+    const d=Math.hypot(o.x-r.x,o.y-HC-r.y);if(d<near.d)Object.assign(near,{d,f,rel,pw,x:r.x});return 0;};
+  const L=[];for(const f of[to,-to]){if(f!==to&&L.some(q=>q.s>.45))break;for(let rel=lo;rel<=hi+1e-6;rel+=aS){const V=[];for(let pw=p0;pw<=100;pw+=pS){V.push(val(f,rel,pw));if(++n%(heavy?2:6)===0)yield;}
+    let b=0,bi=0;V.forEach((v,i)=>{const q=k=>V[i+k]||0,s=pS===100?v:.4*v+.2*(q(-1)+q(1))+.1*(q(-2)+q(2));if(s>b){b=s;bi=i;}});if(b)L.push({s:b*(f===to?1:.8),f,rel,pw:p0+bi*pS});}}
+  // look closer at the best ones, in whole degrees and whole power; it should still hit when the hand is a little off
+  L.sort((a,b)=>b.s-a.s);let best=null;const M=new Map(),at=(f,a,p)=>{a=clamp(a,lo,hi);p=sh.rail?100:clamp(p,5,100);const k=f*(a*1000+p);let v=M.get(k);if(v===undefined){v=val(f,a,p);M.set(k,v);}return v;};
+  for(const q of L.slice(0,4))for(let a=Math.max(lo,q.rel-2);a<=Math.min(hi,q.rel+2);a+=sh.rail?.5:1)for(let p=sh.rail?100:Math.max(8,q.pw-4);p<=Math.min(100,q.pw+4);p++){const v=at(q.f,a,p);yield;if(!v)continue;
+    let s=sh.rail?v*2:v*.6;if(!sh.rail)for(const k of[1,2,3])s+=(.24-.05*k)*(at(q.f,a,p-k)+at(q.f,a,p+k));yield;s+=.3*(at(q.f,a-1,p)+at(q.f,a+1,p));s*=q.f===to?1:.8;if(!best||s>best.s)best={s,f:q.f,rel:a,pw:p};}
+  let miss=0;if(best){let a=best.pw,b=best.pw;if(!sh.rail){while(a>5&&at(best.f,best.rel,a-1))a--;while(b<100&&at(best.f,best.rel,b+1))b++;}best.lo=a;best.hi=b;}
+  else if(near.d<1e9){miss=1;for(let k=0;k<2;k++){const c={...near};for(let a=-2;a<=2;a++)for(let p=-3;p<=3;p++){val(c.f,clamp(c.rel+a,lo,hi),sh.rail?100:clamp(c.pw+p,5,100));yield;}}best=near;best.far=Math.abs(near.x-x)<Math.abs(o.x-x)-90&&near.pw>=94&&Math.sin(worldAngleOf(near.rel,near.f,tilt)*RAD)>.5?1:0;}
+  if(!best)return null;
+  // once more, writing down the way
+  const P=G.simP=[];G.slowSim=true;G.snK='';let r=null;try{r=simulateShot(t,x,y,worldAngleOf(best.rel,best.f,tilt),best.pw,e,sh);}finally{G.simP=null;G.slowSim=false;G.snK='';}
+  return{f:best.f,rel:Math.round(best.rel*2)/2,pw:Math.round(best.pw),lo:best.lo,hi:best.hi,miss,far:best.far,any:sh.rail?1:0,P,end:sh.rail&&!miss?[o.x,o.y-HC]:r&&r.x>-900?[r.x,r.y]:P[P.length-1],x,y,sh};}
+function hintOn(t){return!!(G.settings.beginner&&G.state==='aim'&&!G.warm&&!G.intro&&!G.gate&&t&&t.alive&&!t.isCPU&&isLocal(t)&&!onFoot(t));}
+function hintTick(){const H=HINT,t=current();if(!hintOn(t)){H.k='';H.gen=null;H.r=null;H.st='';return;}
+  const wi=canUse(t,t.weapon)?t.weapon:0,sh=shotOf(t,wi);if(!hintAims(sh)){H.k='';H.gen=null;H.r=null;H.st='';return;}
+  const o=hintFoe(t);H.o=o;if(!o){H.k='';H.gen=null;H.r=null;H.st='tap';return;}if(t.charging&&H.r)return;
+  const T=G.terrain,k=[G.turnCount,t.i,wi,t.od||0,t.x,t.y,t.tiltT.toFixed(3),o.i,T.version,G.wind,G.weather,G.coins.length,G.tanks.map(q=>q.alive?[Math.round(q.x),Math.round(q.y),q.facing*(q===t?0:1),q.shield?1:0,q.gale?1:0]:'').join(),(G.fields||[]).map(f=>f.k+Math.round(f.x)).join()].join();
+  if(k!==H.k){H.k=k;H.due=G.time+(H.r||H.gen?.22:0);H.gen=null;H.r=null;H.st='calc';H.ms=0;}
+  if(H.st!=='calc'||t.falling||t.knock||G.time<H.due)return;if(!H.gen)H.gen=hintGen(t,o,wi);
+  const a=performance.now();try{for(;;){const q=H.gen.next();if(q.done){H.gen=null;H.r=q.value;H.st=H.r?H.r.miss?'miss':'ok':'none';break;}if(performance.now()-a>8)break;}}catch(e){console.error(e);H.gen=null;H.st='none';}H.ms+=performance.now()-a;}
+const hintSame=(t,r)=>t.facing===r.f&&Math.abs(t.rel-r.rel)<.75;
+// the path as a dashed line, open circles where the angle or the target is off
+function drawHint(c){const H=HINT,r=H.r,t=current();if(!r||!hintOn(t))return;
+  if(!r.path){const f=t.facing;let AM=null;t.facing=r.f;try{AM=aimAt(t,worldAngleOf(r.rel,r.f,t.tiltT));}finally{t.facing=f;}
+    const Q=new Path2D(),P=r.P,x0=P.length?P[0][0]:0,y0=P.length?P[0][1]:0,mo=AM&&!r.sh.dash?[AM.m[0]-x0,AM.m[1]-y0]:null;let px=0,py=0,ox=0,oy=0;P.forEach((q,i)=>{const jump=i&&(q[0]-ox)**2+(q[1]-oy)**2>3600;ox=q[0];oy=q[1];if(i%4&&i<P.length-1&&!jump)return;const u=r.sh.rail?clamp(1-Math.hypot(q[0]-x0,q[1]-y0)/560,0,1):0,m=mo?r.sh.rail?u*u*(3-2*u):moK({mo,t:i*DT}):0;px=q[0]+(mo?mo[0]*m:0);py=q[1]+(mo?mo[1]*m:0);i&&!jump?Q.lineTo(px,py):Q.moveTo(px,py);});r.path=Q;}
+  const z=Math.max(.3,cam.z),col=r.miss?'#ffb066':'#7dffb4',w=2.6/z,E=r.end;c.save();c.lineCap='round';c.lineJoin='round';c.setLineDash([9/z,7/z]);c.lineDashOffset=-(G.time*38/z)%(16/z);
+  c.strokeStyle='rgba(8,24,18,.62)';c.lineWidth=w*2.1;c.stroke(r.path);c.strokeStyle=col;c.lineWidth=w;c.stroke(r.path);c.setLineDash([]);
+  if(E){const R=(9+1.5*Math.sin(G.time*5))/z;for(const[lw,s]of[[w*2.1,'rgba(8,24,18,.62)'],[w,col]]){c.lineWidth=lw;c.strokeStyle=s;c.beginPath();c.arc(E[0],E[1],R,0,6.2832);if(r.miss){c.moveTo(E[0]-R*.6,E[1]-R*.6);c.lineTo(E[0]+R*.6,E[1]+R*.6);c.moveTo(E[0]+R*.6,E[1]-R*.6);c.lineTo(E[0]-R*.6,E[1]+R*.6);}else for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){c.moveTo(E[0]+a*R*.7,E[1]+b*R*.7);c.lineTo(E[0]+a*R*1.6,E[1]+b*R*1.6);}c.stroke();}}
+  c.restore();}
+// the figures: a sign under the wind sign, a mark on the dial, a mark on the gauge
+function hintDial(c,t,cx,cy){const r=HINT.r;if(!r||!hintOn(t))return;const a=-worldAngleOf(r.rel,r.f,t.tiltT)*RAD,ok=hintSame(t,r);c.save();c.translate(cx,cy);c.rotate(a);c.strokeStyle='#0d1311';c.fillStyle=r.miss?'#ff9a3c':'#19c46b';c.lineJoin='round';c.lineWidth=2.6;c.beginPath();c.moveTo(45,0);c.lineTo(63,-9);c.lineTo(63,9);c.closePath();c.stroke();c.fill();if(!ok){c.setLineDash([4,3.5]);c.lineWidth=2.4;c.strokeStyle=c.fillStyle;c.beginPath();c.moveTo(12,0);c.lineTo(45,0);c.stroke();}c.restore();}
+function hintHUD(t){let g=$('gHint'),el=$('aimHint');if(!g){g=document.createElement('div');g.id='gHint';$('gauge').appendChild(g);el=document.createElement('div');el.id='aimHint';$('windPl').after(el);}
+  const H=HINT,on=hintOn(t)&&!!H.st,r=on?H.r:null;g.style.display=r&&!r.any?'block':'none';if(r&&!r.any){const a=r.lo??r.pw-1,b=r.hi??r.pw+1;g.className=r.miss?'ms':'';g.style.bottom=a+'%';g.style.height=Math.max(3,b-a)+'%';g.style.setProperty('--m',clamp((r.pw-a)/Math.max(3,b-a)*100,0,100)+'%');}
+  const ok=r&&hintSame(t,r),pw=t.charging&&r&&!r.any&&t.chargePower>=(r.lo??r.pw-1)&&t.chargePower<=(r.hi??r.pw+1),w=$('windPl').getBoundingClientRect(),
+   s=!on?'':H.st==='tap'?'<b>敵をタップ</b><span>当てる角度と威力が出る</span>':H.st==='calc'?'<span>目安を計算中…</span>':H.st==='none'?'<span>この技では、ここから当てられない</span>':
+    `<span>${r.miss?r.far?'遠くて届かない。一番近い目安':'さえぎられて当たらない。一番近い目安':esc(H.o.name.replace(/^CPU /,''))+'に当てる目安'}</span><p><i class="${ok?'ok':''}">${t.facing!==r.f?(r.f>0?'右':'左')+'向き ':''}角度<b>${r.rel}°</b></i><i class="${pw?'ok':''}">威力<b>${r.any?'自由':r.pw}</b></i></p>`,
+   key=s+'|'+Math.round(w.left)+'|'+Math.round(w.bottom);
+  if(H.html===key)return;H.html=key;el.innerHTML=s;el.className=(s?'on':'')+(r&&r.miss?' ms':'');if(!s)return;const q=el.offsetWidth/2+6;el.style.left=clamp(w.left+w.width/2,q,Math.max(q,innerWidth-q))+'px';el.style.top=w.bottom+6+'px';}
 function drawMeteorWarn(c){}
 function drawCrate(c,cr){
   const ty=CRATE_TYPES[cr.type]||CRATE_TYPES[0];c.save();c.translate(cr.x,cr.y);
@@ -6518,7 +6574,7 @@ function drawWorld(c){
   if(G.fwDark>G.time){c.fillStyle=`rgba(4,6,30,${.55*Math.min(1,(G.fwDark-G.time)/.8)})`;c.fillRect(cam.x-50,cam.y-50,SW/cam.z+100,SH/cam.z+100);}
   drawBirth(c);drawSingu(c);drawRaijin(c);drawPillars(c);drawStars(c);sparkTails(c);blzTails(c);
   drawCoins(c);for(const p of G.projectiles)if(!p.dead&&!(p.wait>0)&&!p.shot.sum)drawShell(c,p);if(G.warm)drawDuds(c);
-  drawGuide(c);drawBolts(c);
+  hintTick();drawHint(c);drawGuide(c);drawBolts(c);
   drawLiquid(c,true);
   for(const tx of G.texts){const k=tx.life/tx.max;c.globalAlpha=1-k*k;c.font=`900 ${tx.size}px "Zen Kaku Gothic New",system-ui,sans-serif`;c.textAlign='center';c.lineWidth=4;c.strokeStyle='rgba(0,0,0,.7)';c.strokeText(tx.text,tx.x,tx.y-k*40);c.fillStyle=tx.color;c.fillText(tx.text,tx.x,tx.y-k*40);}c.globalAlpha=1;
 }
@@ -7405,7 +7461,7 @@ function drawDial(t){const c=dc,S=dial.width/132;c.setTransform(S,0,0,S,0,0);c.c
   c.strokeStyle='#4a3b1e';for(let k=0;k<=(t.ch.round?23:12);k++){const a=-k*15*RAD,m=k%3===0;c.lineWidth=m?2.6:1.3;c.beginPath();c.moveTo(cx+Math.cos(a)*51,cy+Math.sin(a)*51);c.lineTo(cx+Math.cos(a)*(m?43:46.500),cy+Math.sin(a)*(m?43:46.500));c.stroke();}
   {const tr=t.tiltT;c.save();c.translate(cx,cy);c.rotate(tr);c.fillStyle='#8a6a3a';c.fillRect(-47,1,94,3.4);c.fillStyle='#5e7f36';c.fillRect(-47,-.8,94,2);c.restore();} // how the ground lies under me
   const r=-worldAngle(t)*RAD;c.save();c.translate(cx,cy);c.rotate(r);c.fillStyle='#d8352a';c.strokeStyle='#4a1410';c.lineWidth=1.6;c.lineJoin='round';c.beginPath();c.moveTo(48,0);c.lineTo(-2,6);c.lineTo(-10,0);c.lineTo(-2,-6);c.closePath();c.fill();c.stroke();c.restore();
-  D(7.500,'#3b2a0c');D(5.800,'#e0a63f');
+  hintDial(c,t,cx,cy);D(7.500,'#3b2a0c');D(5.800,'#e0a63f');
   const td=t.tiltT/RAD,el=t.rel+(t.facing>0?-td:td);c.textAlign='center';c.lineJoin='round';c.strokeStyle='#f5e9c9';c.fillStyle='#2a2115';c.font='400 23px "Dela Gothic One",sans-serif';c.lineWidth=5;const tx=t.rel.toFixed(keys.fine?1:0)+'°';c.strokeText(tx,cx+3,97);c.fillText(tx,cx+3,97);
   c.font='900 9.5px "Zen Kaku Gothic New",sans-serif';c.fillStyle='#6d5a2c';c.lineWidth=3;const s2='実射角 '+el.toFixed(0)+'°';c.strokeText(s2,cx,109);c.fillText(s2,cx,109);}
 {let on=false;const set=e=>{const t=current();if(!canControl()||t.charging||!t)return;const r=dial.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=-(e.clientY-(r.top+r.height/2));if(Math.hypot(dx,dy)<r.width*.09)return;
@@ -7433,7 +7489,7 @@ function drawWind(){const c=wsCx,w=G.wind,a=clamp(Math.abs(w)/16,0,1),d=w>=0?1:-
 // where the sign goes: in the gap of the top row if there is one, otherwise just under it
 function placeWind(){const el=$('windPl'),a=$('cards').getBoundingClientRect(),l=[...$('cards').children].reduce((m,e)=>Math.max(m,e.getBoundingClientRect().right),0),r=Math.min($('topCenter').getBoundingClientRect().left,$('camBtns').getBoundingClientRect().left),w=el.offsetWidth;if(!w)return;const ok=r-l>w+24;el.style.left=(ok?(Math.abs(innerWidth/2-(l+r)/2)<(r-l-w)/2-10?innerWidth/2:(l+r)/2):innerWidth<720?Math.min(innerWidth/2,innerWidth-136-w/2):innerWidth/2)+'px';el.style.top=(ok?8:Math.max(...[...$('cards').children].map(e=>e.getBoundingClientRect().bottom),40)+10)+'px';}
 function updateHUDFrame(){const t=current();if(!t)return;$('panel').classList.toggle('off',!uiControl());const pw=t.charging?t.chargePower:0;$('gFill').style.height=pw+'%';$('gNum').textContent=Math.round(t.charging?pw:(t.lastPower??0));$('fireBtn').classList.toggle('dn',t.charging);
-  drawEye(t);const gl=$('gLast');if(t.lastPower!=null){gl.style.display='block';gl.style.bottom=t.lastPower+'%';}else gl.style.display='none';$('fuelFill').style.width=t.fuel+'%';
+  drawEye(t);hintHUD(t);const gl=$('gLast');if(t.lastPower!=null){gl.style.display='block';gl.style.bottom=t.lastPower+'%';}else gl.style.display='none';$('fuelFill').style.width=t.fuel+'%';
   const tm=$('timer'),mine=G.state==='aim'&&!t.isCPU&&isLocal(t);{const sc=G.training||G.warm?-1:Math.max(0,Math.ceil(G.timer)),phone=document.body.classList.contains('compact'),low=mine&&sc>=0&&sc<=5;tm.className=mine?low?'me warn':'me':'';document.body.classList.toggle('rest',!mine);if(low&&sc>0&&phone&&G.lastSec!==G.turnCount*100+sc){G.lastSec=G.turnCount*100+sc;const e=$('lastSec');e.textContent=sc;e.className='';void e.offsetWidth;e.className='t';}}tm.textContent=mine?(document.body.classList.contains('compact')&&!G.training&&!G.warm?'残り'+Math.max(0,Math.ceil(G.timer)):''):G.state==='aim'?(t.isCPU?'思考中…':NET.on&&isCut(t.ownerPeer)?'通信中…':'相手の番'):G.state==='flying'?'発射！':G.state==='waiting'?'同期中…':'';drawDial(t);drawWindGauge();updateWeapons();}
 // little portraits on the plates at the top
 function platePortrait(cv,ci,col){const c=cv.getContext('2d'),w=cv.width,h=cv.height;c.setTransform(1,0,0,1,0,0);c.fillStyle='#22302b';c.fillRect(0,0,w,h);c.globalAlpha=.42;c.fillStyle=col;c.fillRect(0,0,w,h);c.globalAlpha=1;c.save();c.translate(w*.46,h*.9);c.scale(h/54,h/54);drawTankShape(c,ci,col,1,0,34,{blinkPh:0});c.restore();}
@@ -7805,7 +7861,7 @@ HOW.tr={g:'<b>時間無制限</b>で練習！',gim:'訓練場では起きない�
 const howLay=()=>{const b=document.body.classList;return b.contains('pc')?'pc':b.contains('wide')?'w':'p';};
 function howCard(v,tr){const T=tr?HOW.tr:{};return`<div class="hwC" tabindex="0" role="button" aria-label="遊び方のカード。押すと裏返る">
 <div class="hwF"><h2>遊び方</h2><p class="hwG">${T.g||'<b>最後まで残れば勝ち！</b>'}</p><div class="hwD"><img src="img/how_deck_${v}.webp" alt="対戦中の操作ボタン"${v==='p'?' width="780" height="304"':v==='w'?' width="1400" height="241"':' width="1412" height="200"'}>${HOW.at[v].map((q,i)=>`<i class="hwN" style="left:${q[0]}%;top:${q[1]}%">${i+1}</i>`).join('')}</div><ol class="hwS">${HOW.steps.map((q,i)=>`<li><i class="hwN">${i+1}</i><b>${q}</b></li>`).join('')}</ol><p class="hwH"><i>タップで裏面へ（風やギミックの説明）</i></p></div>
-<div class="hwF" aria-hidden="true"><h2>もう少しくわしく</h2><ul class="hwT">${HOW.more.map(q=>`<li><img src="img/how_${q[0]}.webp" alt="" width="560" height="280" style="object-position:${q[3]}% ${q[0]==='wind'?8:50}%"><div><b>${q[1]}</b><small>${T[q[0]]||q[2]}</small></div></li>`).join('')}</ul><p class="hwP">${T.p||`1ターンは${TURN_TIME}秒。敵をタップすると自分と一緒に映る。`}<br>ルール設定の「初心者モード」で、弾道の目安が出る。</p><p class="hwH"><i>タップで表面へ</i></p></div>
+<div class="hwF" aria-hidden="true"><h2>もう少しくわしく</h2><ul class="hwT">${HOW.more.map(q=>`<li><img src="img/how_${q[0]}.webp" alt="" width="560" height="280" style="object-position:${q[3]}% ${q[0]==='wind'?8:50}%"><div><b>${q[1]}</b><small>${T[q[0]]||q[2]}</small></div></li>`).join('')}</ul><p class="hwP">${T.p||`1ターンは${TURN_TIME}秒。敵をタップすると自分と一緒に映る。`}<br>ルール設定の「初心者モード」で、タップした敵に当てる角度と威力、弾道が出る。</p><p class="hwH"><i>タップで表面へ</i></p></div>
 </div>`;}
 function howFlip(c,hit){const F=[...c.children],still=matchMedia('(prefers-reduced-motion:reduce)').matches;let side=0,busy=0;
   const swap=()=>{side=1-side;F.forEach((f,i)=>f.setAttribute('aria-hidden',i!==side));c.scrollTop=0;},flip=()=>{if(busy||!c.isConnected)return;if(hit)hit();sfx.init();sfx.P('clunk',{v:.8,rate:1.15});if(still){swap();return;}busy=1;const P='perspective(1400px) ';
