@@ -4384,7 +4384,7 @@ function reachSeal(c,x,y,s){c.save();c.translate(x,y);c.rotate(-.09);c.scale(s,s
 const reachOf=()=>{const cur=current();if(G.state!=='aim'||G.warm||!cur)return[];return G.tanks.filter(t=>t.alive&&isP(t,'shogun')&&!t.falling&&!t.knock&&(t===cur||foe(t,cur)));}; // his own turn, or that of somebody he would cut
 const reachCol=t=>{const me=myTank()||current();return me&&foe(t,me)?['255,58,58','255,226,214','70,8,22']:['255,184,66','255,250,230','58,30,8'];};
 // how plain each side is to see, [right, left]: next to nothing while everybody there is far off, plainer the nearer one comes, full once somebody is inside (rcE: since when, and on which side)
-function reachSee(t){const cur=current(),T=G.time;if(t.rcN!==G.turnCount){t.rcN=G.turnCount;t.rcT=t.rcP=T;t.rcA=[.09,.09];t.rcE={};}const to=[.09,.09];t.rcF=[0,0];
+function reachSee(t){const cur=current(),T=G.time;if(t.rcN!==G.turnCount||!t.rcA||!t.rcE){t.rcN=G.turnCount;t.rcT=t.rcP=T;t.rcA=[.09,.09];t.rcE={};}const to=[.09,.09];t.rcF=[0,0];
   for(const o of t===cur?G.tanks:[cur]){const s=o.x<t.x?1:0;let e=t.rcE[o.i];if(!o.alive||!foe(t,o)||!maNear(t,o))delete t.rcE[o.i];if(!o.alive||!foe(t,o))continue;
     if(maNear(t,o)){to[s]=1;if(!e||e.s!==s)e=t.rcE[o.i]={s,t:Math.max(T,t.rcT+.5)};const u=(T-e.t)/.42;if(u>=0&&u<1)t.rcF[s]=Math.max(t.rcF[s],1-u);}
     else to[s]=Math.max(to[s],.09+.46*Math.pow(clamp((2.8-Math.max(Math.abs(o.x-t.x)/SG.R,Math.abs(o.y-t.y)/SG.DY))/1.8,0,1),1.4));}
