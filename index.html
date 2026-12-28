@@ -741,7 +741,9 @@ body.pick.pc:not(.hd) .console{display:flex!important}body.pick.pc:not(.hd) #pic
 .begSw{display:flex;align-items:center;color:#cfdad4;background:var(--steel);border:2px solid #18201d;border-radius:9px;padding:0;cursor:pointer;font:900 11px/13px var(--zen);touch-action:manipulation}.begSw svg{width:17px;height:20px;filter:grayscale(1) brightness(.75)}.begSw.on svg{filter:none}.begSw b{font:400 12px/14px var(--dela);color:#9fb0a8}.begSw.on{box-shadow:inset 0 0 0 1.5px #3fae78}.begSw.on b{color:#7dffb4}
 #begBtn{position:absolute;left:calc(100% + 7px);top:-2px;height:calc(100% + 4px);width:42px;flex-direction:column;justify-content:center;gap:1px;pointer-events:auto}body.pc #begBtn{width:54px}body.pc #begBtn svg{width:24px;height:29px}body.pc #begBtn b{font-size:14px;line-height:17px}body.launch #begLob{opacity:0;pointer-events:none;transition:opacity .25s}body.pick #begLob{display:none}
 #begLob{position:absolute;top:52px;right:8px;z-index:3;width:62px;flex-direction:column;gap:2px;padding:5px 2px 6px;text-align:center}body.wide:not(.pc) #begLob{width:48px;font-size:10px;line-height:12px}body.pc #begLob{top:56px;right:8px;width:auto;flex-direction:row;gap:8px;padding:8px 14px;font-size:13px}body.pc #begLob br{display:none}body.pc #begLob b{font-size:15px}
-#aimHint{position:absolute;z-index:1;transform:translateX(-50%);display:none;width:max-content;max-width:94vw;padding:3px 11px 5px;border:2px solid #18201d;border-radius:10px;background:#12251df0;box-shadow:inset 0 0 0 1.5px #3fae78,0 4px 10px #0007;color:#dff5e8;text-align:center;pointer-events:none;font:800 11.5px/1.35 "Zen Kaku Gothic New",sans-serif}#aimHint.on{display:block}#aimHint.ms{box-shadow:inset 0 0 0 1.5px #ff9a3c,0 4px 10px #0007}#aimHint>span{display:block}#aimHint>b{font-size:14px;color:#7dffb4}#aimHint p{margin:0;display:flex;gap:13px;justify-content:center;white-space:nowrap}#aimHint i{font-style:normal}#aimHint u{text-decoration:none;margin-left:3px}#aimHint i b{font:400 20px/1.15 var(--dela);color:#7dffb4;margin-left:4px}#aimHint.ms i b{color:#ffb066}#aimHint i.ok b{color:#fff;text-shadow:0 0 8px #3dff9a,0 0 3px #3dff9a}body.pc #aimHint{font-size:13px;padding:4px 15px 6px}body.pc #aimHint i b{font-size:25px}
+#begLob.new{animation:begGl 2.4s ease-in-out infinite}@keyframes begGl{0%,100%{box-shadow:0 0 3px #7dffb400}50%{box-shadow:0 0 13px 3px #7dffb4a6;border-color:#4fbf86}}@media (prefers-reduced-motion:reduce){#begLob.new{animation:none;box-shadow:0 0 10px 2px #7dffb480}}
+#begCard{position:fixed;left:50%;top:44%;z-index:7002;transform:translate(-50%,-50%);box-sizing:border-box;width:min(330px,90vw);padding:9px 10px 10px;border:4px solid var(--ink);border-radius:15px;background:var(--brass);box-shadow:0 12px 30px #000b,inset 0 0 0 2px #fff5;color:var(--ink);text-align:center;cursor:pointer;animation:begIn .22s cubic-bezier(.25,1.2,.5,1)}@keyframes begIn{from{opacity:0;transform:translate(-50%,-42%) scale(.93)}}@media (prefers-reduced-motion:reduce){#begCard{animation:none}}
+#begCard h2{margin:0 0 7px;font:400 19px/24px var(--dela)}#begCard div{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}#begCard figure{margin:0;border:3px solid var(--ink);border-radius:9px;background:var(--cream);overflow:hidden}#begCard svg{display:block;width:100%;background:#26332d;border-bottom:3px solid var(--ink)}#begCard figcaption{font:400 15px/25px var(--dela)}#begCard p{margin:8px 0 0;font:900 14px/18px var(--zen)}body.pc #begCard{width:400px}
 #gHint{position:absolute;left:0;right:0;z-index:2;pointer-events:none;box-sizing:border-box;border:2px solid #7dffb4;background:rgba(40,230,130,.34)}#gHint.ms{border-color:#ffb066;background:rgba(255,150,60,.3)}
 #gEye{position:absolute;left:0;right:0;z-index:2;pointer-events:none;box-sizing:border-box;border:2px solid #fff;background:rgba(60,220,255,.62);box-shadow:0 0 9px 2px #35d6ff;animation:eyeb .8s ease-in-out infinite}@keyframes eyeb{50%{background:rgba(60,220,255,.3)}}
 .pskl{display:flex;align-items:baseline;gap:8px;margin:0;font-size:12.5px;line-height:17px;font-weight:800}.pskl i{flex:none;font-style:normal;font-size:11px;background:#a5471b;color:#fff;border-radius:4px;padding:0 7px}.pskl b{flex:none;font-size:inherit;color:inherit}
@@ -4497,7 +4499,7 @@ function sumAdd(t,dm,by,lim){if(t.smT!==G.turnCount){t.smT=G.turnCount;t.smD=t.s
 function sumEnd(){if(!G.smO||G.projectiles.some(p=>!p.dead&&p.shot.sum))return;G.smO=0;for(const t of G.tanks)if(t.smT===G.turnCount&&t.smD>0)sumPay(t,t.smB);}
 const angT=c=>c.round?'射角は全方位':`射角${c.aMin}〜${c.aMax}°`;
 const hpFor=h=>Math.round(h*(1+.1*Math.max(0,(G.hpN||0)-3)));
-function setupMatch(seed,type,pl,diff,weather,old,old9){angOld(old);blzOld(old9);G.hpN=type==='training'?0:pl.length;if(type==='moon'&&weather!=='calm')weather='clear';
+function setupMatch(seed,type,pl,diff,weather,old,old9){if(SV.get('fb_begsee')===null){SV.set('fb_begsee','1');syncBegin();}angOld(old);blzOld(old9);G.hpN=type==='training'?0:pl.length;if(type==='moon'&&weather!=='calm')weather='clear';
   G.settings.diff=diff;
   if(PANO[type])panoOf(type);SHARP.want(PANO[type]?type:'fortress');G.terrain=PRE.take(seed,type)||new Terrain(seed,type);
   G.team=pl.length>=2&&pl.every(p=>p.tm===0||p.tm===1)&&new Set(pl.map(p=>p.tm)).size===2;G.teamLast=[-1,-1];
@@ -6460,7 +6462,7 @@ function drawGuide(c){if(!G.settings.beginner||G.state!=='aim')return;const t=cu
 // ===== beginner mode: the angle and the power that hit the enemy in focus, and the whole path of that shot =====
 //  Worked out with the simulation the CPU uses, a few milliseconds per frame, and again only when something it depends on has changed.
 //  It only reads the match: nothing here is sent to the others or changes what a shot does.
-const HINT={k:'',due:0,gen:null,r:null,st:'',o:null,ms:0};
+const HINT={k:'',due:0,gen:null,r:null,st:'',ms:0};
 function hintFoe(t){const o=lockOf(t);if(o)return foe(t,o)?o:null;const F=G.tanks.filter(q=>foe(t,q));return F.length===1?F[0]:null;} // the last one left needs no tap
 const hintAims=sh=>!(sh.instant||sh.heal||sh.shield||sh.build||sh.warp||sh.coin); // the others are not shot at anybody
 // does this simulated shot do something to o?
@@ -6480,15 +6482,15 @@ function* hintGen(t,o,wi){const sh=shotOf(t,wi),e=env(),tilt=t.tiltT,[lo,hi]=t.c
   for(const q of L.slice(0,4))for(let a=Math.max(lo,q.rel-2);a<=Math.min(hi,q.rel+2);a+=sh.rail?.5:1)for(let p=sh.rail?100:Math.max(8,q.pw-4);p<=Math.min(100,q.pw+4);p++){const v=at(q.f,a,p);yield;if(!v)continue;
     let s=sh.rail?v*2:v*.6;if(!sh.rail)for(const k of[1,2,3])s+=(.24-.05*k)*(at(q.f,a,p-k)+at(q.f,a,p+k));yield;s+=.3*(at(q.f,a-1,p)+at(q.f,a+1,p));s*=q.f===to?1:.8;if(!best||s>best.s)best={s,f:q.f,rel:a,pw:p};}
   let miss=0;if(best){let a=best.pw,b=best.pw;if(!sh.rail){while(a>5&&at(best.f,best.rel,a-1))a--;while(b<100&&at(best.f,best.rel,b+1))b++;}best.lo=a;best.hi=b;}
-  else if(near.d<1e9){miss=1;for(let k=0;k<2;k++){const c={...near};for(let a=-2;a<=2;a++)for(let p=-3;p<=3;p++){val(c.f,clamp(c.rel+a,lo,hi),sh.rail?100:clamp(c.pw+p,5,100));yield;}}best=near;best.far=Math.abs(near.x-x)<Math.abs(o.x-x)-90&&near.pw>=94&&Math.sin(worldAngleOf(near.rel,near.f,tilt)*RAD)>.5?1:0;}
+  else if(near.d<1e9){miss=1;for(let k=0;k<2;k++){const c={...near};for(let a=-2;a<=2;a++)for(let p=-3;p<=3;p++){val(c.f,clamp(c.rel+a,lo,hi),sh.rail?100:clamp(c.pw+p,5,100));yield;}}best=near;}
   if(!best)return null;
   // once more, writing down the way
   const P=G.simP=[];G.slowSim=true;G.snK='';let r=null;try{r=simulateShot(t,x,y,worldAngleOf(best.rel,best.f,tilt),best.pw,e,sh);}finally{G.simP=null;G.slowSim=false;G.snK='';}
-  return{f:best.f,rel:Math.round(best.rel*2)/2,pw:Math.round(best.pw),lo:best.lo,hi:best.hi,miss,far:best.far,any:sh.rail?1:0,rg:hintRange(best.lo??best.pw,best.hi??best.pw,G.turnCount*61+o.i*7+wi),P,end:sh.rail&&!miss?[o.x,o.y-HC]:r&&r.x>-900?[r.x,r.y]:P[P.length-1],x,y,sh};}
+  return{f:best.f,rel:Math.round(best.rel*2)/2,pw:Math.round(best.pw),lo:best.lo,hi:best.hi,miss,any:sh.rail?1:0,rg:hintRange(best.lo??best.pw,best.hi??best.pw,G.turnCount*61+o.i*7+wi),P,end:sh.rail&&!miss?[o.x,o.y-HC]:r&&r.x>-900?[r.x,r.y]:P[P.length-1],x,y,sh};}
 function hintOn(t){return!!(G.settings.beginner&&G.state==='aim'&&!G.warm&&!G.intro&&!G.gate&&t&&t.alive&&!t.isCPU&&isLocal(t)&&!onFoot(t));}
 function hintTick(){const H=HINT,t=current();if(!hintOn(t)){H.k='';H.gen=null;H.r=null;H.st='';return;}
   const wi=canUse(t,t.weapon)?t.weapon:0,sh=shotOf(t,wi);if(!hintAims(sh)){H.k='';H.gen=null;H.r=null;H.st='';return;}
-  const o=hintFoe(t);H.o=o;if(!o){H.k='';H.gen=null;H.r=null;H.st='tap';return;}if(t.charging&&H.r)return;
+  const o=hintFoe(t);if(!o){H.k='';H.gen=null;H.r=null;H.st='tap';return;}if(t.charging&&H.r)return;
   const T=G.terrain,k=[G.turnCount,t.i,wi,t.od||0,t.x,t.y,t.tiltT.toFixed(3),o.i,T.version,G.wind,G.weather,G.coins.length,G.tanks.map(q=>q.alive?[Math.round(q.x),Math.round(q.y),q.facing*(q===t?0:1),q.shield?1:0,q.gale?1:0]:'').join(),(G.fields||[]).map(f=>f.k+Math.round(f.x)).join()].join();
   if(k!==H.k){H.k=k;H.due=G.time+(H.r||H.gen?.22:0);H.gen=null;H.r=null;H.st='calc';H.ms=0;}
   if(H.st!=='calc'||t.falling||t.knock||G.time<H.due)return;if(!H.gen)H.gen=hintGen(t,o,wi);
@@ -6504,15 +6506,10 @@ function drawHint(c){const H=HINT,r=H.r,t=current();if(!r||!hintOn(t))return;
   c.strokeStyle='rgba(8,24,18,.62)';c.lineWidth=w*2.1;c.stroke(r.path);c.strokeStyle=col;c.lineWidth=w;c.stroke(r.path);c.setLineDash([]);
   if(E){const R=(9+1.5*Math.sin(G.time*5))/z;for(const[lw,s]of[[w*2.1,'rgba(8,24,18,.62)'],[w,col]]){c.lineWidth=lw;c.strokeStyle=s;c.beginPath();c.arc(E[0],E[1],R,0,6.2832);if(r.miss){c.moveTo(E[0]-R*.6,E[1]-R*.6);c.lineTo(E[0]+R*.6,E[1]+R*.6);c.moveTo(E[0]+R*.6,E[1]-R*.6);c.lineTo(E[0]-R*.6,E[1]+R*.6);}else for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){c.moveTo(E[0]+a*R*.7,E[1]+b*R*.7);c.lineTo(E[0]+a*R*1.6,E[1]+b*R*1.6);}c.stroke();}}
   c.restore();}
-// the figures: a sign under the wind sign, a mark on the dial, a mark on the gauge
+// a mark on the dial, a band on the gauge
 function hintDial(c,t,cx,cy){const r=HINT.r;if(!r||!hintOn(t))return;const a=-worldAngleOf(r.rel,r.f,t.tiltT)*RAD,ok=hintSame(t,r);c.save();c.translate(cx,cy);c.rotate(a);c.strokeStyle='#0d1311';c.fillStyle=r.miss?'#ff9a3c':'#19c46b';c.lineJoin='round';c.lineWidth=2.6;c.beginPath();c.moveTo(45,0);c.lineTo(63,-9);c.lineTo(63,9);c.closePath();c.stroke();c.fill();if(!ok){c.setLineDash([4,3.5]);c.lineWidth=2.4;c.strokeStyle=c.fillStyle;c.beginPath();c.moveTo(12,0);c.lineTo(45,0);c.stroke();}c.restore();}
-function hintHUD(t){let g=$('gHint'),el=$('aimHint');if(!g){g=document.createElement('div');g.id='gHint';$('gauge').appendChild(g);el=document.createElement('div');el.id='aimHint';$('windPl').after(el);}
-  const H=HINT,on=hintOn(t)&&!!H.st,r=on?H.r:null;g.style.display=r&&!r.any?'block':'none';if(r&&!r.any){const[a,b]=r.rg;g.className=r.miss?'ms':'';g.style.bottom=a+'%';g.style.height=b-a+'%';}
-  const ok=r&&hintSame(t,r),pw=t.charging&&r&&!r.any&&t.chargePower>=r.rg[0]&&t.chargePower<=r.rg[1],w=$('windPl').getBoundingClientRect(),
-   s=!on?'':H.st==='tap'?'<b>敵をタップ</b><span>当てる角度と威力が出る</span>':H.st==='calc'?'<span>目安を計算中…</span>':H.st==='none'?'<span>この技では、ここから当てられない</span>':
-    `<span>${r.miss?r.far?'遠くて届かない。一番近い目安':'さえぎられて当たらない。一番近い目安':esc(H.o.name.replace(/^CPU /,''))+'に当てる目安'}</span><p><i class="${ok?'ok':''}">${t.facing!==r.f?(r.f>0?'右':'左')+'向き ':''}角度<b>${r.rel}°</b></i><i class="${pw?'ok':''}">威力<b>${r.any?'自由':r.rg.join('〜')}</b>${r.any?'':'<u>のどれか</u>'}</i></p>`,
-   key=s+'|'+Math.round(w.left)+'|'+Math.round(w.bottom);
-  if(H.html===key)return;H.html=key;el.innerHTML=s;el.className=(s?'on':'')+(r&&r.miss?' ms':'');if(!s)return;const q=el.offsetWidth/2+6;el.style.left=clamp(w.left+w.width/2,q,Math.max(q,innerWidth-q))+'px';el.style.top=w.bottom+6+'px';}
+function hintHUD(t){let g=$('gHint');if(!g){g=document.createElement('div');g.id='gHint';$('gauge').appendChild(g);}
+  const r=hintOn(t)?HINT.r:null;g.style.display=r&&!r.any?'block':'none';if(r&&!r.any){const[a,b]=r.rg;g.className=r.miss?'ms':'';g.style.bottom=a+'%';g.style.height=b-a+'%';}}
 function drawMeteorWarn(c){}
 function drawCrate(c,cr){
   const ty=CRATE_TYPES[cr.type]||CRATE_TYPES[0];c.save();c.translate(cr.x,cr.y);
@@ -7380,9 +7377,14 @@ function refreshTitle(){const s=G.settings;s.humans=Math.min(s.humans,s.players)
 seg('optRes',RES.L,null,v=>setRes(v));
 seg('optBegin',[['off','オフ'],['on','オン']],null,v=>setBegin(v==='on'));
 // beginner mode: three switches (rules, lobby, beside the wind sign), one setting
-function syncBegin(){const on=!!G.settings.beginner;for(const id of['begBtn','begLob']){const b=$(id);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.setAttribute('aria-label','初心者モード '+(on?'オン':'オフ'));b.querySelector('b').textContent=on?'オン':'オフ';}for(const b of $('optBegin').children)b.classList.toggle('on',(b.dataset.v==='on')===on);}
-function setBegin(v){G.settings.beginner=v;try{SV.set('fb_begin',v?'1':'0');}catch(e){}syncBegin();}
-for(const id of['begBtn','begLob'])$(id).onclick=e=>{e.stopPropagation();sfx.init();setBegin(!G.settings.beginner);sfx.P('clunk',{v:.8,rate:G.settings.beginner?1.25:.9});if(id==='begBtn')showBanner('初心者モード '+(G.settings.beginner?'オン':'オフ'),G.settings.beginner?'#7dffb4':'#dfe6e2',G.settings.beginner?'自分の番に、当てる角度と威力が出る':'',1.2);};
+function syncBegin(){const on=!!G.settings.beginner;$('begLob').classList.toggle('new',!on&&SV.get('fb_begin')===null&&SV.get('fb_begsee')===null);for(const id of['begBtn','begLob']){const b=$(id);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.setAttribute('aria-label','初心者モード '+(on?'オン':'オフ'));b.querySelector('b').textContent=on?'オン':'オフ';}for(const b of $('optBegin').children)b.classList.toggle('on',(b.dataset.v==='on')===on);}
+function setBegin(v){const up=v&&!G.settings.beginner;G.settings.beginner=v;try{SV.set('fb_begin',v?'1':'0');}catch(e){}syncBegin();begCard(up);}
+// what it helps with, the moment it is switched on: gone with the next touch, and by itself during a match
+let begOff=null;
+function begCard(on){if(begOff)begOff();if(!on)return;const z=document.createElement('div'),tile=(d,n)=>`<figure><svg viewBox="0 0 60 44" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">${d}</svg><figcaption>${n}</figcaption></figure>`;z.id='begCard';z.setAttribute('role','status');
+  z.innerHTML=`<h2>初心者モード</h2><div>${tile('<path d="M13 37H50" stroke="#fff6dc" stroke-width="3"/><path d="M41 37A28 28 0 0 0 33 17.500" stroke="#fff6dc" stroke-width="2.500" stroke-dasharray="1 5"/><path d="M13 37L36 14" stroke="#7dffb4" stroke-width="4"/><path d="M39 11L36.500 21L29 13.500Z" fill="#7dffb4" stroke="#7dffb4" stroke-width="2"/>','角度')}${tile('<rect x="21" y="5" width="18" height="34" rx="4" fill="#0f1714" stroke="#fff6dc" stroke-width="2.500"/><rect x="23" y="12" width="14" height="11" fill="#2ee68a" stroke="#c9ffe0" stroke-width="1.500"/><path d="M44 17.500L50 13.500V21.500Z" fill="#7dffb4"/>','威力')}${tile('<path d="M9 35C17 4 38 3 48 29" stroke="#7dffb4" stroke-width="3.500" stroke-dasharray="4 6"/><circle cx="49" cy="34" r="5.500" stroke="#ff6a4a" stroke-width="3"/><circle cx="8" cy="37" r="3.500" fill="#fff6dc"/>','弾道')}</div><p>敵をタップすると出る</p>`;document.body.appendChild(z);
+  const off=()=>{begOff=null;clearTimeout(h);removeEventListener('pointerdown',off,true);removeEventListener('keydown',off,true);z.remove();},h=setTimeout(off,G.state==='title'?12000:4500);begOff=off;addEventListener('pointerdown',off,true);addEventListener('keydown',off,true);}
+for(const id of['begBtn','begLob'])$(id).onclick=e=>{e.stopPropagation();sfx.init();setBegin(!G.settings.beginner);sfx.P('clunk',{v:.8,rate:G.settings.beginner?1.25:.9});if(id==='begBtn'&&!G.settings.beginner)showBanner('初心者モード オフ','#dfe6e2','',1.2);};
 try{G.settings.beginner=SV.get('fb_begin')==='1';syncBegin();}catch(e){}
 seg('optBots',[1,2,3,4,5].map(n=>[n,n+'体']),null,v=>G.settings.tbots=+v);
 seg('optMode2',[['br','バトルロイヤル'],['team','チームバトル']],null,v=>G.settings.mode=v);
