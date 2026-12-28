@@ -3421,6 +3421,7 @@ function landKnock0(t){{const T=G.terrain;if(T.owg){const x=Math.round(t.x);let 
   t.falling=false;t.vy=0;t.fallAcc=0;t.fallFrom=t.y;}
 function updateTank(t,dt){
   if(!t.alive||t.ride)return;
+  if(t.roll&&!t.sl&&!t.knock)unroll(t); // a roll can run out in mid-slope, right where it turns back: up on its feet again
   const rV=rvOn(t);t.tiltT=rV&&rV.h?-rV.h*rV.a:t.hug&&G.time-t.hugT<.14?-t.hug*t.hugA:tiltFor(t,t.x,t.y);t.tilt+=(t.tiltT-t.tilt)*Math.min(1,dt*(t.hug?16:10));t.recoil=Math.max(0,t.recoil-dt*3.5);t.hurt=Math.max(0,t.hurt-dt*2.2);
   if(G.warm&&t.zq)return; // free play online: the others are where they say they are
   if(NET.on&&G.state==='aim'&&t===current()&&!isLocal(t))return; // remote actor: position comes from playback
