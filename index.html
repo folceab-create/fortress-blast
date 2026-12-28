@@ -6494,7 +6494,7 @@ function hintTick(){const H=HINT,t=current();if(!hintOn(t)){H.k='';H.gen=null;H.
   if(H.st!=='calc'||t.falling||t.knock||G.time<H.due)return;if(!H.gen)H.gen=hintGen(t,o,wi);
   const a=performance.now();try{for(;;){const q=H.gen.next();if(q.done){H.gen=null;H.r=q.value;H.st=H.r?H.r.miss?'miss':'ok':'none';break;}if(performance.now()-a>8)break;}}catch(e){console.error(e);H.gen=null;H.st='none';}H.ms+=performance.now()-a;}
 // which range it is stays the same for the whole turn against the same enemy
-function hintRange(lo,hi,n){let W=20;for(;;W+=5){const L=[];for(let a=0;a+W<=100;a+=5)if(a<=lo&&a+W>=hi)L.push(a);if(L.length){const a=L[Math.floor(aHash(n)*L.length)];return[a,a+W];}if(W>=100)return[0,100];}}
+function hintRange(lo,hi,n){let W=30;for(;;W+=5){const L=[];for(let a=0;a+W<=100;a+=5)if(a<=lo&&a+W>=hi)L.push(a);if(L.length){const a=L[Math.floor(aHash(n)*L.length)];return[a,a+W];}if(W>=100)return[0,100];}}
 const hintSame=(t,r)=>t.facing===r.f&&Math.abs(t.rel-r.rel)<.75;
 // the path as a dashed line, open circles where the angle or the target is off
 function drawHint(c){const H=HINT,r=H.r,t=current();if(!r||!hintOn(t))return;
