@@ -3296,7 +3296,7 @@ const RAD=Math.PI/180,MOVE_SPEED=46,FUEL_PER_PX=.55;
 class Tank{
   constructor(i,name,color,isCPU,x,y,ci){
     const ch=CHARS[ci]||CHARS[0];
-    Object.assign(this,{i,name,color,isCPU,x,y,ci:CHARS.indexOf(ch),ch,maxHp:hpFor(ch.hp),hp:hpFor(ch.hp),alive:true,vy:0,falling:false,fallFrom:y,fallAcc:0,moveAcc:0,fuel:100,charging:false,chargePower:0,lastPower:null,lastTrail:null,weapon:0,tilt:0,tiltT:0,dmgDealt:0,kills:0,lastHitBy:null,turnsTaken:0,ammo2:ch.shots[1].ammo||0,ss:0,boost:0,shield:0,picked:[],tread:0,recoil:0,hurt:0,blinkPh:Math.random()*4,moving:false,px:x,threats:[],firedFrom:null});
+    Object.assign(this,{i,name,color,isCPU,x,y,ci:CHARS.indexOf(ch),ch,maxHp:hpFor(ch),hp:hpFor(ch),alive:true,vy:0,falling:false,fallFrom:y,fallAcc:0,moveAcc:0,fuel:100,charging:false,chargePower:0,lastPower:null,lastTrail:null,weapon:0,tilt:0,tiltT:0,dmgDealt:0,kills:0,lastHitBy:null,turnsTaken:0,ammo2:ch.shots[1].ammo||0,ss:0,boost:0,shield:0,picked:[],tread:0,recoil:0,hurt:0,blinkPh:Math.random()*4,moving:false,px:x,threats:[],firedFrom:null});
     this.facing=x<W/2?1:-1;this.rel=clamp(45,ch.aMin,ch.aMax);
   }
 }
@@ -5246,8 +5246,10 @@ function sumPay(t,by){const d=Math.round(t.smD);t.smD=t.smC?t.smD-d:0;if(d<=0||!
 function sumAdd(t,dm,by,lim){if(t.smT!==G.turnCount){t.smT=G.turnCount;t.smD=t.smR=0;}if(lim){dm=clamp(lim-t.smR,0,dm);t.smR+=dm;}t.smC=lim?1:0;t.smD+=dm;t.smB=by;G.smO=1;if(t.smD>=SUM_D)sumPay(t,by);}
 function sumEnd(){if(!G.smO||G.projectiles.some(p=>!p.dead&&p.shot.sum))return;G.smO=0;for(const t of G.tanks)if(t.smT===G.turnCount&&t.smD>0)sumPay(t,t.smB);}
 const angT=c=>c.round?'射角は全方位':`射角${c.aMin}〜${c.aMax}°`;
-const hpFor=h=>Math.round(h*(1+.1*Math.max(0,(G.hpN||0)-3)));
-function setupMatch(seed,type,pl,diff,weather,old,old9){if(SV.get('fb_begsee')===null){SV.set('fb_begsee','1');syncBegin();}angOld(old);blzOld(old9);G.hpN=type==='training'?0:pl.length;if(type==='moon'&&weather!=='calm')weather='clear';
+// a tenth more life for everybody since 12/28 (the numbers above are from before it). With an older page in the room the whole match is played with those (G.hpO, told by the host: g.hp)
+for(const c of CHARS){c.hp0=c.hp;c.hp=Math.round(c.hp*11/10);}
+const hpFor=ch=>Math.round((G.hpO?ch.hp0:ch.hp)*(1+.1*Math.max(0,(G.hpN||0)-3)));
+function setupMatch(seed,type,pl,diff,weather,old,old9,oldHp){G.hpO=oldHp?1:0;if(SV.get('fb_begsee')===null){SV.set('fb_begsee','1');syncBegin();}angOld(old);blzOld(old9);G.hpN=type==='training'?0:pl.length;if(type==='moon'&&weather!=='calm')weather='clear';
   G.settings.diff=diff;
   if(PANO[type])panoOf(type);SHARP.want(PANO[type]?type:'fortress');G.terrain=PRE.take(seed,type)||new Terrain(seed,type);
   G.team=pl.length>=2&&pl.every(p=>p.tm===0||p.tm===1)&&new Set(pl.map(p=>p.tm)).size===2;G.teamLast=[-1,-1];
@@ -7809,7 +7811,7 @@ async function enterRoom(code,asHost,K){
   const key=await newKey(),r=roomView(code);LK.reset();NET.key=key;NET.tk=K||null;NET.claim=null;NET.ownSeen=null;NET.ownJ='';NET.rid=asHost?rnd(8):null;
   NET.r=r;NET.code=code;NET.host=asHost;NET.hostPeer=null;NET.lastHostPr=null;NET.ignoreGame=null;NET.hostSeen=false;NET.watch=null;NET.parts=null;NET.job=null;NET.fresh=0;NET.me=null;NET.jt=Date.now();NET.known=new Set();
   r.onPeers(onPeersChange,e=>{setNetStatus('ルームとの接続が切れました（'+((e&&e.code)||'error')+'）');});
-  await r.presence({nc:14,n2:14,n3:14,n4:14,n5:14,n6:CHARS.length,nm:myName(),rr:RT.sent=RT.r(),ch:NET.myChar,sk:SKIN.mine,jt:NET.jt,host:asHost?1:null,game:null,turn:null,aim:null,fire:null,lobby:null,want:null,got:null,sit:null,snap:null,rv:1,mv:25,rdy:null,rgo:null,go:null,wq:null,ws:null,hb:1,bye:null,rt:null,own:null,bk:key?key[1]:null,rid:NET.rid});
+  await r.presence({nc:14,n2:14,n3:14,n4:14,n5:14,n6:CHARS.length,nm:myName(),rr:RT.sent=RT.r(),ch:NET.myChar,sk:SKIN.mine,jt:NET.jt,host:asHost?1:null,game:null,turn:null,aim:null,fire:null,lobby:null,want:null,got:null,sit:null,snap:null,rv:1,mv:26,rdy:null,rgo:null,go:null,wq:null,ws:null,hb:1,bye:null,rt:null,own:null,bk:key?key[1]:null,rid:NET.rid});
   if(asHost){NET.hostPeer=myPeer();hostLobbyPresence();}
 }
 async function leaveRoom(){const r=NET.r;NET.r=null;NET.code=null;NET.host=false;NET.hostPeer=null;NET.on=false;NET.gameId=null;NET.watch=null;NET.job=null;NET.me=null;NET.claim=null;NET.ownSeen=null;LK.reset();BK.free();roomAdvert();try{if(r)await r.leave();}catch(e){}renderLobby();drawRooms();}
@@ -8108,14 +8110,14 @@ function hostStart(){
   if(G.settings.mode==='team'){const tm=fixTeams(teamsArr().slice(0,pl.length));pl.forEach((p,i)=>p.t=tm[i]);}
   const types=Object.keys(MAPS).filter(k=>!oldStagePeers(k).length),type=G.settings.map==='random'?types[Math.floor(Math.random()*types.length)]:G.settings.map;
   const g={id:Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36),seed:(Math.random()*2**31)|0,type,pl,diff:G.settings.diff,w:wxFor(type)[Math.floor(Math.random()*wxFor(type).length)],host:me};
-  g.rm=G.settings.map==='random'?1:0;g.fi=Math.floor(Math.random()*pl.length);g.rd=1;g.rk=1;g.sp=NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=5)?1:0;g.th=NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=15)?2:NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=7)?1:0;g.an=NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=8)?1:0;g.bz=NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=14)?3:NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=12)?2:NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=9)?1:0;g.wr=NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=10)?1:0;if(sw)g.sw=1;netSend({game:g,turn:null,aim:null,fire:null,go:null,own:null});beginOnline(g);
+  g.rm=G.settings.map==='random'?1:0;g.fi=Math.floor(Math.random()*pl.length);g.rd=1;g.rk=1;g.sp=NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=5)?1:0;g.th=NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=15)?2:NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=7)?1:0;g.an=NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=8)?1:0;g.bz=NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=14)?3:NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=12)?2:NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=9)?1:0;g.wr=NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=10)?1:0;g.hp=NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=26)?1:0;if(sw)g.sw=1;netSend({game:g,turn:null,aim:null,fire:null,go:null,own:null});beginOnline(g);
 }
 function startOnlineMatch(g){G.training=false;G.paused=false;$('pauseMenu').classList.add('hidden');$('trainPanel').classList.add('hidden');
   if(!g||!MAPS[g.type]||!Array.isArray(g.pl)||g.pl.length<2||g.pl.length>8)return;
   if(NET.on&&NET.gameId&&NET.gameId!==g.id)RT.drop(NET.gameId); // started anew before the end: the old one counts for nobody
   NET.on=true;NET.gameId=g.id;NET.job=null;NET.served=new Map();NET.fresh=0;NET.turnN=0;NET.firedN=-1;NET.pending=null;NET.lastAim='';NET.aimT=0;NET.rb=null;
   const host=str(g.host,64);
-  setupMatch(num(g.seed)|0,g.type,g.pl.map(p=>({name:str(p&&p.n,12).trim()||'プレイヤー',cpu:!!(p&&p.c),ci:clamp(num(p&&p.ci,0)|0,0,CHARS.length-1),r:p&&p.r,owner:p&&p.c?host:str(p&&p.p,64),tm:p&&(p.t===0||p.t===1)?p.t:undefined})),DIFFS[g.diff]?g.diff:'normal',WEATHERS[g.w]?g.w:'clear',g.an!==1,g.bz===3?undefined:g.bz===2?2:g.bz===1?1:0);G.rk=g.rk===1?1:0;G.sp=g.sp===1?1:0;G.thr=g.th===2?2:g.th===1?1:0;G.wlr=g.wr===1?1:0;RT.note='';
+  setupMatch(num(g.seed)|0,g.type,g.pl.map(p=>({name:str(p&&p.n,12).trim()||'プレイヤー',cpu:!!(p&&p.c),ci:clamp(num(p&&p.ci,0)|0,0,CHARS.length-1),r:p&&p.r,owner:p&&p.c?host:str(p&&p.p,64),tm:p&&(p.t===0||p.t===1)?p.t:undefined})),DIFFS[g.diff]?g.diff:'normal',WEATHERS[g.w]?g.w:'clear',g.an!==1,g.bz===3?undefined:g.bz===2?2:g.bz===1?1:0,g.hp!==1);G.rk=g.rk===1?1:0;G.sp=g.sp===1?1:0;G.thr=g.th===2?2:g.th===1?1:0;G.wlr=g.wr===1?1:0;RT.note='';
   {const fi=num(g.fi,-1);G.firstIdx=Number.isInteger(fi)&&fi>=0&&fi<G.tanks.length?fi:null;}applyOwn(1);if(g.rd===1&&!NET.watch)gateOpen('net');else startIntro();
   const mine=G.tanks.find(t=>!t.isCPU&&t.ownerPeer===myPeer());if(!NET.host)netSend({sit:mine?null:g.id});if(g.sw)setTimeout(()=>showBanner('キャラを変更しました','#ffd98a','古いページの人がいるので、新しいキャラは使えません。再読み込みで直ります',3),600);
   if(mine)setTimeout(()=>{if(NET.on&&G.turnCount===0&&!G.intro&&!G.gate)showBanner(`あなたは ${mine.name}`,mine.color,'この色の戦車を操作します',1.6);},1700);
@@ -8255,7 +8257,7 @@ try{const hd=window.claude?.hot;if(hd){if(hd.data&&hd.data.settings)Object.assig
 // =====================================================================
 function charCardHTML(i){const ch=CHARS[i],bar=(v,m)=>`<i><b style="width:${Math.round(v/m*100)}%"></b></i>`;
   return`<canvas width="240" height="132" data-ci="${i}"></canvas><div class="in"><h3>${esc(ch.name)}<small>${esc(ch.role)}</small></h3><p class="d">${esc(ch.sd||ch.desc)}</p><p class="pskl"><i>特性</i><b>${esc(ch.ps[0])}</b><span>${esc(ch.ps[1])}</span></p><p class="d cb">${esc(ch.sc||"")}</p>
-  <div class="stat"><span>体力</span>${bar(ch.hp,140)}<em>${ch.hp}</em></div>
+  <div class="stat"><span>体力</span>${bar(ch.hp,154)}<em>${ch.hp}</em></div>
   <div class="stat"><span>移動</span>${bar(ch.move,1.4)}<em>${ch.move<.8?'遅い':ch.move>1.15?'速い':'普通'}</em></div>
   <div class="stat"><span>登坂</span>${bar(ch.climb-40,35)}<em>${ch.climb}°まで</em></div>
   <div class="stat"><span>射角</span><i><b style="margin-left:${ch.round?0:ch.aMin/90*100}%;width:${ch.round?100:(ch.aMax-ch.aMin)/90*100}%"></b></i><em>${ch.round?'全方位':ch.aMin+'〜'+ch.aMax+'°'}</em></div>
@@ -8373,7 +8375,7 @@ function setHero(i){if(PS){slotsArr()[PS.i]=i;setTimeout(saveRules,0);if(NET.hos
 const HR={pos:0,to:0,v:0,drag:null,raf:0,els:new Map(),gap:212};
 const heroList=()=>[...CHARS.keys(),-1];
 function heroCardEl(ci){let el=HR.els.get(ci);if(el)return el;const ch=CHARS[ci],bar=(l,v)=>`<div><span>${l}</span><i><b style="width:${Math.round(clamp(v,.06,1)*100)}%"></b></i></div>`;el=document.createElement('div');el.className='hc';el.dataset.ci=ci;
-  el.innerHTML=`<div class="hf"><div class="fa"><canvas width="412" height="384"></canvas><div class="heroPl">${ch?`<h3 class="${ch.name.length>7?'l':''}">${esc(ch.name)}</h3><p>${esc(ch.role)}・${angT(ch)}</p>${bar('体力',(ch.hp-60)/65)}${bar('移動',(ch.move-.3)/1.5)}${bar('登坂',(ch.climb-38)/46)}`:'<h3>ランダム</h3><p style="margin-top:14px">だれが来るかは<br>出撃してからのお楽しみ</p>'}</div>${ch?'<span class="tip">タップで裏返す</span>':''}</div><div class="bk"></div></div>`;
+  el.innerHTML=`<div class="hf"><div class="fa"><canvas width="412" height="384"></canvas><div class="heroPl">${ch?`<h3 class="${ch.name.length>7?'l':''}">${esc(ch.name)}</h3><p>${esc(ch.role)}・${angT(ch)}</p>${bar('体力',(ch.hp-66)/71.5)}${bar('移動',(ch.move-.3)/1.5)}${bar('登坂',(ch.climb-38)/46)}`:'<h3>ランダム</h3><p style="margin-top:14px">だれが来るかは<br>出撃してからのお楽しみ</p>'}</div>${ch?'<span class="tip">タップで裏返す</span>':''}</div><div class="bk"></div></div>`;
   $('hin').appendChild(el);HR.els.set(ci,el);heroPaint(el.querySelector('canvas'),ci,ownCol(ci));return el;}
 function heroBack(el,ci){const ch=CHARS[ci],b=el.querySelector('.bk');if(!ch||b.innerHTML)return;b.innerHTML=`<h3>${esc(ch.name)}</h3><p class="ds">${esc(ch.desc)}</p><ul>${ch.shots.map((s,k)=>`<li><img alt="" src="${cardURL(ci,k)}"><span><b>${esc(s.name)}${k===2?'<em>SS</em>':''}</b><small>${esc(s.desc||'')}</small></span></li>`).join('')}</ul>`;}
 function heroLay(){const L=heroList(),n=L.length,hk=parseFloat(getComputedStyle($('hin')).getPropertyValue('--hk'))||1,vis=innerWidth/2/hk+170;const live=new Set();
