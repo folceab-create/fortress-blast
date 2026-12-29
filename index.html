@@ -3964,7 +3964,7 @@ const DN={G:[[639,"M320 10Q194 10 114 -82Q35 -174 35 -351Q35 -528 115 -618Q195 -
   q:()=>phoneV()?.84*clamp(Math.min(SW,SH)/390,.82,1.1):clamp(SH/780,.86,1.25),
   tier:v=>{let k=0;while(k<4&&v>=DN.lv[k])k++;return k;},P:null,C:{},
   // one digit of one look, in three sheets (outer edge, dark edge, face)
-  pic(k,n){const R=Math.min(230,Math.ceil(DN.S[Math.min(5,k+1)][1]*DN.q()*DPR*1.12)),key=k+'|'+n,o=DN.C[key];if(o&&o.R===R)return o;if(!DN.P)DN.P=DN.G.map(g=>new Path2D(g[1]));const s=R/709,L=DN.L[k],p=Math.ceil(R*.24),w=Math.ceil(DN.G[n][0]*s)+2*p,h=R+2*p,mk=f=>{const v=document.createElement('canvas');v.width=w;v.height=h;const c=v.getContext('2d');c.translate(p,p+R);c.scale(s,s);c.lineJoin='round';f(c);return v;},P=DN.P[n],e=k<1?190:210;
+  pic(k,n){const R=Math.min(230,Math.ceil(DN.S[Math.min(5,k+1)][1]*DN.q()*DPR*1.12)),key=k+'|'+n,o=DN.C[key];if(o&&o.R===R)return o;if(!DN.P)DN.P=DN.G.map(g=>new Path2D(g[1]));const s=R/709,L=DN.L[k],p=Math.ceil(R*.33),w=Math.ceil(DN.G[n][0]*s)+2*p,h=R+2*p,mk=f=>{const v=document.createElement('canvas');v.width=w;v.height=h;const c=v.getContext('2d');c.translate(p,p+R);c.scale(s,s);c.lineJoin='round';f(c);return v;},P=DN.P[n],e=k<1?190:210;
     return DN.C[key]={R,p,w,h,adv:DN.G[n][0]*s,
       o:L.o?mk(c=>{c.strokeStyle=L.o;c.lineWidth=e+92;c.stroke(P);c.translate(0,46);c.stroke(P);}):null,
       d:mk(c=>{c.strokeStyle=L.d;c.lineWidth=e;c.stroke(P);c.translate(0,58);c.stroke(P);}),
