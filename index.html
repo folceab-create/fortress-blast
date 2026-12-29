@@ -1896,8 +1896,13 @@ class SoundManager{ // recorded effects (snd/fxA.mp3 stereo, snd/fxB.mp3 mono): 
   get(k){this.raw[k]=fetch('snd/fx'+k+'.mp3').then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer();});this.raw[k].catch(()=>{});}
   off(){if(this.oc===undefined)try{this.oc=new OfflineAudioContext(2,1,48000);}catch(e){this.oc=null;}return this.oc;} // unpacks sound before the first tap allows any to be heard
   early(){const O=this.off();if(O&&!this.ctx)for(const k of'AB')(this.pre=this.pre||{})[k]=this.raw[k].then(b=>O.decodeAudioData(b.slice(0))).catch(()=>null);}
+  // Sound may only start from what the browser counts as a press: for a finger that is letting go (pointerup, click), not touching down.
+  // iPhone and iPad: a context made at touch-down stays "interrupted", and only resume() from a later press gets it going
+  may(){const e=window.event,u=navigator.userActivation;return!!(e&&e.isTrusted&&e.type==='click')||(u?u.isActive:!(e&&e.type==='pointerdown'&&e.pointerType!=='mouse'));}
+  wake(){const C=this.ctx;if(!C||C.state==='running'||C.state==='closed')return;try{const p=C.resume();if(p&&p.catch)p.catch(()=>{});}catch(e){}}
   init(){
-    if(this.ctx){if(this.ctx.state==='suspended')this.ctx.resume();return;}
+    if(this.ctx){this.wake();return;}
+    if(!this.may())return;
     try{
       const C=this.ctx=new(window.AudioContext||window.webkitAudioContext)();
       this.master=C.createGain();this.master.gain.value=this.muted?0:1.25;
@@ -8999,7 +9004,8 @@ const SPL={on:true,t0:0,out:1};
 })();
 
 resize();
-syncBgm();addEventListener('pointerdown',()=>sfx.init(),{once:true});addEventListener('keydown',()=>sfx.init(),{once:true});
+syncBgm();for(const k of['pointerdown','pointerup','click','keydown'])addEventListener(k,()=>sfx.init(),true); // every press, wherever it lands: the first one starts the sound, later ones bring it back after a call or another app took it
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sfx.wake();});
 requestAnimationFrame(loop);BOOT.done.then(()=>setTimeout(()=>WARM.start(),300));
 </script>
 </body>
