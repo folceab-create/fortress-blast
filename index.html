@@ -896,9 +896,9 @@ body.solom.wide.compact:not(.pc) .console{justify-content:center;gap:14px}
 #soloDlg .rsD{width:min(440px,100%);padding:12px}#soloDlg ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
 #soloDlg li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:0 9px;align-items:center;padding:2px 10px 2px 5px;border:2px solid var(--ink);border-radius:8px;background:#fff9e6}#soloDlg li.on{background:linear-gradient(#fff0bd,#ffd869);box-shadow:0 0 0 2px var(--lamp)}
 #soloDlg li b{font:400 16px/21px var(--dela);white-space:nowrap}#soloDlg li span{font-size:12px;line-height:16px;font-weight:900;text-align:right;white-space:nowrap}#soloDlg li span em{display:block;font-style:normal;color:#8c3a12}#soloDlg li b u{margin-left:8px;padding:0 6px;border-radius:5px;background:#d5301c;color:#fff;font:900 11px/16px var(--zen);text-decoration:none;vertical-align:2px}
-#soloDlg .rsD .sdP{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-top:8px;padding:5px 4px;text-align:center;font-weight:900}.sdP i{font-style:normal;font-size:11.5px;line-height:15px}.sdP i b{display:block;font:400 16px/20px var(--dela)}
+#soloDlg .sdP{width:100%;margin-top:8px;padding:4px 5px;border:3px solid var(--ink);border-radius:9px;background:var(--cream);border-spacing:0;text-align:center;font-variant-numeric:tabular-nums}#soloDlg .sdP :is(th,td){padding:0;border:0;color:inherit;background:none;text-align:center;white-space:nowrap}#soloDlg .sdP th{font:900 11px/15px var(--zen)}#soloDlg .sdP td{font:400 14px/20px var(--dela)}#soloDlg .sdP td.m{color:#a5281a}@media (max-width:480px){#soloDlg .sdP td{font-size:min(14px,3.05vw)}}@media (max-width:350px){#soloDlg li b{font-size:13px}#soloDlg li b u{margin-left:4px;padding:0 4px;font-size:10px}#soloDlg li{gap:0 5px}#soloDlg li span{font-size:11px}}
 #soloDlg p{margin:7px 2px 0;font-size:12px;line-height:17px;font-weight:900}#soloDlg footer{margin-top:9px}
-@media (min-width:560px) and (max-height:520px){#soloDlg .rsD{width:min(720px,100%);padding:9px 12px}#soloDlg .rsD h2{margin-bottom:4px;line-height:22px}#soloDlg ol{display:grid;grid-template-columns:1fr 1fr}#soloDlg p{margin-top:4px;font-size:11.5px;line-height:15px;white-space:nowrap}#soloDlg p br{display:none}#soloDlg footer{margin-top:6px}#soloDlg footer button{min-height:40px}}
+@media (min-width:560px) and (max-height:520px){#soloDlg .rsD{width:min(720px,100%);padding:9px 12px}#soloDlg .rsD h2{margin-bottom:4px;line-height:22px}#soloDlg ol{display:grid;grid-template-columns:1fr 1fr;gap:3px 4px}#soloDlg li{padding-block:0}#soloDlg li span{line-height:15px}#soloDlg p{margin-top:4px;font-size:11.5px;line-height:15px}#soloDlg .sdP{margin-top:4px;padding:1px 5px}#soloDlg .sdP td{line-height:17px}#soloDlg .sdP th{line-height:14px}#soloDlg footer{margin-top:6px}#soloDlg footer button{min-height:40px}}
 .room b .md{margin:-3px 5px 0 0}.rs .rm{position:absolute;left:1px;top:30px;line-height:0}
 .card .cm{position:absolute;left:-6px;top:-6px;z-index:3;line-height:0;filter:drop-shadow(0 1px 1px #000a)}body.compact:not(.wide) #cards.many .card .cm{left:-4px;top:-5px}body.compact:not(.wide) #cards.many .card .cm .md{--z:17px!important}body.compact:not(.wide) #cards.many .card .cm .md var{display:none}
 #turnName .md{margin:-3px 3px 0 0}#offs .off .om{position:absolute;right:3px;bottom:2px;line-height:0;text-decoration:none}
@@ -1201,14 +1201,20 @@ const RT={mem:null,at:-1e9,note:'',outs:null,mp:{},idle:0,sent:null,
   away(){const o=this.pends();for(const k in o)if(!(NET.on&&NET.gameId===o[k].g))return o[k];return null;}};
 // the points for place p of n; several who went out in the same turn share their places
 function rkPts(n,p,same){const L=RK.pts[clamp(n,2,8)];let s=0;for(let k=0;k<same;k++)s+=L[clamp(p-1+k,0,L.length-1)];s/=same;return Math.sign(s)*Math.round(Math.abs(s));}
-// ===================== one-player ranks: points for every match against three CPUs. Nothing here touches the online rating =====================
-const SK1={award:10,pts:[120,50,-20,-60], // by place among the four; award = for every prize of mine
+// ===================== one-player ranks: points for every match against the CPUs. Nothing here touches the online rating =====================
+const SK1={award:10, // for every prize of mine
+  // tanks in a match (me included) by class: the base, and in every match nobody or one more on top; from master on always the full eight
+  num:[4,4,5,5,6,8,8].map(n=>[n,Math.min(8,n+1)]),
+  // points by place, by the number of tanks: a win over more of them is worth more, the middle of the field about the same
+  pts:{4:[120,50,-20,-60],5:[130,65,10,-30,-60],6:[140,75,30,-10,-40,-60],7:[150,90,45,10,-20,-45,-60],8:[160,100,55,20,-10,-30,-50,-60]},
   half:2, // from this class on (gold) a match with the beginner mode is worth half of what it would add
   lose:[0,.5,1,1,1,1,1],                  // how much of a loss counts, by class: nothing in bronze, half in silver
   // place in RK.T, points at which its divisions III, II, I begin
   T:[[1,[0,200,400]],[2,[600,850,1100]],[3,[1350,1600,1850]],[4,[2100,2400,2700]],[5,[3000,3300,3600]],[6,[3900,4250,4600]],[7,[5000]]]},
  SOS=SK1.T.flatMap(([i,L],c)=>L.map((lo,k)=>({i,c,k,lo,d:L.length>1?3-k:0,floor:L[0]})));
 function soloOf(p){let s=SOS.length-1;while(s>0&&p<SOS[s].lo)s--;const q=SOS[s],t=RK.T[q.i],n=SOS[s+1];return{solo:1,i:q.i,t,d:q.d,s,c:q.c,floor:q.floor,nm:t.nm+RNUM[q.d],mil:t.mil[q.k],lo:q.lo,up:n?n.lo:null};}
+// how many tanks meet in an ordinary match of class c: drawn anew every time. startSolo(picks,n) takes any other number
+const soloDraw=c=>{const[a,b]=SK1.num[c];return a+Math.floor(Math.random()*(b-a+1));},soloNum=c=>SK1.num[c][0]===SK1.num[c][1]?SK1.num[c][0]+'人':SK1.num[c].join('〜')+'人';
 //  p = points, n = matches, w = wins, b = the most points ever, c = how often it was changed (the higher count is the newer copy)
 const SO={mem:null,at:-1e9,
   parse(s){try{const o=typeof s==='string'?JSON.parse(s):null;if(!o||typeof o!=='object'||rrOk(o.p)===null)return null;const k=v=>Math.max(0,Number(v)|0);return{p:rrOk(o.p),n:k(o.n),w:k(o.w),b:Math.max(rrOk(o.p),rrOk(o.b)||0),c:k(o.c)};}catch(e){return null;}},
@@ -1216,20 +1222,20 @@ const SO={mem:null,at:-1e9,
   p(){return this.rec().p;},
   save(o){this.mem=o;this.at=performance.now();const j=JSON.stringify(o);try{localStorage.setItem('fb_solo',j);}catch(e){}SV.set('fb_solo',j);},
   keep(m,far){const o=this.parse(far.fb_solo),cur=this.rec(1),b=o&&o.c>cur.c?o:cur;if(b.c){const j=JSON.stringify(b);this.mem=b;m.fb_solo=j;try{localStorage.setItem('fb_solo',j);}catch(e){}}},
-  // finished in place pl, together with same-1 others, with aw prizes. A class once reached is never lost
-  add(pl,same,aw,beg){const o=this.rec(1),q=soloOf(o.p);let d=0;for(let k=0;k<same;k++)d+=SK1.pts[clamp(pl-1+k,0,3)];d/=same;if(d<0)d*=SK1.lose[q.c];d=Math.round(d);let sum=d+aw*SK1.award,cut=0;const full=sum;if(beg&&q.c>=SK1.half&&sum>0){sum=Math.ceil(sum/2);cut=full-sum;}const want=o.p+sum,p=clamp(want,q.floor,9999);
-    this.save({p,n:o.n+1,w:o.w+(pl===1?1:0),b:Math.max(o.b,p),c:o.c+1});return{p0:o.p,p1:p,pl,d,aw,full,cut,stop:want<q.floor,q};}};
+  // finished in place pl of n, together with same-1 others, with aw prizes. A class once reached is never lost
+  add(pl,same,aw,beg,n=4){const o=this.rec(1),q=soloOf(o.p),P=SK1.pts[clamp(n,4,8)];let d=0;for(let k=0;k<same;k++)d+=P[clamp(pl-1+k,0,P.length-1)];d/=same;const raw=d;if(d<0)d*=SK1.lose[q.c];d=Math.round(d);let sum=d+aw*SK1.award,cut=0;const full=sum;if(beg&&q.c>=SK1.half&&sum>0){sum=Math.ceil(sum/2);cut=full-sum;}const want=o.p+sum,p=clamp(want,q.floor,9999);
+    this.save({p,n:o.n+1,w:o.w+(pl===1?1:0),b:Math.max(o.b,p),c:o.c+1});return{p0:o.p,p1:p,pl,d,aw,full,cut,stop:want<q.floor,raw,q};}};
 // was the beginner mode of use on one of my turns? A slip of the finger that is put right within a moment does not count
 function soloBeg(on){const Z=G.solo;if(!Z||Z.beg||Z.done)return;const n=performance.now();if(on){Z.b0=Z.b0||n;if(n-Z.b0>1500)Z.beg=1;}else if(Z.b0){if(G.settings.beginner)Z.beg=1;Z.b0=0;}}
 const soloHalf=()=>soloOf(G.solo?G.solo.p:SO.p()).c>=SK1.half;
 // the end of a one-player match: put down at once, whatever happens to the page while the results come up
 function soloSettle(R){const Z=G.solo;if(!Z||Z.done||!R)return;soloBeg(0);Z.done=1;const me=R.p.find(q=>q.i===0),out=R.p.filter(q=>q.pl===1).length;if(!me)return;
-  R.solo=SO.add(me.pl,R.p.filter(q=>q.pl===me.pl).length,R.a.filter(a=>a.i===0).length,Z.beg);
-  R.solo.note=me.pl>2&&R.solo.q.c===0?'ブロンズの間は、負けてもポイントは減りません。':R.solo.stop?`一度上がった${R.solo.q.t.nm}からは落ちません。`:'';
+  R.solo=SO.add(me.pl,R.p.filter(q=>q.pl===me.pl).length,R.a.filter(a=>a.i===0).length,Z.beg,Z.n);
+  R.solo.note=R.solo.raw<0&&R.solo.q.c===0?'ブロンズの間は、負けてもポイントは減りません。':R.solo.stop?`一度上がった${R.solo.q.t.nm}からは落ちません。`:'';
   if(me.pl>1&&out>1){R.p.forEach(q=>{if(q.pl===1)q.pl=0;});R.p.sort((a,b)=>(a.pl?1:0)-(b.pl?1:0)||(a.pl?a.pl-b.pl:G.tanks[b.i].hp-G.tanks[a.i].hp));}} // the others were still at it
 // leaving in the middle counts like being beaten now
 function soloQuit(){const Z=G.solo;if(!Z||Z.done||G.state==='over'||G.gate||G.turnCount<1)return null;return G.tanks.filter(t=>t.i&&(t.alive||canRevive(t))).length+1;}
-function soloLeave(){const pl=soloQuit();if(!pl)return;soloBeg(0);G.solo.done=1;const z=SO.add(pl,1,0,G.solo.beg);lobMsg(`途中でやめたので${pl}位（${rkFmt(z.p1-z.p0)}）`);}
+function soloLeave(){const pl=soloQuit();if(!pl)return;soloBeg(0);G.solo.done=1;const z=SO.add(pl,1,0,G.solo.beg,G.solo.n);lobMsg(`途中でやめたので${pl}位（${rkFmt(z.p1-z.p0)}）`);}
 // ---- what is counted during a match, on every screen; the host's count is the one that is used ----
 const mst=t=>t.mst||(t.mst={sh:0,ht:0,fn:0,hn:0,tk:0,sf:0,bt:0,td:0,tn:0,far:0,box:0,run:0,x0:t.x});
 function stShot(t,sh){const s=mst(t);s.run+=Math.abs(t.x-s.x0);s.x0=t.x;if(sh&&(sh.heal||sh.shield||sh.build&&!sh.dmg))return;s.sh++;s.fn=G.turnCount;}
@@ -5063,7 +5069,7 @@ function drawIntro(c){const I=G.intro;if(!I)return;const t=I.t,w=SW,h=SH,Z=Math.
   {const a=win(.2,2.4),u=easeO(clamp((t-.2)/.3,0,1)),MP=MAPS[G.terrain&&G.terrain.type]||{name:''},n=G.tanks.length;
     plate(ty+Z*.25,Z*2.05,'#f2b93b',a,clamp((t-.05)/.35,0,1));
     big(MP.name,w/2,ty,Z*1.1,'#ffd257',a,lerp(1.6,1,u));
-    const md=G.team?`🔴 ${G.tanks.filter(o=>o.team===0).length} vs ${G.tanks.filter(o=>o.team===1).length} 🔵　チームバトル`:G.solo?`1人用モード　敵の強さ Lv.${G.solo.lv+1}`:`${n}人バトルロイヤル`;small(G.solo&&G.settings.beginner&&soloHalf()?`敵の強さ Lv.${G.solo.lv+1}　初心者モードでポイント半分`:md,w/2,ty+Z*.62,Math.max(14,Z*.3),'#ffffff',a);
+    const md=G.team?`🔴 ${G.tanks.filter(o=>o.team===0).length} vs ${G.tanks.filter(o=>o.team===1).length} 🔵　チームバトル`:G.solo?`1人用モード　${n}人　敵 Lv.${G.solo.lv+1}`:`${n}人バトルロイヤル`;small(G.solo&&G.settings.beginner&&soloHalf()?`${n}人　敵 Lv.${G.solo.lv+1}　初心者モードでポイント半分`:md,w/2,ty+Z*.62,Math.max(14,Z*.3),'#ffffff',a);
     if(MP.gim)small('ギミック：'+MP.gim,w/2,ty+Z*.62+Math.max(18,Z*.34),Math.max(12,Z*.22),'#cfe3da',a*.95);
     if(t>.2&&t<.75){const v=(t-.2)/.55;c.save();c.globalAlpha=(1-v)*.7;c.fillStyle='#fff8d8';c.fillRect(0,ty-Z*.9,w*v*1.3-w*.3,Z*1.25);c.restore();}}
   // 2) how the match goes
@@ -5131,7 +5137,7 @@ function gameOver(winner){
     const online=NET.on||!!NET.r&&NET.mode==='online';
     $('againBtn').classList.toggle('hidden',online&&!NET.host);$('toTitleBtn').textContent=online?'ロビーへ':'タイトルへ';
     resShow(R,R.solo&&R.solo.pl>1?`${R.solo.pl}位`:WT?`<span style="color:${WT.col}">${WT.ic} ${WT.name}</span> の勝利！`:winner?`<span style="color:${winner.color}">${esc(winner.name)}</span> の勝利！`:'引き分け',
-      `${MAPS[G.terrain.type].name}　・　${G.round||1} ターン`+(R.solo?`　・　敵の強さ Lv.${G.solo.lv+1}`:'')+(online&&!NET.host?'　・　再戦はホストが開始':''),R.solo?R.solo.note:
+      `${MAPS[G.terrain.type].name}　・　${G.round||1} ターン`+(R.solo?`　・　${G.solo.n}人　・　敵 Lv.${G.solo.lv+1}`:'')+(online&&!NET.host?'　・　再戦はホストが開始':''),R.solo?R.solo.note:
       R.k===2?(G.team?'相手チームに人がいないので、レートは変わりません。':'相手がCPUだけなので、レートは変わりません。'):R.k===3?'ホストの画面が古いので、レートは変わりません。':R.k===1&&!G.team&&R.p.some(q=>!q.f)?'順位とレートは、CPUを除いて数えます。':'');
   },2600);
   updateCards();
@@ -5145,9 +5151,9 @@ function drawRankBox(){const el=$('rankBox');if(!el)return;const o=RT.rec(),p=RT
 let soSig='';
 function drawSoloBox(){const el=$('soloRank');if(!el)return;const o=SO.rec(),q=soloOf(o.p),sig=[o.p,o.n,o.w,innerHeight<520].join();if(sig===soSig&&el.firstChild)return;soSig=sig;
   el.innerHTML=`${medalHTML(o.p,innerHeight<520?46:58,'',q)}<div class="rkT"><b style="color:${q.t.col}">${q.nm}</b><em>${q.mil}${o.n?`<small>${o.n}戦${o.w}勝</small>`:''}</em><div class="rkB"><i style="width:${q.up?clamp(Math.round((o.p-q.lo)/(q.up-q.lo)*100),0,100):100}%"></i></div><span>${q.up?`あと${q.up-o.p}で${(m=>m.length>3?m:m+'に昇格')(soloOf(q.up).mil)}`:'最高ランク'}</span></div><div class="rkR"><small>ポイント</small><b>${o.p}</b></div>`;}
-function soloTable(){if($('soloDlg'))return;const q=soloOf(SO.p()),z=document.createElement('div');z.id='soloDlg';z.setAttribute('role','dialog');z.setAttribute('aria-modal','true');z.setAttribute('aria-label','1人用モードのランク表');let n=0;
-  const li=SK1.T.map(([i,L],c)=>{const a=n+1;n+=L.length;return`<li${c===q.c?' class="on"':''}>${medalHTML(L[0],30,'',{...soloOf(L[0]),d:0})}<b>${RK.T[i].nm}${c===q.c?'<u>いま</u>':''}</b><span>${L[0]}〜<em>敵 Lv.${a}${n>a?'〜'+n:''}</em></span></li>`;}).reverse().join('');
-  z.innerHTML=`<div class="rsD"><h2>ランク表</h2><ol>${li}</ol><div class="sdP">${SK1.pts.map((d,k)=>`<i>${k+1}位<b>${rkFmt(d)}</b></i>`).join('')}<i>賞1つ<b>+${SK1.award}</b></i></div><p>減点はブロンズなし、シルバー半分。上がった階級からは落ちない。<br>ゴールド以上は、初心者モードで増えるポイントが半分。</p><footer><button type="button" class="no">閉じる</button></footer></div>`;
+function soloTable(){if($('soloDlg'))return;const q=soloOf(SO.p()),z=document.createElement('div');z.id='soloDlg';z.setAttribute('role','dialog');z.setAttribute('aria-modal','true');z.setAttribute('aria-label','1人用モードのランク表');let n=0;const[lo,hi]=SK1.num[q.c]; // the points for the numbers that can come up now
+  const li=SK1.T.map(([i,L],c)=>{const a=n+1;n+=L.length;return`<li${c===q.c?' class="on"':''}>${medalHTML(L[0],30,'',{...soloOf(L[0]),d:0})}<b>${RK.T[i].nm}${c===q.c?'<u>いま</u>':''}</b><span>${L[0]}〜<em>${soloNum(c)}・敵 Lv.${a}${n>a?'〜'+n:''}</em></span></li>`;}).reverse().join('');
+  z.innerHTML=`<div class="rsD"><h2>ランク表</h2><ol>${li}</ol><table class="sdP"><tr><th></th>${[...Array(hi)].map((_,k)=>`<th>${k+1}位</th>`).join('')}</tr>${[...Array(hi-lo+1)].map((_,j)=>`<tr><th>${lo+j}人</th>${SK1.pts[lo+j].map(d=>`<td${d<0?' class="m"':''}>${rkFmt(d)}</td>`).join('')}</tr>`).join('')}</table><p>賞は1つ+${SK1.award}。減点はブロンズなし、シルバー半分。階級は落ちない。<br>ゴールド以上は、初心者モードで増えるポイントが半分。</p><footer><button type="button" class="no">閉じる</button></footer></div>`;
   document.body.appendChild(z);const b=z.querySelector('.no'),shut=()=>{removeEventListener('keydown',key,true);z.remove();sfx.tick();},key=e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();shut();}else if(e.key==='Tab')e.preventDefault();};b.onclick=shut;z.addEventListener('click',e=>{if(e.target===z)shut();});addEventListener('keydown',key,true);b.focus({preventScroll:true});}
 // ===================== the results: who finished where, the prizes, then what it did to everybody's rating =====================
 //  everything is on the page from the start; the show only uncovers it, so a tap can jump to the end at any time
@@ -5489,11 +5495,11 @@ function updateTraining(dt){if(G.trNext!=null)trSwap(G.trNext);
   if(G.trPending&&G.state!=='flying'){G.trLast=G.trHit||0;G.trBest=Math.max(G.trBest,G.trLast);G.trHit=0;G.trPending=false;}
   $('trLast').textContent=G.trLast==null?'-':G.trLast;$('trBest').textContent=G.trBest||'-';$('trL2').textContent=$('trLast').textContent;$('trB2').textContent=$('trBest').textContent;$('trSum').textContent=`${me?me.dmgDealt:0} / ${me?me.kills:0}`;
 }
-// one player against three CPUs of the grade that belongs to the rank
-function startSolo(picks){setTimeout(()=>{G.forceType=null;},0);NET.on=false;G.training=false;picks=picks||[];G.lastPicks=picks.slice();const type=G.forceType&&MAPS[G.forceType]?G.forceType:PRE.map();PRE.rnd=null;
-  const names=shuffle(CPU_NAMES.slice()),used=new Set(picks.filter(v=>v>=0)),pl=[0,1,2,3].map(i=>{const v=picks[i]??-1,ci=v>=0&&v<CHARS.length?v:pickCpuChar(used);used.add(ci);return{name:i?'CPU '+names[i]:'あなた',cpu:!!i,ci};}),p=SO.p();
-  G.soloNx={lv:soloOf(p).s,p};setupMatch(PRE.next(type),type,pl,G.settings.diff,null);for(const t of G.tanks)if(t.isCPU)t.lvl=G.solo.lv;
-  G.current=Math.floor(Math.random()*4)-1;G.firstIdx=nextTurnIdx();gateOpen('local');}
+// one player against CPUs of the grade that belongs to the rank; n = tanks in all, drawn by the rank if not given
+function startSolo(picks,n){setTimeout(()=>{G.forceType=null;},0);NET.on=false;G.training=false;picks=picks||[];G.lastPicks=picks.slice();const type=G.forceType&&MAPS[G.forceType]?G.forceType:PRE.map();PRE.rnd=null;
+  const names=shuffle(CPU_NAMES.slice()),used=new Set(picks.filter(v=>v>=0)),p=SO.p();n=clamp(n||soloDraw(soloOf(p).c),2,8);const pl=[...Array(n).keys()].map(i=>{const v=picks[i]??-1,ci=v>=0&&v<CHARS.length?v:pickCpuChar(used);used.add(ci);return{name:i?'CPU '+names[i]:'あなた',cpu:!!i,ci};});
+  G.soloNx={lv:soloOf(p).s,p,n};setupMatch(PRE.next(type),type,pl,G.settings.diff,null);for(const t of G.tanks)if(t.isCPU)t.lvl=G.solo.lv;
+  G.current=Math.floor(Math.random()*n)-1;G.firstIdx=nextTurnIdx();gateOpen('local');}
 function startMatch(picks){setTimeout(()=>{G.forceType=null;},0);
   NET.on=false;G.training=false;picks=picks||[];G.lastPicks=picks.slice();
   const s=G.settings,type=G.forceType&&MAPS[G.forceType]?G.forceType:PRE.map();PRE.rnd=null;
@@ -5824,7 +5830,7 @@ function setupMatch(seed,type,pl,diff,weather,old,old9,oldHp,oldBr){G.solo=G.sol
   $('trainPanel').classList.toggle('hidden',!G.training);
   $('weapons').dataset.ci='';buildCards();cam.mode='point';cam.px=W/2;cam.py=H/2;cam.tz=minZoom();cam.z=cam.tz;
   const MP=MAPS[type]||{icon:'🎯',name:'トレーニング場'};
-  if(G.training)showBanner('トレーニング','#ffcc33','弾・SS撃ち放題／時間無制限',1.6);else showBanner(`${MP.name}`,'#ffcc33',(G.team?`🔴 ${pl.filter(p=>p.tm===0).length} vs ${pl.filter(p=>p.tm===1).length} 🔵　チームバトル開始！`:G.solo?`1人用モード　敵の強さ Lv.${G.solo.lv+1}`:`${n}人バトルロイヤル　開始！`)+(MP.gim?'　ギミック：'+MP.gim:''),2.2);
+  if(G.training)showBanner('トレーニング','#ffcc33','弾・SS撃ち放題／時間無制限',1.6);else showBanner(`${MP.name}`,'#ffcc33',(G.team?`🔴 ${pl.filter(p=>p.tm===0).length} vs ${pl.filter(p=>p.tm===1).length} 🔵　チームバトル開始！`:G.solo?`1人用モード　${n}人　敵 Lv.${G.solo.lv+1}`:`${n}人バトルロイヤル　開始！`)+(MP.gim?'　ギミック：'+MP.gim:''),2.2);
   updateHUD();
 }
 
@@ -8948,7 +8954,7 @@ function slotPick(i){const v=slotsArr()[i];return typeof v==='number'&&v>=0&&v<C
 function rosterSlots(){
   const s=G.settings;
   if(NET.mode==='training'){RS_TEAM=null;RS_CANT=false;return[{i:0,hum:true,me:true,who:'あなた',ci:slotPick(0),edit:true,badge:'YOU'}];}
-  if(NET.mode==='solo'){RS_TEAM=null;RS_CANT=true;return[{i:0,hum:true,me:true,who:'あなた',ci:slotPick(0),edit:true,badge:'YOU'}];} // the three others are met on the field
+  if(NET.mode==='solo'){RS_TEAM=null;RS_CANT=true;return[{i:0,hum:true,me:true,who:'あなた',ci:slotPick(0),edit:true,badge:'YOU'}];} // the others are met on the field
   if(NET.mode!=='online'){RS_TEAM=s.mode==='team'?fixTeams(teamsArr().slice(0,s.players)):null;RS_CANT=false;const out=[];for(let i=0;i<s.players;i++){const hum=i<s.humans;
       out.push({i,hum,me:hum,who:hum?(s.humans===1?'あなた':'P'+(i+1)):'CPU',ci:hum&&slotPick(i)<0&&i===0?-1:slotPick(i),edit:true,badge:hum&&s.humans===1?'YOU':''});}return out;}
   if(!NET.r)return[];
@@ -9173,8 +9179,8 @@ function lobbyIntroOver(c,w,h,T,t,I){const bar=h*.085*easeO(t/.35);c.fillStyle='
   if(t>=I.tM+.1&&t<I.tEnd){const u=clamp((t-I.tM-.1)/.2,0,1);big('出撃！',h*.44,Z*lerp(3,1.75,easeO(u)),'#ff6a4d',u);}
   for(const o of I.slots)if(o.shk!=null&&t-o.shk<.25){c.fillStyle=`rgba(255,245,210,${.22*(1-(t-o.shk)/.25)})`;c.fillRect(0,0,w,h);}
   const f=clamp((t-I.tEnd+.22)/.2,0,1);if(f>0){c.fillStyle=`rgba(255,252,240,${f})`;c.fillRect(0,0,w,h);}}
-function launchSolo(){const me=slotPick(0),used=new Set(me>=0?[me]:[]),picks=[me,-1,-1,-1].map(v=>{if(v>=0)return v;const q=pickCpuChar(used);used.add(q);return q;}),map=PRE.map();PRE.make(map);
-  playIntro(lobbySlots().map(o=>({...o,rnd:o.ci<0,ci:picks[o.i]})),map,true,()=>{G.forceType=map;startSolo(picks);G.lastPicks=[me,-1,-1,-1];},true);}
+function launchSolo(){const me=slotPick(0),picks=[me>=0?me:pickCpuChar(new Set())],map=PRE.map();PRE.make(map);
+  playIntro(lobbySlots().map(o=>({...o,rnd:o.ci<0,ci:picks[o.i]})),map,true,()=>{G.forceType=map;startSolo(picks);G.lastPicks=[me];},true);}
 function launchLocal(){const s=G.settings,sl=lobbySlots(),orig=slotsArr().slice(0,s.players),used=new Set(orig.filter(v=>v>=0)),picks=orig.map(v=>{if(v>=0)return v;const q=pickCpuChar(used);used.add(q);return q;}),rm=s.map==='random',map=PRE.map();PRE.make(map);
   playIntro(sl.map(o=>({...o,rnd:o.ci<0,ci:picks[o.i]})),map,rm,()=>{G.forceType=map;startMatch(picks);G.lastPicks=orig;},true);}
 // online: everyone watches the same take-off, then the match begins
@@ -9189,7 +9195,7 @@ let thumbT=0;function drawThumbs(){let all=1;$('optMap').querySelectorAll('canva
 function buildStagePlates(){buildStagePlates.ok=1;$('optMap').querySelectorAll('button').forEach(b=>{const k=b.dataset.v;b.innerHTML=`<canvas width="150" height="154" data-k="${k}"></canvas><span>${k==='random'?'ランダム':MAPS[k].name.length>6?'<small style="font-size:.82em;letter-spacing:-.07em;display:block">'+esc(MAPS[k].name)+'</small>':esc(MAPS[k].name)}</span>`;b.title=k==='random'?'ランダム':MAPS[k].name+'：'+MAPS[k].gim;});drawThumbs();}
 buildStagePlates();
 {const m=$('optMap');m.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){m.scrollLeft+=e.deltaY;e.preventDefault();}},{passive:false});}
-function rulesText(){const s=G.settings,on=NET.mode==='online';$('rulesBtn').innerHTML=NET.mode==='solo'?`<b>Lv.${soloOf(SO.p()).s+1}</b>敵の強さ`:NET.mode==='training'?'<b>設定</b>補助線など':`<b>${s.mode==='team'?'チーム':s.players+'人'}</b>${s.mode==='team'?s.players+'人・':'CPU '}${DIFFS[s.diff].name}`;}
+function rulesText(){const s=G.settings,on=NET.mode==='online';$('rulesBtn').innerHTML=NET.mode==='solo'?`<b>${soloNum(soloOf(SO.p()).c)}</b>敵 Lv.${soloOf(SO.p()).s+1}`:NET.mode==='training'?'<b>設定</b>補助線など':`<b>${s.mode==='team'?'チーム':s.players+'人'}</b>${s.mode==='team'?s.players+'人・':'CPU '}${DIFFS[s.diff].name}`;}
 $('rulesBtn').onclick=()=>{sfx.init();sfx.tick();if(NET.mode==='solo'){soloTable();return;}$('rules').classList.remove('hidden');renderRoster();};$('rulesClose').onclick=()=>{sfx.tick();$('rules').classList.add('hidden');};
 $('rules').addEventListener('click',e=>{if(e.target===$('rules'))$('rules').classList.add('hidden');});
 layoutUI();drawHero();if(document.fonts&&document.fonts.load){Promise.all(['400 24px "Dela Gothic One"','900 12px "Zen Kaku Gothic New"'].map(f=>document.fonts.load(f,'実射角0123456789°無風?').catch(()=>{}))).then(()=>{for(const[ci,el]of HR.els)heroPaint(el.querySelector('canvas'),ci,ownCol(ci));$('optMap').querySelectorAll('canvas').forEach(c=>delete c.dataset.ok);drawThumbs();});}
@@ -9320,7 +9326,7 @@ $('trBackLobby').onclick=()=>{sfx.init();toTitle();};
 function openMenu(){
   if(G.state==='title'||!$('result').classList.contains('hidden'))return;
   const online=NET.on;G.paused=!online;for(const k in keys)keys[k]=false;
-  $('pmSub').textContent=online?(NET.host?'オンライン対戦中（ホスト）・ゲームは止まりません':'オンライン対戦中・ゲームは止まりません'+(G.rk&&RT.mine()?'・抜けて戻らないと負け扱い':'')):G.solo?`1人用モード・敵の強さ Lv.${G.solo.lv+1}`:'一時停止中';
+  $('pmSub').textContent=online?(NET.host?'オンライン対戦中（ホスト）・ゲームは止まりません':'オンライン対戦中・ゲームは止まりません'+(G.rk&&RT.mine()?'・抜けて戻らないと負け扱い':'')):G.solo?`1人用モード・${G.solo.n}人・敵 Lv.${G.solo.lv+1}`:'一時停止中';
   $('pmRestart').classList.toggle('hidden',online&&!NET.host||!!G.solo);$('pmChar').classList.toggle('hidden',online||!!G.solo);
   $('pmRestart').textContent=online?'↻ 新しい対戦を始める（全員）':'最初からやり直す';
   $('pmMain').textContent=online?(NET.host?'⌂ 対戦を終了してロビーへ':'⌂ 退出してメインメニューへ'):(p=>p?`やめて戻る（今なら${p}位）`:'メインメニューへ戻る')(soloQuit());
