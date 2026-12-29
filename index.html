@@ -889,7 +889,7 @@ body.pc #backBar{width:430px;min-height:78px;top:76px}body.pc #backBar b{font-si
 .rkT{min-width:0}.rkT>b{display:block;font:400 18px/23px var(--dela);-webkit-text-stroke:4px var(--ink);paint-order:stroke fill;white-space:nowrap}.rkT>em{display:block;font:900 14.5px/18px var(--zen);color:#fff6dc;white-space:nowrap}.rkT>em small{margin-left:9px;font-size:11.5px;color:#cfdad4}@media (min-width:560px){.rkT>b,.rkT>em{display:inline-block;margin-right:9px}}@media (max-width:380px){.rkT>b{font-size:14.5px}.rkT>em small{margin-left:7px}.rkT>span,.rkT>em small{font-size:10.5px}}.rkT .rkB{height:7px;margin:2px 0 3px}.rkT>span{display:block;font-size:11.5px;line-height:15px;font-weight:900;color:#cfdad4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rkR{text-align:right}.rkR small{display:block;font-size:10.5px;line-height:13px;font-weight:900;color:#cfdad4}.rkR b{font:400 27px/30px var(--dela);color:#fff6dc;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill}:is(#rankBox,#soloRank) p{grid-column:1/4;margin:0;font-size:11.5px;line-height:15px;font-weight:900;color:#ffb49a}
 body.compact.wide :is(#rankBox,#soloRank){margin-bottom:6px;padding:2px 10px 2px 6px}body.pc :is(#rankBox,#soloRank){padding:6px 18px 6px 12px;gap:2px 16px} body.pc #soloRank{margin-bottom:0}
-#soloBox{display:contents}#soloBox.hidden{display:none}#soloRank{margin:0}body.pc #soloRank{grid-column:1/3;grid-row:1}body.compact.wide #soloRank{margin:0}
+.aw.beg>i{background:#b9c6bf}@media (max-width:699px){#resAw .aw.beg{grid-column:1/-1}}.aw.beg b{color:#ffb49a}.aw.beg>em{color:#ff8a6a!important}#soloBox{display:contents}#soloBox.hidden{display:none}#soloRank{margin:0}body.pc #soloRank{grid-column:1/3;grid-row:1}body.compact.wide #soloRank{margin:0}
 body.solom:not(.wide) .launch{position:sticky;bottom:0;z-index:3;margin:0 -14px calc(-16px - env(safe-area-inset-bottom));padding:0 14px calc(16px + env(safe-area-inset-bottom));background:#2f3b36}
 body.solom.wide.compact:not(.pc) #title #optMap#optMap{grid-template-rows:auto}
 @media (min-width:1241px){body.solom.pc #title #optMap#optMap{grid-template-columns:repeat(13,minmax(0,1fr))}}@media (max-width:1240px){body.solom.pc #title #optMap#optMap{grid-template-columns:repeat(7,minmax(0,1fr))}body.solom.pc.wide:not(.compact) #title #optMap button{aspect-ratio:1.5}}
@@ -899,7 +899,7 @@ body.solom.wide.compact:not(.pc) #title #optMap#optMap{grid-template-rows:auto}
 #soloDlg li b{font:400 16px/21px var(--dela);white-space:nowrap}#soloDlg li span{font-size:12px;line-height:16px;font-weight:900;text-align:right;white-space:nowrap}#soloDlg li span em{display:block;font-style:normal;color:#8c3a12}#soloDlg li b u{margin-left:8px;padding:0 6px;border-radius:5px;background:#d5301c;color:#fff;font:900 11px/16px var(--zen);text-decoration:none;vertical-align:2px}
 #soloDlg .rsD .sdP{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-top:8px;padding:5px 4px;text-align:center;font-weight:900}.sdP i{font-style:normal;font-size:11.5px;line-height:15px}.sdP i b{display:block;font:400 16px/20px var(--dela)}
 #soloDlg p{margin:7px 2px 0;font-size:12px;line-height:17px;font-weight:900}#soloDlg footer{margin-top:9px}
-@media (min-width:560px) and (max-height:520px){#soloDlg .rsD{width:min(720px,100%);padding:9px 12px}#soloDlg .rsD h2{margin-bottom:4px;line-height:22px}#soloDlg ol{display:grid;grid-template-columns:1fr 1fr}#soloDlg p{margin-top:4px}#soloDlg footer{margin-top:6px}#soloDlg footer button{min-height:40px}}
+@media (min-width:560px) and (max-height:520px){#soloDlg .rsD{width:min(720px,100%);padding:9px 12px}#soloDlg .rsD h2{margin-bottom:4px;line-height:22px}#soloDlg ol{display:grid;grid-template-columns:1fr 1fr}#soloDlg p{margin-top:4px;font-size:11.5px;line-height:15px;white-space:nowrap}#soloDlg p br{display:none}#soloDlg footer{margin-top:6px}#soloDlg footer button{min-height:40px}}
 .room b .md{margin:-3px 5px 0 0}.rs .rm{position:absolute;left:1px;top:30px;line-height:0}
 .card .cm{position:absolute;left:-6px;top:-6px;z-index:3;line-height:0;filter:drop-shadow(0 1px 1px #000a)}body.compact:not(.wide) #cards.many .card .cm{left:-4px;top:-5px}body.compact:not(.wide) #cards.many .card .cm .md{--z:17px!important}body.compact:not(.wide) #cards.many .card .cm .md var{display:none}
 #turnName .md{margin:-3px 3px 0 0}#offs .off .om{position:absolute;right:3px;bottom:2px;line-height:0;text-decoration:none}
@@ -1204,6 +1204,7 @@ const RT={mem:null,at:-1e9,note:'',outs:null,mp:{},idle:0,sent:null,
 function rkPts(n,p,same){const L=RK.pts[clamp(n,2,8)];let s=0;for(let k=0;k<same;k++)s+=L[clamp(p-1+k,0,L.length-1)];s/=same;return Math.sign(s)*Math.round(Math.abs(s));}
 // ===================== one-player ranks: points for every match against three CPUs. Nothing here touches the online rating =====================
 const SK1={award:10,pts:[120,50,-20,-60], // by place among the four; award = for every prize of mine
+  half:2, // from this class on (gold) a match with the beginner mode is worth half of what it would add
   lose:[0,.5,1,1,1,1,1],                  // how much of a loss counts, by class: nothing in bronze, half in silver
   // place in RK.T, points at which its divisions III, II, I begin
   T:[[1,[0,200,400]],[2,[600,850,1100]],[3,[1350,1600,1850]],[4,[2100,2400,2700]],[5,[3000,3300,3600]],[6,[3900,4250,4600]],[7,[5000]]]},
@@ -1217,16 +1218,19 @@ const SO={mem:null,at:-1e9,
   save(o){this.mem=o;this.at=performance.now();const j=JSON.stringify(o);try{localStorage.setItem('fb_solo',j);}catch(e){}SV.set('fb_solo',j);},
   keep(m,far){const o=this.parse(far.fb_solo),cur=this.rec(1),b=o&&o.c>cur.c?o:cur;if(b.c){const j=JSON.stringify(b);this.mem=b;m.fb_solo=j;try{localStorage.setItem('fb_solo',j);}catch(e){}}},
   // finished in place pl, together with same-1 others, with aw prizes. A class once reached is never lost
-  add(pl,same,aw){const o=this.rec(1),q=soloOf(o.p);let d=0;for(let k=0;k<same;k++)d+=SK1.pts[clamp(pl-1+k,0,3)];d/=same;if(d<0)d*=SK1.lose[q.c];d=Math.round(d);const want=o.p+d+aw*SK1.award,p=clamp(want,q.floor,9999);
-    this.save({p,n:o.n+1,w:o.w+(pl===1?1:0),b:Math.max(o.b,p),c:o.c+1});return{p0:o.p,p1:p,pl,d,aw,stop:want<q.floor,q};}};
+  add(pl,same,aw,beg){const o=this.rec(1),q=soloOf(o.p);let d=0;for(let k=0;k<same;k++)d+=SK1.pts[clamp(pl-1+k,0,3)];d/=same;if(d<0)d*=SK1.lose[q.c];d=Math.round(d);let sum=d+aw*SK1.award,cut=0;const full=sum;if(beg&&q.c>=SK1.half&&sum>0){sum=Math.ceil(sum/2);cut=full-sum;}const want=o.p+sum,p=clamp(want,q.floor,9999);
+    this.save({p,n:o.n+1,w:o.w+(pl===1?1:0),b:Math.max(o.b,p),c:o.c+1});return{p0:o.p,p1:p,pl,d,aw,full,cut,stop:want<q.floor,q};}};
+// was the beginner mode of use on one of my turns? A slip of the finger that is put right within a moment does not count
+function soloBeg(on){const Z=G.solo;if(!Z||Z.beg||Z.done)return;const n=performance.now();if(on){Z.b0=Z.b0||n;if(n-Z.b0>1500)Z.beg=1;}else if(Z.b0){if(G.settings.beginner)Z.beg=1;Z.b0=0;}}
+const soloHalf=()=>soloOf(G.solo?G.solo.p:SO.p()).c>=SK1.half;
 // the end of a one-player match: put down at once, whatever happens to the page while the results come up
-function soloSettle(R){const Z=G.solo;if(!Z||Z.done||!R)return;Z.done=1;const me=R.p.find(q=>q.i===0),out=R.p.filter(q=>q.pl===1).length;if(!me)return;
-  R.solo=SO.add(me.pl,R.p.filter(q=>q.pl===me.pl).length,R.a.filter(a=>a.i===0).length);
+function soloSettle(R){const Z=G.solo;if(!Z||Z.done||!R)return;soloBeg(0);Z.done=1;const me=R.p.find(q=>q.i===0),out=R.p.filter(q=>q.pl===1).length;if(!me)return;
+  R.solo=SO.add(me.pl,R.p.filter(q=>q.pl===me.pl).length,R.a.filter(a=>a.i===0).length,Z.beg);
   R.solo.note=me.pl>2&&R.solo.q.c===0?'ブロンズの間は、負けてもポイントは減りません。':R.solo.stop?`一度上がった${R.solo.q.t.nm}からは落ちません。`:'';
   if(me.pl>1&&out>1){R.p.forEach(q=>{if(q.pl===1)q.pl=0;});R.p.sort((a,b)=>(a.pl?1:0)-(b.pl?1:0)||(a.pl?a.pl-b.pl:G.tanks[b.i].hp-G.tanks[a.i].hp));}} // the others were still at it
 // leaving in the middle counts like being beaten now
 function soloQuit(){const Z=G.solo;if(!Z||Z.done||G.state==='over'||G.gate||G.turnCount<1)return null;return G.tanks.filter(t=>t.i&&(t.alive||canRevive(t))).length+1;}
-function soloLeave(){const pl=soloQuit();if(!pl)return;G.solo.done=1;const z=SO.add(pl,1,0);lobMsg(`途中でやめたので${pl}位（${rkFmt(z.p1-z.p0)}）`);}
+function soloLeave(){const pl=soloQuit();if(!pl)return;soloBeg(0);G.solo.done=1;const z=SO.add(pl,1,0,G.solo.beg);lobMsg(`途中でやめたので${pl}位（${rkFmt(z.p1-z.p0)}）`);}
 // ---- what is counted during a match, on every screen; the host's count is the one that is used ----
 const mst=t=>t.mst||(t.mst={sh:0,ht:0,fn:0,hn:0,tk:0,sf:0,bt:0,td:0,tn:0,far:0,box:0,run:0,x0:t.x});
 function stShot(t,sh){const s=mst(t);s.run+=Math.abs(t.x-s.x0);s.x0=t.x;if(sh&&(sh.heal||sh.shield||sh.build&&!sh.dmg))return;s.sh++;s.fn=G.turnCount;}
@@ -4765,7 +4769,7 @@ function drawIntro(c){const I=G.intro;if(!I)return;const t=I.t,w=SW,h=SH,Z=Math.
   {const a=win(.2,2.4),u=easeO(clamp((t-.2)/.3,0,1)),MP=MAPS[G.terrain&&G.terrain.type]||{name:''},n=G.tanks.length;
     plate(ty+Z*.25,Z*2.05,'#f2b93b',a,clamp((t-.05)/.35,0,1));
     big(MP.name,w/2,ty,Z*1.1,'#ffd257',a,lerp(1.6,1,u));
-    const md=G.team?`🔴 ${G.tanks.filter(o=>o.team===0).length} vs ${G.tanks.filter(o=>o.team===1).length} 🔵　チームバトル`:G.solo?`1人用モード　敵の強さ Lv.${G.solo.lv+1}`:`${n}人バトルロイヤル`;small(md,w/2,ty+Z*.62,Math.max(14,Z*.3),'#ffffff',a);
+    const md=G.team?`🔴 ${G.tanks.filter(o=>o.team===0).length} vs ${G.tanks.filter(o=>o.team===1).length} 🔵　チームバトル`:G.solo?`1人用モード　敵の強さ Lv.${G.solo.lv+1}`:`${n}人バトルロイヤル`;small(G.solo&&G.settings.beginner&&soloHalf()?`敵の強さ Lv.${G.solo.lv+1}　初心者モードでポイント半分`:md,w/2,ty+Z*.62,Math.max(14,Z*.3),'#ffffff',a);
     if(MP.gim)small('ギミック：'+MP.gim,w/2,ty+Z*.62+Math.max(18,Z*.34),Math.max(12,Z*.22),'#cfe3da',a*.95);
     if(t>.2&&t<.75){const v=(t-.2)/.55;c.save();c.globalAlpha=(1-v)*.7;c.fillStyle='#fff8d8';c.fillRect(0,ty-Z*.9,w*v*1.3-w*.3,Z*1.25);c.restore();}}
   // 2) how the match goes
@@ -4849,7 +4853,7 @@ function drawSoloBox(){const el=$('soloRank');if(!el)return;const o=SO.rec(),q=s
   el.innerHTML=`${medalHTML(o.p,innerHeight<520?46:58,'',q)}<div class="rkT"><b style="color:${q.t.col}">${q.nm}</b><em>${q.mil}${o.n?`<small>${o.n}戦${o.w}勝</small>`:''}</em><div class="rkB"><i style="width:${q.up?clamp(Math.round((o.p-q.lo)/(q.up-q.lo)*100),0,100):100}%"></i></div><span>${q.up?`あと${q.up-o.p}で${(m=>m.length>3?m:m+'に昇格')(soloOf(q.up).mil)}`:'最高ランク'}</span></div><div class="rkR"><small>ポイント</small><b>${o.p}</b></div>`;}
 function soloTable(){if($('soloDlg'))return;const q=soloOf(SO.p()),z=document.createElement('div');z.id='soloDlg';z.setAttribute('role','dialog');z.setAttribute('aria-modal','true');z.setAttribute('aria-label','1人用モードのランク表');let n=0;
   const li=SK1.T.map(([i,L],c)=>{const a=n+1;n+=L.length;return`<li${c===q.c?' class="on"':''}>${medalHTML(L[0],30,'',{...soloOf(L[0]),d:0})}<b>${RK.T[i].nm}${c===q.c?'<u>いま</u>':''}</b><span>${L[0]}〜<em>敵 Lv.${a}${n>a?'〜'+n:''}</em></span></li>`;}).reverse().join('');
-  z.innerHTML=`<div class="rsD"><h2>ランク表</h2><ol>${li}</ol><div class="sdP">${SK1.pts.map((d,k)=>`<i>${k+1}位<b>${rkFmt(d)}</b></i>`).join('')}<i>賞1つ<b>+${SK1.award}</b></i></div><p>ブロンズは減点なし、シルバーは半分。一度上がった階級からは落ちません。</p><footer><button type="button" class="no">閉じる</button></footer></div>`;
+  z.innerHTML=`<div class="rsD"><h2>ランク表</h2><ol>${li}</ol><div class="sdP">${SK1.pts.map((d,k)=>`<i>${k+1}位<b>${rkFmt(d)}</b></i>`).join('')}<i>賞1つ<b>+${SK1.award}</b></i></div><p>減点はブロンズなし、シルバー半分。上がった階級からは落ちない。<br>ゴールド以上は、初心者モードで増えるポイントが半分。</p><footer><button type="button" class="no">閉じる</button></footer></div>`;
   document.body.appendChild(z);const b=z.querySelector('.no'),shut=()=>{removeEventListener('keydown',key,true);z.remove();sfx.tick();},key=e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();shut();}else if(e.key==='Tab')e.preventDefault();};b.onclick=shut;z.addEventListener('click',e=>{if(e.target===z)shut();});addEventListener('keydown',key,true);b.focus({preventScroll:true});}
 // ===================== the results: who finished where, the prizes, then what it did to everybody's rating =====================
 //  everything is on the page from the start; the show only uncovers it, so a tap can jump to the end at any time
@@ -4862,7 +4866,7 @@ function resShow(R,title,sub,note){resHide();const id=RES_.id,Z=R.solo,RO=Z?solo
   el.className=(rated?'rated':'')+(L.length>4?' many':'');
   el.innerHTML=L.map(q=>`<div class="rr${q.i===me?' me':''}${q.f?'':' cpu'}" data-i="${q.i}" style="--c:${q.t.color}"><span class="rpl${q.pl===1?' p1':''}">${G.team?TEAMS[q.t.team].ic:q.pl?q.pl+'<small>位</small>':Z?'生存':'CPU'}</span><div class="rpw"><canvas class="rp" width="156" height="117"></canvas><span class="raw"></span></div><div class="rnm"><b>${esc(q.f===3?cut(q.t):q.t.name)}</b><small>与ダメ${q.t.dmgDealt}・撃破${q.t.kills}${q.f===3?'・<em>途中で抜けた</em>':q.f===2?'・途中参加':''}</small></div>${!rated?'':q.r0==null?`<div class="rrt no">${q.f===0?'':q.f===2?'次から対象':'記録なし'}</div>`:`<div class="rrt">${medalHTML(q.r0,L.length>4?31:40,'',RO(q.r0))}<div><b class="rv">${q.r0}</b><div class="rkB"><i></i></div></div><em class="rd"></em></div>`}</div>`).join('');
   el.querySelectorAll('.rp').forEach((cv,k)=>platePortrait(cv,L[k].t.ci,L[k].t.color));
-  $('resAw').className=R.a.length?'':'hidden';$('resAw').innerHTML=R.a.map(a=>{const w=AW[a.j],t=G.tanks[a.i];return`<div class="aw" style="--c:${t.color}"><i>${w.ic}</i><div><b>${w.nm}</b><span>${esc(t.name)}</span><small>${w.tx(...a.v)}</small></div>${Z?a.i===0?`<em>+${SK1.award}</em>`:'':rated?`<em>+${RK.award}</em>`:''}</div>`;}).join('');
+  $('resAw').className=R.a.length||Z&&Z.cut?'':'hidden';$('resAw').innerHTML=R.a.map(a=>{const w=AW[a.j],t=G.tanks[a.i];return`<div class="aw" style="--c:${t.color}"><i>${w.ic}</i><div><b>${w.nm}</b><span>${esc(t.name)}</span><small>${w.tx(...a.v)}</small></div>${Z?a.i===0?`<em>+${SK1.award}</em>`:'':rated?`<em>+${RK.award}</em>`:''}</div>`;}).join('')+(Z&&Z.cut?`<div class="aw beg"><i>半</i><div><b>初心者モード</b><small>ゴールド以上は半分（${Z.full}→${Z.full-Z.cut}）</small></div><em>−${Z.cut}</em></div>`:'');
   const row=q=>el.querySelector(`[data-i="${q.i}"]`),AD=[...$('resAw').children],Q=[];let t=.15,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
   const box=$('result').firstElementChild,roll=dn=>{if(box.scrollHeight>box.clientHeight+6)box.scrollTo({top:dn?box.scrollHeight:0,behavior:RES_.quiet?'auto':'smooth'});};box.scrollTop=0;
   const snd=(...a)=>{if(!RES_.quiet)sfx.P(...a);};
@@ -4876,6 +4880,7 @@ function resShow(R,title,sub,note){resHide();const id=RES_.id,Z=R.solo,RO=Z?solo
   L.slice().reverse().forEach((q,k)=>{const e=row(q);e.classList.add('w');Q.push([t,()=>{e.classList.remove('w');snd('clunk',{v:.45,rate:1+k*.06,gap:0});}]);t+=L.length>4?.09:.16;});t+=.35;
   // 2) the prizes, one after another
   R.a.forEach((a,k)=>{AD[k].classList.add('w');Q.push([t,()=>{AD[k].classList.remove('w');if(!k)roll(1);const e=el.querySelector(`[data-i="${a.i}"] .raw`);if(e)e.insertAdjacentHTML('beforeend',`<i title="${AW[a.j].nm}">${AW[a.j].ic}</i>`);snd('pickup',{v:.6,rate:1+k*.07,gap:0});}]);t+=.48;});
+  if(Z&&Z.cut){const b=AD[R.a.length];b.classList.add('w');Q.push([t,()=>{b.classList.remove('w');if(!R.a.length)roll(1);snd('metal',{v:.45,gap:0});}]);t+=.6;}
   // 3) the ratings, all at once
   const M=L.filter(q=>q.r0!=null);
   if(M.length){t+=.25;const a=t,D=1.25;Q.push([a,()=>{roll(0);snd('rodset',{v:.6});for(const q of M){const d=row(q).querySelector('.rd');d.innerHTML=`${rkFmt(q.sum)}`;d.className='rd on '+(q.sum>0?'u':q.sum<0?'d':'');}}]);
@@ -7444,7 +7449,7 @@ function* hintGen(t,o,wi){const sh=shotOf(t,wi),e=env(),tilt=t.tiltT,[lo,hi]=t.c
   const P=G.simP=[];G.slowSim=true;G.snK='';try{simulateShot(t,x,y,worldAngleOf(best.rel,best.f,tilt),best.pw,e,sh);}finally{G.simP=null;G.slowSim=false;G.snK='';}
   return{f:best.f,rel:Math.round(best.rel*2)/2,pw:Math.round(best.pw),lo:best.lo,hi:best.hi,miss,any:sh.rail?1:0,rg:hintRange(best.lo??best.pw,best.hi??best.pw,G.turnCount*61+o.i*7+wi),P,x,y,sh};}
 function hintOn(t){return!!(G.settings.beginner&&G.state==='aim'&&!G.warm&&!G.intro&&!G.gate&&t&&t.alive&&!t.isCPU&&isLocal(t)&&!onFoot(t));}
-function hintTick(){const H=HINT,t=current();if(!hintOn(t)){H.k='';H.gen=null;H.r=null;H.st='';return;}
+function hintTick(){const H=HINT,t=current();if(!hintOn(t)){soloBeg(0);H.k='';H.gen=null;H.r=null;H.st='';return;}soloBeg(1);
   const wi=canUse(t,t.weapon)?t.weapon:0,sh=shotOf(t,wi);if(!hintAims(sh)){H.k='';H.gen=null;H.r=null;H.st='';return;}
   const o=hintFoe(t);if(!o){H.k='';H.gen=null;H.r=null;H.st='tap';return;}if(t.charging&&H.r)return;
   const T=G.terrain,k=[G.turnCount,t.i,wi,t.od||0,t.x,t.y,t.tiltT.toFixed(3),o.i,T.version,G.wind,G.weather,G.coins.length,G.tanks.map(q=>q.alive?[Math.round(q.x),Math.round(q.y),q.facing*(q===t?0:1),q.shield?1:0,q.gale?1:0]:'').join(),(G.fields||[]).map(f=>f.k+Math.round(f.x)).join()].join();
@@ -8341,7 +8346,7 @@ function setBegin(v){const up=v&&!G.settings.beginner;G.settings.beginner=v;try{
 let begOff=null;
 if(!G.settings.beginner)['angle','power','path'].forEach(n=>{new Image().src=`img/beg_${n}.webp`;});
 function begCard(on){if(begOff)begOff();if(!on)return;const z=document.createElement('div'),tile=(k,w,n)=>`<figure><img src="img/beg_${k}.webp" width="${w}" height="396" alt=""><figcaption>${n}</figcaption></figure>`;z.id='begCard';z.setAttribute('role','status');
-  z.innerHTML=`<h2>初心者モード</h2><div>${tile('angle',528,'角度')}${tile('power',528,'威力')}${tile('path',792,'弾道')}</div><p>敵をタップすると緑色の目安が出る</p>`;document.body.appendChild(z);
+  z.innerHTML=`<h2>初心者モード</h2><div>${tile('angle',528,'角度')}${tile('power',528,'威力')}${tile('path',792,'弾道')}</div><p>敵をタップすると緑色の目安が出る</p>${(G.solo||G.state==='title'&&NET.mode==='solo')&&soloHalf()?'<p>この階級では、増えるポイントが半分</p>':''}`;document.body.appendChild(z);
   const off=()=>{begOff=null;clearTimeout(h);removeEventListener('pointerdown',off,true);removeEventListener('keydown',off,true);z.remove();},h=setTimeout(off,G.state==='title'?12000:4500);begOff=off;addEventListener('pointerdown',off,true);addEventListener('keydown',off,true);}
 for(const id of['begBtn','begLob'])$(id).onclick=e=>{e.stopPropagation();sfx.init();setBegin(!G.settings.beginner);sfx.P('clunk',{v:.8,rate:G.settings.beginner?1.25:.9});if(id==='begBtn'&&!G.settings.beginner)showBanner('初心者モード オフ','#dfe6e2','',1.2);};
 try{G.settings.beginner=SV.get('fb_begin')==='1';syncBegin();}catch(e){}
@@ -8387,7 +8392,7 @@ function slotPick(i){const v=slotsArr()[i];return typeof v==='number'&&v>=0&&v<C
 function rosterSlots(){
   const s=G.settings;
   if(NET.mode==='training'){RS_TEAM=null;RS_CANT=false;return[{i:0,hum:true,me:true,who:'あなた',ci:slotPick(0),edit:true,badge:'YOU'}];}
-  if(NET.mode==='solo'){RS_TEAM=null;RS_CANT=true;return[0,1,2,3].map(i=>({i,hum:!i,me:!i,who:i?'CPU':'あなた',ci:i?-1:slotPick(0),edit:!i,badge:i?'':'YOU'}));}
+  if(NET.mode==='solo'){RS_TEAM=null;RS_CANT=true;return[{i:0,hum:true,me:true,who:'あなた',ci:slotPick(0),edit:true,badge:'YOU'}];} // the three others are met on the field
   if(NET.mode!=='online'){RS_TEAM=s.mode==='team'?fixTeams(teamsArr().slice(0,s.players)):null;RS_CANT=false;const out=[];for(let i=0;i<s.players;i++){const hum=i<s.humans;
       out.push({i,hum,me:hum,who:hum?(s.humans===1?'あなた':'P'+(i+1)):'CPU',ci:hum&&slotPick(i)<0&&i===0?-1:slotPick(i),edit:true,badge:hum&&s.humans===1?'YOU':''});}return out;}
   if(!NET.r)return[];
