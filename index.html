@@ -3768,13 +3768,16 @@ function updateTank(t,dt){
   const tr=G.terrain;const lim=tr.liquidY+(tr.liquid==='clouds'?40:12);
   if(t.alive&&t.y>lim&&!rescue(t)&&!tideLift(t))killTank(t,t.lastHitBy,tr.type==='moon'?'奈落へ落下KO！':{water:'水没KO！',lava:'溶岩KO！',clouds:'落下KO！',acid:'溶解KO！',choco:'チョコまみれKO！'}[tr.liquid]);
 }
+// a throw leaves a tank between two pixels: what is a stair or a slope is looked up on the pixel that isSolid looks at, or the stair overhead counts as a wall.
+// Online only when everyone's page knows it (G.sfl, set by the host): a slide comes out the same everywhere
+const rampOn=(B,x,y)=>!NET.on||G.sfl?B[Math.floor(y)*W+Math.floor(x)]===1:B[y*W+x]===1;
 // one pixel sideways. Climbs only if the slope just ahead is within the character's climbing angle.
 function stepFrom(x,y,dir,climb){
   const T=G.terrain;if(T.loop)x=Math.round(x);let nx=x+dir;if(dir<0?nx<14:nx>W-14){if(!T.loop)return null;nx=dir<0?W-14:14;x=nx-dir;} // driving stops at the edge of the world; being thrown does not
-  const B=T.ramp,on=yy=>B&&yy>=0&&yy<H&&B[yy*W+nx]===1;if(T.isSolid(nx,y-16)&&!on(y-16))return null;
+  const B=T.ramp,on=yy=>B&&yy>=0&&yy<H&&rampOn(B,nx,yy);if(T.isSolid(nx,y-16)&&!on(y-16))return null;
   let ny=null;for(let yy=y-8;yy<=y+3;yy++)if(T.isSolid(nx,yy)&&!(on(yy)&&T.isSolid(nx,yy-1))){ny=yy;break;}
   if(ny===null)ny=y;if(T.isSolid(nx,ny-19)&&!on(ny-19))return null;
-  if(ny<y){let g=null;for(let yy=y-30;yy<=y+8;yy++)if(T.isSolid(x+dir*10,yy)&&!(B&&yy>=0&&yy<H&&B[yy*W+x+dir*10]===1&&!B[y*W+x]&&!B[(y+1)*W+x])){g=yy;break;}if(g!==null&&(y-g)/10>Math.tan(climb*RAD))return null;}
+  if(ny<y){let g=null;for(let yy=y-30;yy<=y+8;yy++)if(T.isSolid(x+dir*10,yy)&&!(B&&yy>=0&&yy<H&&rampOn(B,x+dir*10,yy)&&!rampOn(B,x,y)&&!rampOn(B,x,y+1))){g=yy;break;}if(g!==null&&(y-g)/10>Math.tan(climb*RAD))return null;}
   return[nx,ny];
 }
 // ===================== loose ground: the face that a blast left gives way under the weight of a tank that pushes against it =====================
@@ -8466,7 +8469,7 @@ async function enterRoom(code,asHost,K){
   const key=await newKey(),r=roomView(code);LK.reset();NET.key=key;NET.tk=K||null;NET.claim=null;NET.ownSeen=null;NET.ownJ='';NET.rid=asHost?rnd(8):null;
   NET.r=r;NET.code=code;NET.host=asHost;NET.hostPeer=null;NET.lastHostPr=null;NET.ignoreGame=null;NET.hostSeen=false;NET.watch=null;NET.parts=null;NET.job=null;NET.fresh=0;NET.me=null;NET.jt=Date.now();NET.known=new Set();
   r.onPeers(onPeersChange,e=>{setNetStatus('ルームとの接続が切れました（'+((e&&e.code)||'error')+'）');});
-  await r.presence({nc:14,n2:14,n3:14,n4:14,n5:14,n6:15,n7:15,n8:15,n9:CHARS.length,nm:myName(),rr:RT.sent=RT.r(),ch:NET.myChar,sk:SKIN.mine,jt:NET.jt,host:asHost?1:null,game:null,turn:null,aim:null,fire:null,lobby:null,want:null,got:null,sit:null,snap:null,rv:1,mv:32,rdy:null,rgo:null,go:null,wq:null,ws:null,hb:1,bye:null,rt:null,own:null,bk:key?key[1]:null,rid:NET.rid});
+  await r.presence({nc:14,n2:14,n3:14,n4:14,n5:14,n6:15,n7:15,n8:15,n9:CHARS.length,nm:myName(),rr:RT.sent=RT.r(),ch:NET.myChar,sk:SKIN.mine,jt:NET.jt,host:asHost?1:null,game:null,turn:null,aim:null,fire:null,lobby:null,want:null,got:null,sit:null,snap:null,rv:1,mv:33,rdy:null,rgo:null,go:null,wq:null,ws:null,hb:1,bye:null,rt:null,own:null,bk:key?key[1]:null,rid:NET.rid});
   if(asHost){NET.hostPeer=myPeer();hostLobbyPresence();}
 }
 async function leaveRoom(){const r=NET.r;NET.r=null;NET.code=null;NET.host=false;NET.hostPeer=null;NET.on=false;NET.gameId=null;NET.watch=null;NET.job=null;NET.me=null;NET.claim=null;NET.ownSeen=null;LK.reset();BK.free();roomAdvert();try{if(r)await r.leave();}catch(e){}renderLobby();drawRooms();}
@@ -8766,14 +8769,14 @@ function hostStart(){
   if(G.settings.mode==='team'){const tm=fixTeams(teamsArr().slice(0,pl.length));pl.forEach((p,i)=>p.t=tm[i]);}
   const types=Object.keys(MAPS).filter(k=>!oldStagePeers(k).length),type=G.settings.map==='random'?types[Math.floor(Math.random()*types.length)]:G.settings.map;
   const g={id:Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36),seed:(Math.random()*2**31)|0,type,pl,diff:G.settings.diff,w:wxFor(type)[Math.floor(Math.random()*wxFor(type).length)],host:me};
-  g.rm=G.settings.map==='random'?1:0;g.fi=Math.floor(Math.random()*pl.length);g.rd=1;g.rk=1;g.sp=NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=5)?1:0;g.th=NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=15)?2:NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=7)?1:0;g.an=NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=8)?1:0;g.bz=NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=14)?3:NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=12)?2:NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=9)?1:0;g.wr=NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=10)?1:0;g.hp=NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=26)?1:0;g.bw=NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=28)?2:NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=27)?1:0;if(sw)g.sw=1;netSend({game:g,turn:null,aim:null,fire:null,go:null,own:null});beginOnline(g);
+  g.rm=G.settings.map==='random'?1:0;g.fi=Math.floor(Math.random()*pl.length);g.rd=1;g.rk=1;g.sp=NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=5)?1:0;g.th=NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=15)?2:NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=7)?1:0;g.an=NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=8)?1:0;g.bz=NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=14)?3:NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=12)?2:NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=9)?1:0;g.wr=NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=10)?1:0;g.hp=NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=26)?1:0;g.sf=NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=33)?1:0;g.bw=NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=28)?2:NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=27)?1:0;if(sw)g.sw=1;netSend({game:g,turn:null,aim:null,fire:null,go:null,own:null});beginOnline(g);
 }
 function startOnlineMatch(g){G.training=false;G.paused=false;$('pauseMenu').classList.add('hidden');$('trainPanel').classList.add('hidden');
   if(!g||!MAPS[g.type]||!Array.isArray(g.pl)||g.pl.length<2||g.pl.length>8)return;
   if(NET.on&&NET.gameId&&NET.gameId!==g.id)RT.drop(NET.gameId); // started anew before the end: the old one counts for nobody
   NET.on=true;NET.gameId=g.id;NET.job=null;NET.served=new Map();NET.fresh=0;NET.turnN=0;NET.firedN=-1;NET.pending=null;NET.lastAim='';NET.aimT=0;NET.rb=null;
   const host=str(g.host,64);
-  setupMatch(num(g.seed)|0,g.type,g.pl.map(p=>({name:str(p&&p.n,12).trim()||'プレイヤー',cpu:!!(p&&p.c),ci:clamp(num(p&&p.ci,0)|0,0,CHARS.length-1),r:p&&p.r,owner:p&&p.c?host:str(p&&p.p,64),tm:p&&(p.t===0||p.t===1)?p.t:undefined})),DIFFS[g.diff]?g.diff:'normal',WEATHERS[g.w]?g.w:'clear',g.an!==1,g.bz===3?undefined:g.bz===2?2:g.bz===1?1:0,g.hp!==1,g.bw===2?0:g.bw===1?2:1);G.rk=g.rk===1?1:0;G.sp=g.sp===1?1:0;G.thr=g.th===2?2:g.th===1?1:0;G.wlr=g.wr===1?1:0;RT.note='';
+  setupMatch(num(g.seed)|0,g.type,g.pl.map(p=>({name:str(p&&p.n,12).trim()||'プレイヤー',cpu:!!(p&&p.c),ci:clamp(num(p&&p.ci,0)|0,0,CHARS.length-1),r:p&&p.r,owner:p&&p.c?host:str(p&&p.p,64),tm:p&&(p.t===0||p.t===1)?p.t:undefined})),DIFFS[g.diff]?g.diff:'normal',WEATHERS[g.w]?g.w:'clear',g.an!==1,g.bz===3?undefined:g.bz===2?2:g.bz===1?1:0,g.hp!==1,g.bw===2?0:g.bw===1?2:1);G.rk=g.rk===1?1:0;G.sp=g.sp===1?1:0;G.thr=g.th===2?2:g.th===1?1:0;G.wlr=g.wr===1?1:0;G.sfl=g.sf===1?1:0;RT.note='';
   {const fi=num(g.fi,-1);G.firstIdx=Number.isInteger(fi)&&fi>=0&&fi<G.tanks.length?fi:null;}applyOwn(1);if(g.rd===1&&!NET.watch)gateOpen('net');else startIntro();
   const mine=G.tanks.find(t=>!t.isCPU&&t.ownerPeer===myPeer());if(!NET.host)netSend({sit:mine?null:g.id});if(g.sw)setTimeout(()=>showBanner('キャラを変更しました','#ffd98a','古いページの人がいるので、新しいキャラは使えません。再読み込みで直ります',3),600);
   if(mine)setTimeout(()=>{if(NET.on&&G.turnCount===0&&!G.intro&&!G.gate)showBanner(`あなたは ${mine.name}`,mine.color,'この色の戦車を操作します',1.6);},1700);
