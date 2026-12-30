@@ -1513,7 +1513,7 @@ function markAim(p,e,o0,n){let b=null,bd=950;for(const o of G.tanks){if(!o.alive
  Object.assign(W1[1],{desc:'帆を風に乗せて飛ばし、落ちた地点へ自分がワープする。ターンは終わらず、次の弾を撃てる（1ターンに1回）。次の自分の番まで追い風をまとい、飛んでくる弾が少し逸れる'});
  Object.assign(W1[2],{desc:'爆発範囲2倍。巻き込んだ敵を空高く放り上げ、落下ダメージも与える。縦一直線の竜巻が2ターン残り、近くを通る弾を吸い込んで曲げる'});
  Object.assign(M[0],{widen:1,desc:'とても大きな爆発。地雷を巻き込むと次々に誘爆し、1個ごとに爆発の範囲が広がる。ボマーは自分の爆発から受けるダメージが半分'});
- Object.assign(M[1],{desc:'7つの小さな地雷をばらまく。空中で敵に当たるとその場で爆発し、地面に落ちた分は3ターン残る。敵が踏むと爆発し、大玉で巻き込むとまとめて誘爆する'});
+ Object.assign(M[1],{desc:'7つの小さな地雷をばらまく。地雷は地面に着いてから有効になり、3ターン残る。敵が踏むと爆発し、大玉で巻き込むとまとめて誘爆する'});
  by('bomber').combo='クラスターで地雷をまく → 大玉でまとめて誘爆（どんどん広がる）';}
 // every bounce of a bouncer shell turns a little toward the nearest enemy (same maths in the CPU's simulation)
 const BEND=.42;
@@ -4486,6 +4486,9 @@ function dashHit(q){if(q.dsh===3){slamHit(q);return;}const t=q.owner,o=q.o,x=o.x
 // big spinning bit in front of the charging mole (drawn along +x, origin = middle of the body)
 function drawDashDrill(c,k){const T=G.time,L=66,r=25;c.save();const g=lgrad(c,0,-r,0,r,[[0,'#fff3cf'],[.4,'#c9b48a'],[.7,'#8d7a58'],[1,'#40372a']]);c.globalAlpha=k;c.fillStyle=g;c.strokeStyle=OUTL;c.lineWidth=2;const path=()=>{c.beginPath();c.moveTo(8,-r);c.quadraticCurveTo(38,-r*.62,L,0);c.quadraticCurveTo(38,r*.62,8,r);c.quadraticCurveTo(14,0,8,-r);c.closePath();};path();c.fill();c.stroke();c.save();path();c.clip();c.strokeStyle='rgba(50,40,28,.85)';c.lineWidth=4;const o=(T*190)%15;c.beginPath();for(let x=-15+o;x<L+15;x+=15){c.moveTo(x-6,-r-4);c.quadraticCurveTo(x+9,0,x+4,r+4);}c.stroke();c.strokeStyle='rgba(255,250,225,.8)';c.lineWidth=1.6;c.beginPath();for(let x=-11+o;x<L+15;x+=15){c.moveTo(x-6,-r-4);c.quadraticCurveTo(x+9,0,x+4,r+4);}c.stroke();c.restore();
   c.globalCompositeOperation='lighter';for(let q=0;q<3;q++){const a=T*30+q*2.1;c.strokeStyle=`rgba(255,220,140,${.5*k})`;c.lineWidth=2.4;c.beginPath();c.ellipse(20+q*13,0,5,r*(1.25-q*.28),0,a,a+3.6);c.stroke();}c.restore();}
+// the bomber's little mines are harmless until they lie on the ground: in the air they pass through every tank. Online only when everyone's page knows it (G.dgl, set by the host)
+const CLU_NEAR=10; // what the CPU expects from mines that land at the enemy's feet
+const dudFly=()=>!NET.on||!!G.dgl;
 function newShell(o){return Object.assign({t:0,tc:0,trail:[[o.x,o.y]],dead:false,bounces:o.shot.bounces||0,pierce:pierceOf(o.shot),mult:1,main:false},o);}
 function pinGrow(p){if(!p.shot.boomFull)return;const u=p.shot.bounces-p.bounces;p.gu=u;p.guT=G.time;addText(p.x,p.y-46-u*4,u>=PB_N?'限界!!':u+' HIT',u>=PB_N?'#fff':u>4?'#ff6a3c':'#ffd23c',16+u*2.5);PT({type:'ring',x:p.x,y:p.y,R:40+u*14,max:.3,col:u>4?'255,120,60':'255,220,120'});sfx.P('x_rubber'in FXTAB?'x_rubber':'l_rubber',{v:.5+u*.05,rate:1.25-u*.08});}
 function finishProjectile(p,boom){if(p.shot.lit&&!p.lt)p.shot=coldOf(p.shot);
@@ -4503,7 +4506,7 @@ function finishProjectile(p,boom){if(p.shot.lit&&!p.lt)p.shot=coldOf(p.shot);
   if(boom&&p.shot.warp){doWarp(p.owner,p.x,p.y);boom=false;}
   if(boom&&p.shot.gcol&&wellOn()){const f=wellFor(p.x,p.y,p.owner,p.hitT);if(f){wellPop(f,p);boom=false;}}
   if(boom){G.hitAng=Math.atan2(p.vy,p.vx);explodeShot(p.x,p.y,p.shot,p.owner,p.mult);
-    if(p.shot.cluster){const n=p.shot.cluster;const dud=Object.assign({},p.shot.sub,{dud:1});for(let k=0;k<n;k++){const a=(35+k*110/(n-1))*RAD;G.projectiles.push(newShell({x:p.x,y:p.y-8,vx:Math.cos(a)*240,vy:-Math.sin(a)*240,gm:1,wm:1,st:0,shot:dud,owner:p.owner,mult:p.mult}));}}
+    if(p.shot.cluster){const n=p.shot.cluster;const dud=Object.assign({},p.shot.sub,{dud:1});for(let k=0;k<n;k++){const a=(35+k*110/(n-1))*RAD;G.projectiles.push(newShell({x:p.x,y:p.y-8,vx:Math.cos(a)*240,vy:-Math.sin(a)*240,gm:1,wm:1,st:0,shot:dud,owner:p.owner,mult:p.mult,...(dudFly()?{thr:G.tanks.slice()}:null)}));}}
     if(p.shot.air){const n=p.shot.air;for(let k=0;k<n;k++){const ox=(k-(n-1)/2)*(p.shot.airGap||62);G.projectiles.push(newShell({x:p.x+ox,y:p.y-560-k*40,vx:0,vy:120,gm:1,wm:.4,st:0,shot:p.shot.sub,owner:p.owner,mult:p.mult,bomb:1}));}addText(p.x,p.y-60,'空爆！','#ffd23c',22);}}
   if(p.main){p.trail.push([p.x,p.y]);p.owner.lastTrail=p.trail;}
   if(p.shot.head&&p.owner&&p.owner.alive){p.owner.sprT=G.time;G.regrow={t:p.owner,tm:0};}
@@ -5741,7 +5744,7 @@ function scoreImpact(t,sx,sy,r,sh,wi,enemies){if(sh.hook||sh.sak)return sgScore(
       if(eat){const l=comboLv(o,eat.k);if(l){s+=eat.add*l*1.35+4;if(eat.add*l+dm*mult>=o.hp)s+=30;}}if(sh.put&&!mkL(o,sh.put.k))s+=sh.put.pv*(sh.count?1.6:1)*(o.hp<18?.3:1);if(sh.chill&&!(o.frozen>0))s+=13;}
     if(sh.chain)for(const f of G.fields||[])if(f.k==='rod'&&f.own===t.i&&Math.hypot(r.x-f.x,r.y-f.y)<f.w)for(const o of enemies)if(Math.hypot(o.x-f.x,o.y-f.y)<f.w)s+=16*mult;
     if((sh.r||0)>=20&&(G.fields||[]).some(f=>f.k==='mine'))s+=mineValue(t,r.x,r.y,sh,sx,sy,enemies);}
-  if(sh.cluster)for(const o of G.tanks){if(!o.alive)continue;const d=Math.hypot(o.x-r.x,(o.y-HC-r.y)*.7);if(d<190){const dm=(d<48?sh.sub.dmg*1.7:0)*mult*(o.shield?shM(o):1),lay=d<150?20*(1-d/220):4;s+=foe(t,o)?dm*(o.tw||1)+(o.hp>12?lay:0):o===t?-dm-lay*.6:-dm*2.2;}}
+  if(sh.cluster)for(const o of G.tanks){if(!o.alive)continue;const d=Math.hypot(o.x-r.x,(o.y-HC-r.y)*.7);if(d<190){const dm=(d<48?dudFly()?CLU_NEAR:sh.sub.dmg*1.7:0)*mult*(o.shield?shM(o):1),lay=d<150?20*(1-d/220):4;s+=foe(t,o)?dm*(o.tw||1)+(o.hp>12?lay:0):o===t?-dm-lay*.6:-dm*2.2;}}
   if(sh.well){let near=null,nd=80;for(const o of enemies){const d=Math.hypot(o.x-r.x,o.y-HC-r.y);if(d<nd){nd=d;near=o;}}if(near&&near.hp>24)s+=r.ht===near?34:26;if(Math.hypot(sx-r.x,sy-HC-r.y)<330)s-=30;if(G.team)for(const o of G.tanks)if(ally(t,o)&&Math.hypot(o.x-r.x,o.y-r.y)<330)s-=20;}
   if(sh.shape==='deep'){const T=G.terrain;for(const o of enemies)if(Math.abs(o.x-r.x)<26&&Math.abs(o.y-r.y)<70)s+=T.liquidY-r.y<sh.r*1.5?34:6;}
   if(wi===2&&s>4&&G.twOn&&lowHp(t))s+=12; // no point in dying with a loaded special
@@ -8897,7 +8900,7 @@ async function enterRoom(code,asHost,K){
   const key=await newKey(),r=roomView(code);LK.reset();NET.key=key;NET.tk=K||null;NET.claim=null;NET.ownSeen=null;NET.ownJ='';NET.rid=asHost?rnd(8):null;
   NET.r=r;NET.code=code;NET.host=asHost;NET.hostPeer=null;NET.lastHostPr=null;NET.ignoreGame=null;NET.hostSeen=false;NET.watch=null;NET.parts=null;NET.job=null;NET.fresh=0;NET.me=null;NET.jt=Date.now();NET.known=new Set();
   r.onPeers(onPeersChange,e=>{setNetStatus('ルームとの接続が切れました（'+((e&&e.code)||'error')+'）');});
-  await r.presence({nc:14,n2:14,n3:14,n4:14,n5:14,n6:15,n7:15,n8:15,n9:CHARS.length,nm:myName(),rr:RT.sent=RT.r(),ch:NET.myChar,sk:SKIN.mine,jt:NET.jt,host:asHost?1:null,game:null,turn:null,aim:null,fire:null,lobby:null,want:null,got:null,sit:null,snap:null,rv:1,mv:34,rdy:null,rgo:null,go:null,wq:null,ws:null,hb:1,bye:null,rt:null,own:null,bk:key?key[1]:null,rid:NET.rid});
+  await r.presence({nc:14,n2:14,n3:14,n4:14,n5:14,n6:15,n7:15,n8:15,n9:CHARS.length,nm:myName(),rr:RT.sent=RT.r(),ch:NET.myChar,sk:SKIN.mine,jt:NET.jt,host:asHost?1:null,game:null,turn:null,aim:null,fire:null,lobby:null,want:null,got:null,sit:null,snap:null,rv:1,mv:35,rdy:null,rgo:null,go:null,wq:null,ws:null,hb:1,bye:null,rt:null,own:null,bk:key?key[1]:null,rid:NET.rid});
   if(asHost){NET.hostPeer=myPeer();hostLobbyPresence();}
 }
 async function leaveRoom(){const r=NET.r;NET.r=null;NET.code=null;NET.host=false;NET.hostPeer=null;NET.on=false;NET.gameId=null;NET.watch=null;NET.job=null;NET.me=null;NET.claim=null;NET.ownSeen=null;LK.reset();BK.free();roomAdvert();try{if(r)await r.leave();}catch(e){}renderLobby();drawRooms();}
@@ -9197,14 +9200,14 @@ function hostStart(){
   if(G.settings.mode==='team'){const tm=fixTeams(teamsArr().slice(0,pl.length));pl.forEach((p,i)=>p.t=tm[i]);}
   const types=Object.keys(MAPS).filter(k=>!oldStagePeers(k).length),type=G.settings.map==='random'?types[Math.floor(Math.random()*types.length)]:G.settings.map;
   const g={id:Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36),seed:(Math.random()*2**31)|0,type,pl,diff:G.settings.diff,w:wxFor(type)[Math.floor(Math.random()*wxFor(type).length)],host:me};
-  g.rm=G.settings.map==='random'?1:0;g.fi=Math.floor(Math.random()*pl.length);g.rd=1;g.rk=1;g.sp=NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=5)?1:0;g.th=NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=15)?2:NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=7)?1:0;g.an=NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=8)?1:0;g.bz=NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=14)?3:NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=12)?2:NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=9)?1:0;g.wr=NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=10)?1:0;g.hp=NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=26)?1:0;g.vt=NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=34)?1:0;g.sf=NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=33)?1:0;g.bw=NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=28)?2:NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=27)?1:0;if(sw)g.sw=1;netSend({game:g,turn:null,aim:null,fire:null,go:null,own:null});beginOnline(g);
+  g.rm=G.settings.map==='random'?1:0;g.fi=Math.floor(Math.random()*pl.length);g.rd=1;g.rk=1;g.sp=NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=5)?1:0;g.th=NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=15)?2:NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=7)?1:0;g.an=NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=8)?1:0;g.bz=NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=14)?3:NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=12)?2:NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=9)?1:0;g.wr=NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=10)?1:0;g.hp=NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=26)?1:0;g.vt=NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=34)?1:0;g.dg=NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=35)?1:0;g.sf=NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=33)?1:0;g.bw=NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=28)?2:NET.r.peers().every(p=>p.sameTab||!p.presence||typeof p.presence.nm!=='string'||p.presence.mv>=27)?1:0;if(sw)g.sw=1;netSend({game:g,turn:null,aim:null,fire:null,go:null,own:null});beginOnline(g);
 }
 function startOnlineMatch(g){G.training=false;G.paused=false;$('pauseMenu').classList.add('hidden');$('trainPanel').classList.add('hidden');
   if(!g||!MAPS[g.type]||!Array.isArray(g.pl)||g.pl.length<2||g.pl.length>8)return;
   if(NET.on&&NET.gameId&&NET.gameId!==g.id)RT.drop(NET.gameId); // started anew before the end: the old one counts for nobody
   NET.on=true;NET.gameId=g.id;NET.job=null;NET.served=new Map();NET.fresh=0;NET.turnN=0;NET.firedN=-1;NET.pending=null;NET.lastAim='';NET.aimT=0;NET.rb=null;
   const host=str(g.host,64);
-  setupMatch(num(g.seed)|0,g.type,g.pl.map(p=>({name:str(p&&p.n,12).trim()||'プレイヤー',cpu:!!(p&&p.c),ci:clamp(num(p&&p.ci,0)|0,0,CHARS.length-1),r:p&&p.r,owner:p&&p.c?host:str(p&&p.p,64),tm:p&&(p.t===0||p.t===1)?p.t:undefined})),DIFFS[g.diff]?g.diff:'normal',WEATHERS[g.w]?g.w:'clear',g.an!==1,g.bz===3?undefined:g.bz===2?2:g.bz===1?1:0,g.hp!==1,g.bw===2?0:g.bw===1?2:1);G.rk=g.rk===1?1:0;G.sp=g.sp===1?1:0;G.thr=g.th===2?2:g.th===1?1:0;G.wlr=g.wr===1?1:0;G.vtl=g.vt===1?1:0;G.sfl=g.sf===1?1:0;RT.note='';
+  setupMatch(num(g.seed)|0,g.type,g.pl.map(p=>({name:str(p&&p.n,12).trim()||'プレイヤー',cpu:!!(p&&p.c),ci:clamp(num(p&&p.ci,0)|0,0,CHARS.length-1),r:p&&p.r,owner:p&&p.c?host:str(p&&p.p,64),tm:p&&(p.t===0||p.t===1)?p.t:undefined})),DIFFS[g.diff]?g.diff:'normal',WEATHERS[g.w]?g.w:'clear',g.an!==1,g.bz===3?undefined:g.bz===2?2:g.bz===1?1:0,g.hp!==1,g.bw===2?0:g.bw===1?2:1);G.rk=g.rk===1?1:0;G.sp=g.sp===1?1:0;G.thr=g.th===2?2:g.th===1?1:0;G.wlr=g.wr===1?1:0;G.vtl=g.vt===1?1:0;G.dgl=g.dg===1?1:0;G.sfl=g.sf===1?1:0;RT.note='';
   {const fi=num(g.fi,-1);G.firstIdx=Number.isInteger(fi)&&fi>=0&&fi<G.tanks.length?fi:null;}applyOwn(1);if(g.rd===1&&!NET.watch)gateOpen('net');else startIntro();
   const mine=G.tanks.find(t=>!t.isCPU&&t.ownerPeer===myPeer());if(!NET.host)netSend({sit:mine?null:g.id});if(g.sw)setTimeout(()=>showBanner('キャラを変更しました','#ffd98a','古いページの人がいるので、新しいキャラは使えません。再読み込みで直ります',3),600);
   if(mine)setTimeout(()=>{if(NET.on&&G.turnCount===0&&!G.intro&&!G.gate)showBanner(`あなたは ${mine.name}`,mine.color,'この色の戦車を操作します',1.6);},1700);
@@ -9657,7 +9660,7 @@ guard:['癖のない万能型。迷ったらこれ。','まっすぐ頼れる砲
 turtle:['体力最大。守りながら撃つ。','重い砲弾を4発。遠くへは飛ばない','ダメージを減らして跳ね返す。ターン続行','3連続の地震で広範囲を揺らす','シールドで力をためる → 双連重砲'],
 mole:['懐に飛び込む接近戦型。','地中を掘って爆発。近いほど強い','自分ごと突進して連続ヒット。空振りならターン続行','敵をつかんで空から叩き込む','ドリルダッシュ → ドリルブロー'],
 sniper:['低い射角の狙撃手。','速いほど地形を深く貫き、敵も貫通する','コインに当てた弾が敵へ跳ね返る。ターン続行','地形も敵も貫く一直線のビーム','コイントス → 高速弾'],
-bomber:['低くも高くも撃てる。爆発が大きい。','特大の爆発。地雷も誘爆する','7つに分裂し、外れた分は地雷になる','14発の爆弾が降り注ぐ','クラスター → 大玉で誘爆'],
+bomber:['低くも高くも撃てる。爆発が大きい。','特大の爆発。地雷も誘爆する','7つに分裂し、地面に落ちて地雷になる','14発の爆弾が降り注ぐ','クラスター → 大玉で誘爆'],
 bouncer:['跳ねる弾で印を付けて踏みつける。','3回跳ねて、当てた敵に印を付ける','顔を飛ばし、印の敵を次々に踏む','最大8回跳ね回って大爆発','バスケットボール → ヘッドショット'],
 wind:['風に乗る快速型。高い所が得意。','落とすほど強くなり、姿も変わる','落ちた所へワープ。ターン続行','敵を巻き上げ、竜巻が残る','ワープで高台へ → 急降下弾'],
 eng:['壁を作って陰から撃つ。','土の壁をすり抜けて威力アップ','着弾点に土の壁を作る','回復と防壁、さらに自動で反撃','盛り土弾 → 透過弾'],
@@ -9688,7 +9691,7 @@ const ch0=s=>s.look==='cluster';function shellRows(s,k){const R=[],x=v=>'×'+(+v
   if(s.dmg)R.push(['威力',s.cap?'最大'+s.cap+'（'+s.count+'発）':s.dmg+(s.count>1?'×'+s.count+'発':'')]);if(s.dash&&!s.slam)R.push(['連続ヒット','3×3〜7回']);
   if(s.fins)R.push(['威力',SZ.dmg+'×羽根の数'],['最大',SZ.dmg*SZ.max+'（'+SZ.max+'枚）'],['届く範囲',SZ.R/10+'m'],['必要な羽根',SZ.min+'枚から']);if(s.moon)R.push(['光が掃く幅',SZ.sw/5+'m'],['撃ったあと','羽根'+SZ.left+'枚']);
   if(s.hook)R.push(['威力',String(s.direct)],['届く距離',String(s.reach)],['足止め','次の番まで']);else if(s.direct)R.push(['直撃','＋'+s.direct]);if(s.look==='arrow'&&s.burn)R.push(['炎上',s.burn+'ターン']);if(s.lit)R.push(['着火','約'+Math.round(s.lit/10)+'mから']);if(s.walk)R.push(['撃ったあと','移動できる']);if(s.aim)R.push(['射角',s.aim[0]+'〜'+s.aim[1]+'°']);if(s.sak)R.push(['斬撃',SG.cut+'×最大'+SG.max+'回'],['とどめ',String(SG.fin)]);if(s.eat&&s.eat.add)R.push([s.eat.n,'＋'+s.eat.add]);
-  const u=s.sub;if(u){const n=s.cluster||s.air||s.apex||s.pod;if(u.dmg)R.push([s.air?'爆弾':s.apex?'星':ch0(s)?'地雷':'子爆弾',u.dmg+'×'+n+'発']);else if(u.sub)R.push(['火花',u.sub.dmg+'×'+n*u.apex+'発']);}
+  const u=s.sub;if(u){const n=s.cluster||s.air||s.apex||s.pod;if(u.dmg)R.push([s.air?'爆弾':s.apex?'星':ch0(s)?'地雷':'子爆弾',(ch0(s)?24:u.dmg)+'×'+n+'発']);else if(u.sub)R.push(['火花',u.sub.dmg+'×'+n*u.apex+'発']);}
   if(s.powerDmg)R.push(['パワー','×0.45〜1.6']);if(s.close)R.push(['距離補正','×0.75〜1.4']);if(s.dive)R.push(['撃ち下ろし','最大×1.8']);if(s.grow)R.push(['跳ねるたび','＋'+Math.round(s.grow*100)+'%']);
   if(s.heal)R.push(['回復',String(s.heal)]);if(s.shield)R.push(['被ダメージ','−30%']);
   if(s.r&&s.dmg)R.push(['爆風',String(s.r)]);else if(u&&u.r&&u.dmg)R.push(['爆風',String(u.r)]);if(s.build)R.push(['壁の大きさ',String(s.r)]);
