@@ -5236,7 +5236,7 @@ const SGZ0='stargazer',CUP=[null,
 //  f = the look on the face (joy smile ang sad wor wow half hurt), rf = the looks of the others, 'me' = the person's own tank, mv = goes over to side s, cf = my look for each answer,
 //  bg / moon (0…6 = how full) / bgm = the place, fx = something to see (the show waits for it unless go), c = two answers (r = the reply to each), if = only when this holds, must = cannot be skipped
 // who can be driven in the one-player ranks, and from when: class, points. The story brings most of them; whoever is won over joins after the show (ST.unlock)
-const UNL=[['guard',0,0],['bomber',0,0],['bouncer',0,0],['wind',0,200],['frost',0,400],['mole',1,0],['eng',1,0],['hanabi',1,850],['sniper',1,1100],['turtle',2,0],['missile',3,0],['shogun',4,0],['pyro',4,0],['thunder',4,0],['grav',5,0]];
+const UNL=[['guard',0,0],['bomber',0,0],['bouncer',0,0],['wind',0,200],['frost',0,400],['mole',1,0],['eng',1,0],['hanabi',1,850],['sniper',1,1100],['turtle',2,0],['missile',3,0],['shogun',4,0],['pyro',4,0],['thunder',4,0],['grav',5,0],['stargazer',6,0]]; // the partner comes last: only once the final is won and the star has its name
 const soloHas=id=>UNL.slice(0,3).some(u=>u[0]===id)||SO.rec().u.includes(id);
 const SGZ='stargazer',meId=()=>CHARS[ST.me]?CHARS[ST.me].id:'';
 // brothers of someone in the list: the same tank under a name of its own
@@ -5407,7 +5407,10 @@ const MINI=[
  ["thunder30","town","thunder",x=>x.id==='thunder'&&x.m>=30&&x.m<45,"G.joy.hop|30試合記念に、ぴかっと光っちゃう！\nS.wow.shake>wow|まぶしい……！/夜なのに、昼みたいね。"],
  ["grav3","room","grav",x=>x.id==='grav'&&x.m>=3&&x.m<8,"G.half|……同じ戦車。\nS.wow|グラビトン？/もしかして、喜んでるの？\nG.smile|……少し。"],
  ["grav10","canyon","grav",x=>x.id==='grav'&&x.m>=10&&x.m<18,"G.half|……ブラックホールを、先に。/近くの弾は、全部そこへ集まる。\nG.half|そこに重力崩壊を撃つと……/もっと大きく、つぶれる。\nS.wor>wow|さらっと、こわいこと言うのね。"],
- ["grav30","town","grav",x=>x.id==='grav'&&x.m>=30&&x.m<45,"G.smile|……30試合。/ずっと、見ていた。\nS.smile|ちゃんと応援してくれてたのね。\nG.joy|……うん。"]];
+ ["grav30","town","grav",x=>x.id==='grav'&&x.m>=30&&x.m<45,"G.smile|……30試合。/ずっと、見ていた。\nS.smile|ちゃんと応援してくれてたのね。\nG.joy|……うん。"],
+ ["star3","room","-",x=>x.id==='stargazer'&&x.m>=3&&x.m<8,"S.wow.hop|あら。その戦車……/私と、おそろいじゃない！\n? 似合う？|まねしてみた|S.joy|ええ、とっても。/……なんだか、照れるわね。|S.joy.♪|ふふ、光栄だわ。/羽根の手入れは、まめにね。"],
+ ["star10","room","-",x=>x.id==='stargazer'&&x.m>=10&&x.m<18,"S.smile|羽根のあつかい、慣れてきたわね。/いいこと、教えてあげる。\nS.joy|ツインクレセントは、光の球になって/その場に残るの。\nS.smile>smile|そのあと羽根を飛ばすと、球が戻って/光線が強くなるわ。先に球、次に羽根ね。"],
+ ["star30","town","-",x=>x.id==='stargazer'&&x.m>=30&&x.m<45,"S.half|30試合も、同じ戦車で戦ったのね。/となりを見ると、鏡みたいだったわ。\n? 相棒に近づけた？|まだまだだよ|S.joy|もう、とっくにとなりにいるわ。|S.smile|ふふ。そういう所は、/私に似てないわね。\nS.joy.hop.♪|次も、おそろいで勝ちましょう！"]];
 {const LK=['joy','smile','ang','sad','wor','wow','half','hurt'],line=(q,g)=>{const i=q.indexOf('|'),h=q.slice(0,i),t=q.slice(i+1),me=(h.match(/>(\w+)/)||[])[1],[w,...o]=h.replace(/>\w+/,'').replace(/^(.)!/,'$1.BIG').split('.'),s={w:w==='S'?SGZ:g,t:t.replace(/\//g,'\n')};for(const k of o)if(k==='BIG')s.big=1;else if(LK.includes(k))s.f=k;else if(k==='hop'||k==='shake')s.e=k;else s.m=k;if(me)s.rf={me};return s;};
  for(const[id,bg,g,,T]of MINI){const duo=/(^|\n|\|)S[.!>]/.test(T),L=[{bg,moon:-1,bgm:bg==='town'?'moon':bg==='canyon'?'canyon':'factory'},{in:'me',s:-1,now:1}];if(g==='-')L.push({in:SGZ,s:1});else{if(duo)L.push({in:SGZ,s:-1,now:1});L.push({in:g,s:1});}
   for(const q of T.split('\n'))if(q[0]==='?'){const p=q.slice(1).trim().split('|');L.push({c:[p[0],p[1]],cf:['smile','wor'],r:[line(p[2]+'|'+p[3],g),line(p[4]+'|'+p[5],g)]});}else if(q[0]==='*')L.push({fx:q.slice(1)});else L.push(line(q,g));SCN['e_'+id]={t:'会話',L};}}
@@ -5690,7 +5693,7 @@ const ST={has2(k){return this.mates(2).includes(k);},has5(k){return this.mates(5
   talk(){const o=SO.rec();return this.seen('open')&&[['t1',0,200],['t2',0,400],['t3',1,850],['t4',1,1100],['t5',2,1550],['t6',2,1850],['t7',3,2400],['t8',3,2700],['t9',4,3300],['t10',4,3600],['t11',5,SK1.T[5][1][1]||4270],['t12',5,SK1.T[5][1][2]||4640]].map(q=>o.k===q[1]&&o.p>=q[2]&&!this.seen(q[0])&&q[0]).find(Boolean)||'';},
   talks(done){if(G.state==='over'&&G.solo&&!G.solo.ev)this.me=G.tanks[0].ci;const id=this.talk()||(this.due().length?'':this.mini()),L=id?[]:this.due();if(id)this.quiet();if(id)this.play(id,()=>this.talks(done));else if(L.length)this.unlock(L,()=>this.talks(done));else if(done)done();},
   // whoever has been won over and not shown yet
-  due(){const o=SO.rec();return this.seen('open')?UNL.slice(3).filter(([id,k,p])=>!o.u.includes(id)&&(o.k>k||o.k===k&&o.p>=p)).map(u=>u[0]):[];},
+  due(){const o=SO.rec();return this.seen('open')?UNL.slice(3).filter(([id,k,p])=>!o.u.includes(id)&&(id!==SGZ||o.nn)&&(o.k>k||o.k===k&&o.p>=p)).map(u=>u[0]):[];},
   // ---- a new tank to drive: a shape in the dark, then the light ----
   unlock(L,done){const id=L[0],ci=CHARS.findIndex(c=>c.id===id),ch=CHARS[ci],z=document.createElement('div'),still=matchMedia('(prefers-reduced-motion:reduce)').matches,keep=q=>{const o=SO.rec(1);SO.save({...o,u:o.u.concat(q.filter(i=>!o.u.includes(i))),c:o.c+1});};this.un=1;keep([id]);z.id='stUnl';z.setAttribute('role','dialog');z.setAttribute('aria-modal','true');z.setAttribute('aria-label',ch.name+'が使えるようになった');z.tabIndex=-1;
     z.innerHTML=`<canvas></canvas>${L.length>1?`<button type="button" class="sk">とばす（あと${L.length-1}人）</button>`:''}<div class="un"><small>新しいキャラが使える！</small><h2>${ch.name}</h2><p>${esc(ch.sd||ch.desc)}</p><div><button type="button" class="use">使ってみる</button><button type="button" class="nx">${L.length>1?'次へ':'閉じる'}</button></div></div>`;document.body.appendChild(z);z.focus({preventScroll:true});
